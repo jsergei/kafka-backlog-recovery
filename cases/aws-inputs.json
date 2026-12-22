@@ -1,0 +1,18 @@
+{
+  "about": "AWS: removal slack, rejoin time and start-up time for each client. Inputs of the model, not outcomes.",
+  "defaults": {},
+  "cases": [
+    {"id": "inputs-control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 20},
+    {"id": "inputs-control-newer", "protocol": "consumer", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 20, "client": "4.3.2-kafka21808"},
+    {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2, "work": {"times": "range", "from_ms": 2900, "to_ms": 3300}, "id": "inputs-slack-older-hb500-4.3.2"},
+    {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2, "work": {"times": "range", "from_ms": 2900, "to_ms": 3300}, "id": "inputs-slack-older-hb500-4.1.1", "kafka": "4.1.1"},
+    {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2, "heartbeat_ms": 3000, "session_timeout_ms": 10000, "work": {"times": "range", "from_ms": 2900, "to_ms": 3300}, "id": "inputs-slack-older-hb3000-4.3.2"},
+    {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2, "heartbeat_ms": 3000, "session_timeout_ms": 10000, "work": {"times": "range", "from_ms": 2900, "to_ms": 3300}, "id": "inputs-slack-older-hb3000-4.1.1", "kafka": "4.1.1"},
+    {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2, "protocol": "consumer", "work": {"times": "range", "from_ms": 2900, "to_ms": 3700}, "id": "inputs-slack-newer-hb500-4.3.2"},
+    {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2, "protocol": "consumer", "work": {"times": "range", "from_ms": 2900, "to_ms": 3700}, "id": "inputs-slack-newer-hb500-4.3.2-kafka21808", "client": "4.3.2-kafka21808"},
+    {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2, "protocol": "consumer", "heartbeat_ms": 5000, "session_timeout_ms": 45000, "work": {"times": "range", "from_ms": 2900, "to_ms": 8200}, "id": "inputs-slack-newer-hb5000-4.3.2"},
+    {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2, "protocol": "consumer", "heartbeat_ms": 5000, "session_timeout_ms": 45000, "work": {"times": "range", "from_ms": 2900, "to_ms": 8200}, "id": "inputs-slack-newer-hb5000-4.3.2-kafka21808", "client": "4.3.2-kafka21808"},
+    {"observe_s": 15, "repeats": 4, "disturbance": {"type": "restart", "seconds": 3}, "id": "inputs-startup-older"},
+    {"observe_s": 15, "repeats": 4, "disturbance": {"type": "restart", "seconds": 3}, "protocol": "consumer", "id": "inputs-startup-newer", "client": "4.3.2-kafka21808"}
+  ]
+}

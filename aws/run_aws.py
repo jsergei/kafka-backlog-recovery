@@ -1,28 +1,55 @@
 #!/usr/bin/env python3
-"""Repeat a case file on AWS: three brokers in three zones, and client machines that each do one run at a time.
+"""Run case files on AWS: two clusters of three brokers, and client machines that each do one run at a time.
 
-  ./aws/run_aws.py all cases/aws.json     start the machines, run every case, fetch the raw logs, remove everything
+  ./aws/run_aws.py up [--databases 10] [--until 19:20]    start the machines and the brokers
+  ./aws/run_aws.py run cases/NAME.json    run every case that has no result yet; can be repeated for more files
   ./aws/run_aws.py down                   remove everything this script made (safe to repeat)
+  ./aws/run_aws.py test-removal           show that machines remove themselves without this computer (about 15 minutes)
 
-Needs the AWS command line tool, signed in, with AWS_PROFILE and AWS_REGION set. Costs money. Three things limit the cost:
-"all" ends with "down" whatever happens, every machine also ends itself after MAX_HOURS, and nothing is started when the
-machines could cost more than MAX_USD in that time. Private details of the account stay in runs/aws/, which is not in git.
+Needs the AWS command line tool, signed in, with AWS_PROFILE and AWS_REGION set, and ./kafka/build_fixed_client.sh run once.
+Costs money. What limits the cost: nothing starts when the machines could cost more than MAX_USD in MAX_HOURS, every machine
+removes itself after MAX_HOURS or at the time given with --until, and also once it has heard nothing from this computer for IDLE_MINUTES.
+
+A case can name its machine type ("x86", otherwise ARM), its broker version ("kafka") and its client ("client"). Runs of all
+cases are mixed in random order, the longest ones first. After each run its raw logs are copied here and checked, and only
+then is its result line written. Failed tries go to runs/NAME.failed.jsonl. Private details of the account stay in runs/,
+which is not in git.
 """
-import base64, concurrent.futures, json, pathlib, queue, random, signal, subprocess, sys, tarfile, threading, time, urllib.request, uuid
+import argparse, base64, concurrent.futures, io, json, pathlib, queue, random, subprocess, sys, tarfile, threading, time, urllib.request, uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import pilot, run_cases
 
-NAME, TYPE, USD_PER_HOUR, BROKERS, CLIENTS, MAX_HOURS, MAX_USD = "kafka-backlog-recovery", "m7g.large", 0.0816 + 0.005 + 0.004, 3, 10, 5, 40
-DIR = ROOT / "runs/aws"  # price: machine, public address, disk
+NAME, MAX_HOURS, MAX_USD, IDLE_MINUTES = "kafka-backlog-recovery", 5, 40, 45
+BASE, FIXED, OLD = "4.3.2", "4.3.2-kafka21808", "4.1.1"
+RELEASES = {OLD: "eb2433e5330e4915a777fcc47447780e81a5041aacf0f787e5b5d06d767da7d484afb9f2ca8651e61769f2256f36967f6481baf17429b289bc2b1e6962640deb"}  # sha512 of kafka_2.13-VERSION.tgz
+CLUSTERS, BROKERS, CLIENTS, X86 = 2, 3, 20, 10
+TYPES = {"arm": ("m7g.large", 0.0816, "arm64"), "x86": ("m7i.large", 0.1008, "x86_64")}  # USD per hour
+EXTRA = 0.005 + 0.004                                                                  # public address and disk, per hour
+DIR = ROOT / "runs/aws-machines"
 KEY, STATE = DIR / "key", DIR / "machines.json"
 SSH = ["ssh", "-i", str(KEY), "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", f"UserKnownHostsFile={DIR}/known_hosts", "-o", "ConnectTimeout=10",
        "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=8", "-o", "LogLevel=ERROR"]
 TAG = f"Key=Project,Value={NAME}"
-START = f"""#!/bin/bash
-shutdown -h +{MAX_HOURS * 60}
-dnf install -y java-21-amazon-corretto-headless
+APP = "/home/ec2-user/app"
+
+
+def start_script(max_minutes, idle_minutes):
+    """Runs on each machine at its first start. Shutting down removes the machine."""
+    return f"""#!/bin/bash
+shutdown -h +{max_minutes}
+touch /home/ec2-user/alive
+chown ec2-user /home/ec2-user/alive
+cat > /usr/local/bin/idle.sh <<'END'
+#!/bin/bash
+while sleep 20; do
+  if [ $(( $(date +%s) - $(stat -c %Y /home/ec2-user/alive) )) -gt {idle_minutes * 60} ]; then shutdown -h now; fi
+done
+END
+chmod +x /usr/local/bin/idle.sh
+systemd-run --unit=idle /usr/local/bin/idle.sh
+dnf install -y java-21-amazon-corretto-devel
 touch /home/ec2-user/ready
 """
 
@@ -40,15 +67,15 @@ def aws(*a, check=True):
     return json.loads(r.stdout) if r.stdout.strip() else {}
 
 
-def on(m, command, stdin=None, timeout=900, check=True):
-    r = subprocess.run([*SSH, f"ec2-user@{m['public']}", command], input=stdin, text=True, capture_output=True, timeout=timeout)
+def on(m, command, stdin=None, timeout=900, check=True, text=True):
+    r = subprocess.run([*SSH, f"ec2-user@{m['public']}", command], input=stdin, text=text, capture_output=True, timeout=timeout)
     if check and r.returncode:
-        raise RuntimeError(f"{m['name']}: {command[:80]}: {r.stderr.strip()[-400:]}")
+        raise RuntimeError(f"{m['name']}: {command[:80]}: {str(r.stderr).strip()[-400:]}")
     return r.stdout
 
 
 def everywhere(machines, f):
-    with concurrent.futures.ThreadPoolExecutor(len(machines)) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max(1, len(machines))) as pool:
         return list(pool.map(f, machines))
 
 
@@ -57,11 +84,8 @@ def machines_now():
     return [i for r in out["Reservations"] for i in r["Instances"]]
 
 
-def up():
-    if (BROKERS + CLIENTS) * MAX_HOURS * USD_PER_HOUR > MAX_USD:
-        sys.exit("This could cost more than MAX_USD")
-    if machines_now():
-        sys.exit("Machines from an earlier run still exist. Run: ./aws/run_aws.py down")
+def network():
+    """A key, and a group of machines that this computer reaches by ssh and that reach each other. Returns group and subnets."""
     DIR.mkdir(parents=True, exist_ok=True)
     for f in (KEY, KEY.with_suffix(".pub"), DIR / "known_hosts"):
         f.unlink(missing_ok=True)
@@ -69,21 +93,27 @@ def up():
     aws("ec2", "import-key-pair", "--key-name", NAME, "--public-key-material", base64.b64encode(KEY.with_suffix(".pub").read_bytes()).decode(), "--tag-specifications", f"ResourceType=key-pair,Tags=[{{{TAG}}}]")
     vpc = aws("ec2", "describe-vpcs", "--filters", "Name=is-default,Values=true")["Vpcs"][0]["VpcId"]
     subnets = aws("ec2", "describe-subnets", "--filters", f"Name=vpc-id,Values={vpc}", "Name=default-for-az,Values=true")["Subnets"]
-    offered = {o["Location"] for o in aws("ec2", "describe-instance-type-offerings", "--location-type", "availability-zone", "--filters", f"Name=instance-type,Values={TYPE}")["InstanceTypeOfferings"]}
-    subnets = sorted((s for s in subnets if s["AvailabilityZone"] in offered), key=lambda s: s["AvailabilityZone"])[:3]
+    offers = [{o["Location"] for o in aws("ec2", "describe-instance-type-offerings", "--location-type", "availability-zone", "--filters", f"Name=instance-type,Values={t[0]}")["InstanceTypeOfferings"]} for t in TYPES.values()]
+    subnets = sorted((s for s in subnets if all(s["AvailabilityZone"] in o for o in offers)), key=lambda s: s["AvailabilityZone"])[:3]
     group = aws("ec2", "create-security-group", "--group-name", NAME, "--description", "backlog recovery test", "--vpc-id", vpc, "--tag-specifications", f"ResourceType=security-group,Tags=[{{{TAG}}}]")["GroupId"]
     me = urllib.request.urlopen("https://checkip.amazonaws.com", timeout=20).read().decode().strip()
     aws("ec2", "authorize-security-group-ingress", "--group-id", group, "--protocol", "tcp", "--port", 22, "--cidr", f"{me}/32")
     aws("ec2", "authorize-security-group-ingress", "--group-id", group, "--protocol", "all", "--source-group", group)
-    image = aws("ssm", "get-parameter", "--name", "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64")["Parameter"]["Value"]
+    return group, subnets
+
+
+def launch(wanted, script):
+    """wanted: [(name, role, kind, zone number)]. Returns the machines, reachable by ssh."""
+    group, subnets = network()
+    image = {k: aws("ssm", "get-parameter", "--name", f"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-{t[2]}")["Parameter"]["Value"] for k, t in TYPES.items()}
     machines, started = [], time.time()
-    for i in range(BROKERS + CLIENTS):
-        name, sub = f"broker-{i + 1}" if i < BROKERS else f"client-{i - BROKERS + 1}", subnets[i % 3]
-        got = aws("ec2", "run-instances", "--image-id", image, "--instance-type", TYPE, "--key-name", NAME, "--security-group-ids", group, "--subnet-id", sub["SubnetId"], "--associate-public-ip-address",
-                  "--instance-initiated-shutdown-behavior", "terminate", "--metadata-options", "HttpTokens=required", "--user-data", START,
+    for name, role, kind, zone in wanted:
+        sub = subnets[zone % 3]
+        got = aws("ec2", "run-instances", "--image-id", image[kind], "--instance-type", TYPES[kind][0], "--key-name", NAME, "--security-group-ids", group, "--subnet-id", sub["SubnetId"], "--associate-public-ip-address",
+                  "--instance-initiated-shutdown-behavior", "terminate", "--metadata-options", "HttpTokens=required", "--user-data", script,
                   "--block-device-mappings", '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp3","DeleteOnTermination":true}}]',
                   "--tag-specifications", f"ResourceType=instance,Tags=[{{{TAG}}},{{Key=Name,Value={NAME}-{name}}}]", f"ResourceType=volume,Tags=[{{{TAG}}}]")["Instances"][0]
-        machines.append({"name": name, "id": got["InstanceId"], "zone": sub["AvailabilityZone"], "private": got["PrivateIpAddress"]})
+        machines.append({"name": name, "role": role, "kind": kind, "type": TYPES[kind][0], "image": image[kind], "id": got["InstanceId"], "zone": sub["AvailabilityZone"], "private": got["PrivateIpAddress"]})
         STATE.write_text(json.dumps({"started": started, "machines": machines}, indent=1))
     say(len(machines), "machines started")
     aws("ec2", "wait", "instance-running", "--instance-ids", *[m["id"] for m in machines])
@@ -93,7 +123,7 @@ def up():
     STATE.write_text(json.dumps({"started": started, "machines": machines}, indent=1))
 
     def ready(m):
-        for _ in range(60):
+        for _ in range(90):
             try:
                 if "ready" in on(m, "ls", timeout=30, check=False):
                     return
@@ -106,59 +136,131 @@ def up():
     return machines
 
 
+def up(databases, until):
+    hours = MAX_HOURS
+    if until:
+        h, m = map(int, until.split(":"))
+        now = time.localtime()
+        hours = min(hours, (h * 60 + m - now.tm_hour * 60 - now.tm_min) / 60)
+        if hours < 0.5:
+            sys.exit("--until is less than half an hour away, or already past")
+    ends = time.time() + hours * 3600
+    if machines_now():
+        sys.exit("Machines from an earlier run still exist. Run: ./aws/run_aws.py down")
+    for client in (BASE, FIXED):
+        if not (ROOT / f".build/libs-{client}").exists():
+            sys.exit(f"No libraries for {client}. Run ./pilot.py up and ./kafka/build_fixed_client.sh first")
+    wanted = [(f"broker-{i + 1}", "broker", "arm", i) for i in range(CLUSTERS * BROKERS)] + [(f"client-{i + 1}", "client", "arm", i) for i in range(CLIENTS)]
+    wanted += [(f"x86-{i + 1}", "client", "x86", i) for i in range(X86)] + [(f"database-{i + 1}", "database", "arm", i) for i in range(databases)]  # in the zone of client i + 1
+    most = sum(TYPES[w[2]][1] + EXTRA for w in wanted) * hours
+    say(f"{len(wanted)} machines, at most ${most:.2f} in {hours:.1f} hours, gone by {time.strftime('%H:%M', time.localtime(ends))}")
+    if most > MAX_USD:
+        sys.exit("This could cost more than MAX_USD")
+    machines = launch(wanted, start_script(int(hours * 60), IDLE_MINUTES))
+    install([m for m in machines if m["role"] != "database"])
+    state = json.loads(STATE.read_text())
+    state["ends"] = ends
+    state["bootstrap"] = {v: [brokers_up([m for m in machines if m["role"] == "broker"][BROKERS * c:BROKERS * (c + 1)], v, shift) for c in range(CLUSTERS)] for v, shift in ((BASE, 0), (OLD, 100))}
+    STATE.write_text(json.dumps(state, indent=1))
+
+
 def install(machines):
-    """The same Kafka files as on the laptop, sent once and then copied between the machines."""
+    """Kafka's files from this computer and from Apache's archive, sent to one machine and copied from there. The test program is compiled on each machine, for each client."""
     pack = DIR / "pack.tar"
+    jar = f"kafka-clients-{FIXED}.jar"
     with tarfile.open(pack, "w") as t:
-        for f in ("run_cases.py", "pilot.py", "src/log4j2.properties", "aws/worker.py", str(pilot.BUILD.relative_to(ROOT))):
+        for f in ("run_cases.py", "pilot.py", "aws/worker.py", "src/log4j2.properties", *(f"src/{x.name}" for x in sorted((ROOT / "src").glob("*.java")))):
             t.add(ROOT / f, f)
-        t.add(pilot.LIBS.resolve(), str(pilot.LIBS.relative_to(ROOT)))
+        t.add((ROOT / f".build/libs-{BASE}").resolve(), f".build/libs-{BASE}")
+        t.add((ROOT / f".build/libs-{FIXED}/{jar}").resolve(), jar)
     first, rest = machines[0], machines[1:]
     subprocess.run(["scp", *SSH[1:], str(pack), f"ec2-user@{first['public']}:pack.tar"], check=True, capture_output=True)
+    on(first, f"curl -sf -o kafka-{OLD}.tgz https://archive.apache.org/dist/kafka/{OLD}/kafka_2.13-{OLD}.tgz && echo '{RELEASES[OLD]}  kafka-{OLD}.tgz' | sha512sum -c")
     on(first, "nohup python3 -m http.server 8000 >/dev/null 2>&1 & sleep 1")
-    everywhere(rest, lambda m: on(m, f"curl -sf -o pack.tar http://{first['private']}:8000/pack.tar"))
-    everywhere(machines, lambda m: on(m, "mkdir -p app && tar xf pack.tar -C app"))
+    everywhere(rest, lambda m: on(m, " && ".join(f"curl -sf -o {f} http://{first['private']}:8000/{f}" for f in ("pack.tar", f"kafka-{OLD}.tgz"))))
+    lib = "app/.build/libs-"
+    everywhere(machines, lambda m: on(m, f"mkdir -p {lib}{OLD} && tar xf pack.tar -C app && tar xf kafka-{OLD}.tgz -C {lib}{OLD} --strip-components=2 kafka_2.13-{OLD}/libs"
+                                         f" && cp -al {lib}{BASE} {lib}{FIXED} && rm {lib}{FIXED}/kafka-clients-*.jar && mv app/{jar} {lib}{FIXED}/"
+                                         + "".join(f" && mkdir -p app/.build/classes-{v} && javac -cp '{lib}{v}/*' -d app/.build/classes-{v} app/src/*.java" for v in (BASE, FIXED, OLD))))
     on(first, "pkill -f http.server; true", check=False)
-    brokers = machines[:BROKERS]
-    voters, cluster = ",".join(f"{i + 1}@{b['private']}:9093" for i, b in enumerate(brokers)), base64.urlsafe_b64encode(uuid.uuid4().bytes).decode().rstrip("=")
-    text = (ROOT / "aws/broker.properties").read_text()
-    java = f"java -Xms2g -Xmx2g -Dlog4j2.configurationFile=/home/ec2-user/app/src/log4j2.properties -cp '/home/ec2-user/app/{pilot.LIBS.relative_to(ROOT)}/*'"
+    say("Kafka and the test program are on all machines")
+
+
+def brokers_up(brokers, version, shift):
+    """Three brokers of one version, on ports 9092 and 9093 plus the shift. Returns their addresses."""
+    lib, config = f"app/.build/libs-{version}", f"broker-{version}.properties"
+    voters, cluster = ",".join(f"{i + 1}@{b['private']}:{9093 + shift}" for i, b in enumerate(brokers)), base64.urlsafe_b64encode(uuid.uuid4().bytes).decode().rstrip("=")
+    text = (ROOT / "aws/broker.properties").read_text().replace("9092", str(9092 + shift)).replace("9093", str(9093 + shift)).replace("ec2-user/data", f"ec2-user/data-{version}")
+    java = f"java -Xms2g -Xmx2g -Dlog4j2.configurationFile={APP}/src/log4j2.properties -cp '/home/ec2-user/{lib}/*'"
 
     def broker(b):
-        i = brokers.index(b) + 1
-        on(b, "cat > broker.properties", stdin=text.replace("{id}", str(i)).replace("{voters}", voters).replace("{ip}", b["private"]).replace("{zone}", b["zone"]))
-        on(b, f"{java} kafka.tools.StorageTool format -t {cluster} -c broker.properties")
-        on(b, f"nohup {java} kafka.Kafka broker.properties > broker.log 2>&1 < /dev/null &")
+        on(b, f"cat > {config}", stdin=text.replace("{id}", str(brokers.index(b) + 1)).replace("{voters}", voters).replace("{ip}", b["private"]).replace("{zone}", b["zone"]))
+        on(b, f"{java} kafka.tools.StorageTool format -t {cluster} -c {config}")
+        on(b, f"nohup {java} kafka.Kafka {config} > broker-{version}.log 2>&1 < /dev/null &")
     everywhere(brokers, broker)
-    bootstrap = ",".join(f"{b['private']}:9092" for b in brokers)
-    check = f"java -cp 'app/{pilot.LIBS.relative_to(ROOT)}/*' org.apache.kafka.tools.BrokerApiVersionsCommand --bootstrap-server {bootstrap} 2>/dev/null | grep -c 'rack:'"
+    bootstrap = ",".join(f"{b['private']}:{9092 + shift}" for b in brokers)
     for _ in range(30):
-        if on(machines[BROKERS], check, check=False).strip() == "3":
-            say("three brokers are up")
+        if on(brokers[0], f"java -cp '{lib}/*' org.apache.kafka.tools.BrokerApiVersionsCommand --bootstrap-server {bootstrap} 2>/dev/null | grep -c 'rack:'", check=False).strip() == "3":
+            say(f"three brokers of {version} are up")
             return bootstrap
         time.sleep(4)
     raise RuntimeError("the brokers did not come up")
 
 
-def run(path, machines, bootstrap):
-    clients = machines[BROKERS:]
+def run(path):
+    block, state = pathlib.Path(path).stem, json.loads(STATE.read_text())
+    machines = state["machines"]
+    clients = [m for m in machines if m["role"] == "client"]
     code = pilot.sh("git", "-C", ROOT, "describe", "--always", "--dirty")
-    results = ROOT / "results/aws.jsonl"
+    if code.endswith("dirty"):
+        sys.exit("Commit the code first, so that every result names the version it came from")
+    results, raw = ROOT / "results" / f"{block}.jsonl", ROOT / "runs" / block
+    raw.mkdir(parents=True, exist_ok=True)
     done = {(r["id"], r["repeat"]) for r in map(json.loads, results.read_text().splitlines())} if results.exists() else set()
     todo = [(c, r) for c in run_cases.load(path) for r in range(c["repeats"]) if (c["id"], r) not in done]
-    random.Random(1).shuffle(todo)
-    facts = everywhere(machines, lambda m: {"name": m["name"], "zone": m["zone"], "kernel": on(m, "uname -r").strip(), "java": on(m, "java -version 2>&1 | head -1").strip()})
-    (ROOT / "results/aws.environment.json").write_text(json.dumps({"machine": TYPE, "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "code": code, "kafka": pilot.VERSION, "copies": 3, "runs_at_a_time_per_client": 1, "machines": facts}, indent=1) + "\n")
-    controls = [x for x in todo if x[0]["disturbance"]["type"] == "none"]
-    jobs, lock, t0, finished, off = queue.Queue(), threading.Lock(), time.time(), [0], []
+    random.Random(block).shuffle(todo)
+    todo.sort(key=lambda x: x[0]["observe_s"] < 1000)  # the long ones first
+    everywhere(machines, lambda m: on(m, "touch alive"))
+    facts = everywhere(machines, lambda m: {k: m[k] for k in ("name", "role", "type", "image", "zone")} | {"kernel": on(m, "uname -r").strip(), "java": on(m, "java -version 2>&1 | head -1").strip()})
+    libraries = {v: on(clients[0], f"sha256sum app/.build/libs-{v}/kafka-clients-*.jar").split()[0] for v in (BASE, FIXED, OLD)}
+    session = time.strftime("%Y-%m-%dT%H:%M%z", time.localtime(state["started"]))  # one set of machines; a file can take more than one
+    env = ROOT / "results" / f"{block}.environment.json"
+    sessions = json.loads(env.read_text())["sessions"] if env.exists() else []
+    sessions.append({"machines_started": session, "runs_started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "code": code, "copies": 3, "runs_at_a_time_per_client": 1, "client_library_sha256": libraries, "machines": facts})
+    env.write_text(json.dumps({"sessions": sessions}, indent=1) + "\n")
+    kind = lambda case: case.get("machine", "arm")
+    controls = [x for x in todo if "-control-" in x[0]["id"]]  # repeat i runs on client i of its kind
+    jobs, lock, t0, finished, dropped, late, over = {k: queue.Queue() for k in TYPES}, threading.Lock(), time.time(), [0], [], [], threading.Event()
     for x in todo:
         if x not in controls:
-            jobs.put((*x, 0))
-    say(f"{len(todo)} runs on {len(clients)} clients")
+            jobs[kind(x[0])].put((*x, 0))
+    say(f"{len(todo)} runs on {len(clients)} clients, code {code}")
+
+    def heartbeat():  # machines that hear nothing for IDLE_MINUTES remove themselves
+        while not over.wait(240):
+            try:
+                loads = everywhere(machines, lambda m: on(m, "touch alive; cat /proc/loadavg", check=False, timeout=60).split()[:2])
+                with open(raw / "machine-load.jsonl", "a") as g:
+                    g.write(json.dumps({"at": round(time.time()), "load_1_and_5_minutes": {m["name"]: x for m, x in zip(machines, loads)}}) + "\n")
+            except Exception as e:  # noqa: BLE001
+                say("heartbeat", str(e)[:200])
+    threading.Thread(target=heartbeat, daemon=True).start()
 
     def one(m, case, repeat):
-        text = on(m, f"cd app && BOOTSTRAP={bootstrap} REPLICATION=3 PILOT_JAVA_HOME=/usr KAFKA_VERSION={pilot.VERSION} python3 aws/worker.py", json.dumps({"case": case, "repeat": repeat, "kafka": pilot.VERSION, "code": code}), timeout=1500)
-        row = {**json.loads(text.split("RESULT ", 1)[1]), "machine": m["name"], "zone": m["zone"]}
+        """One run. Its raw logs are copied here before its result counts."""
+        v = case.get("kafka", BASE)
+        bootstrap = state["bootstrap"][v][(int(m["name"].split("-")[1]) - 1) % CLUSTERS]
+        job = json.dumps({"case": case, "repeat": repeat, "kafka": v, "code": code, "block": block})
+        text = on(m, f"cd app && BOOTSTRAP={bootstrap} REPLICATION=3 PILOT_JAVA_HOME=/usr KAFKA_VERSION={v} KAFKA_CLIENT={case.get('client', v)} python3 aws/worker.py", job,
+                  timeout=case["observe_s"] + case["disturbance"].get("seconds", 0) + 400)
+        row = {**json.loads(text.split("RESULT ", 1)[1]), "machine": m["name"], "machine_type": m["type"], "zone": m["zone"], "machines_started": session}
+        folder = f"{case['id']}-{repeat}"
+        with tarfile.open(fileobj=io.BytesIO(on(m, f"tar czf - -C app/runs/{block} {folder}", text=False)), mode="r:gz") as t:
+            t.extractall(raw, filter="data")
+        if row["outcome"] == "error":
+            raise RuntimeError(str(row["errors"]))
+        if json.loads((raw / folder / "result.json").read_text())["started"] != row["started"]:
+            raise RuntimeError("the raw logs are not those of this run")
         return row
 
     def keep(f, row):
@@ -169,51 +271,55 @@ def run(path, machines, bootstrap):
             say(f"{finished[0]}/{len(todo)} {row['machine']} {row['id']} #{row['repeat']}: {row['outcome']} first={row.get('first_batch')} batches={row.get('batches')} lost={row.get('lost')} {row['errors'] or ''}")
 
     def client(m, f):
-        mine = [x for x in controls if clients[x[1] % len(clients)] is m]
-        for case, repeat in mine:
-            row = one(m, case, repeat)
-            keep(f, row)
-            if row["outcome"] == "error" or abs(row["work_over_plan_share"]) > 0.05:
-                off.append(f"{m['name']}: control work off by {row.get('work_over_plan_share')} {row['errors']}")
-                return  # this machine is not used
-        while time.time() - t0 < (MAX_HOURS - 1) * 3600:
-            try:
-                case, repeat, tries = jobs.get_nowait()
-            except queue.Empty:
-                return
+        place = [x["name"] for x in clients if x["kind"] == m["kind"]].index(m["name"])
+        for case, repeat in [x for x in controls if kind(x[0]) == m["kind"] and x[1] == place]:
             try:
                 row = one(m, case, repeat)
-                if row["outcome"] == "error":
-                    raise RuntimeError(str(row["errors"]))
                 keep(f, row)
+                problem = f"control work off by {row['work_over_plan_share']:+.1%}" if abs(row["work_over_plan_share"]) > 0.05 else None
+            except Exception as e:  # noqa: BLE001
+                problem = f"control failed: {str(e)[:200]}"
+            if problem:
+                dropped.append(f"{m['name']}: {problem}")
+                say("NOT USED", dropped[-1])
+                return
+        while True:
+            try:
+                case, repeat, tries = jobs[m["kind"]].get_nowait()
+            except queue.Empty:
+                return
+            if time.time() + case["observe_s"] + case["disturbance"].get("seconds", 0) + 60 > state["ends"] - 600:  # no logins in the last 5 minutes
+                with lock:
+                    late.append((case["id"], repeat))
+                continue
+            try:
+                keep(f, one(m, case, repeat))
             except Exception as e:  # noqa: BLE001
                 say("FAILED", m["name"], case["id"], repeat, str(e)[:300])
+                with lock, open(ROOT / "runs" / f"{block}.failed.jsonl", "a") as g:
+                    g.write(json.dumps({"at": time.time(), "machine": m["name"], "id": case["id"], "repeat": repeat, "error": str(e)[:1000]}) + "\n")
                 if tries < 2:
-                    jobs.put((case, repeat, tries + 1))
+                    jobs[m["kind"]].put((case, repeat, tries + 1))
                 time.sleep(5)
 
     with open(results, "a") as f:
         everywhere(clients, lambda m: client(m, f))
-    for x in off:
+    over.set()
+    for x in dropped:
         with open(ROOT / "results/dropped_blocks.md", "a") as f:
-            f.write(f"- {time.strftime('%Y-%m-%d')} `aws`, one machine not used: {x}\n")
-    say(f"{finished[0]} of {len(todo)} runs finished, {jobs.qsize()} left")
-
-
-def fetch(machines):
-    def get(m):
-        what = "broker.log" if m["name"].startswith("broker") else "app/runs"
-        with open(DIR / f"{m['name']}.tar.gz", "wb") as f:
-            subprocess.run([*SSH, f"ec2-user@{m['public']}", f"tar czf - {what}"], stdout=f, timeout=900)
-    everywhere(machines, get)
-    say("raw logs fetched")
+            f.write(f"- {time.strftime('%Y-%m-%d')} `{block}`, one machine not used: {x}\n")
+    for m in [m for m in machines if m["role"] == "broker"]:
+        (raw / f"{m['name']}-{session[:16].replace(':', '')}.log").write_text(on(m, "tail -n +1 broker-*.log", check=False))
+    say(f"{finished[0]} of {len(todo)} runs finished, {len(todo) - finished[0]} not done ({len(late)} for lack of time), {(time.time() - t0) / 60:.0f} minutes")
 
 
 def down():
-    ids = [i["InstanceId"] for i in machines_now()]
+    found = machines_now()
+    ids = [i["InstanceId"] for i in found]
     if ids:
         aws("ec2", "terminate-instances", "--instance-ids", *ids)
-        aws("ec2", "wait", "instance-terminated", "--instance-ids", *ids)
+        for i in range(0, len(ids), 20):
+            aws("ec2", "wait", "instance-terminated", "--instance-ids", *ids[i:i + 20])
     aws("ec2", "delete-key-pair", "--key-name", NAME, check=False)
     for g in aws("ec2", "describe-security-groups", "--filters", f"Name=tag:Project,Values={NAME}")["SecurityGroups"]:
         aws("ec2", "delete-security-group", "--group-id", g["GroupId"])
@@ -221,24 +327,54 @@ def down():
             "groups": len(aws("ec2", "describe-security-groups", "--filters", f"Name=tag:Project,Values={NAME}")["SecurityGroups"]),
             "keys": len(aws("ec2", "describe-key-pairs", "--filters", f"Name=tag:Project,Values={NAME}")["KeyPairs"])}
     say("removed; still there:", left)
-    if STATE.exists() and ids:
-        hours = (time.time() - json.loads(STATE.read_text())["started"]) / 3600
-        say(f"about {hours:.2f} hours x {len(ids)} machines x ${USD_PER_HOUR:.4f} = ${hours * len(ids) * USD_PER_HOUR:.2f}, before tax and small network charges")
+    if ids and STATE.exists():
+        hours, prices = (time.time() - json.loads(STATE.read_text())["started"]) / 3600, {t[0]: t[1] for t in TYPES.values()}
+        say(f"about {hours:.2f} hours x {len(ids)} machines = ${sum(prices[i['InstanceType']] + EXTRA for i in found) * hours:.2f} at list price, before tax and small network charges")
+
+
+def test_removal():
+    """Two machines: one may live 9 minutes, the other goes once it has heard nothing for 4. Nothing here tells them to stop.
+    Linux refuses logins in the last 5 minutes before a planned shutdown, so a shorter life could not be reached at all."""
+    if machines_now():
+        sys.exit("Machines from an earlier run still exist")
+    try:
+        for name, script in (("test-lifetime", start_script(9, 60)), ("test-idle", start_script(60, 4))):
+            m = launch([(name, "test", "arm", 0)], script)[0]
+            t0 = time.time()
+            say(name, "is up, now left alone")
+            while [i for i in machines_now() if i["InstanceId"] == m["id"] and i["State"]["Name"] in ("pending", "running")]:
+                if time.time() - t0 > 900:
+                    raise SystemExit(f"{name} did not remove itself")
+                time.sleep(10)
+            aws("ec2", "wait", "instance-terminated", "--instance-ids", m["id"])
+            say(name, f"removed itself after {time.time() - t0:.0f} s; disks left:", len(aws("ec2", "describe-volumes", "--filters", f"Name=tag:Project,Values={NAME}")["Volumes"]))
+            down()
+    finally:
+        down()
 
 
 def main():
-    if sys.argv[1:2] == ["down"]:
-        return down()
-    if sys.argv[1:2] != ["all"]:
-        sys.exit(__doc__)
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))
-    pilot.build()
-    try:
-        machines = up()
-        run(sys.argv[2], machines, install(machines))
-        fetch(machines)
-    finally:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest="cmd", required=True)
+    u = s.add_parser("up")
+    u.add_argument("--databases", type=int, default=0)
+    u.add_argument("--until", help="local time, HH:MM, at which every machine removes itself")
+    s.add_parser("run").add_argument("cases")
+    s.add_parser("down")
+    s.add_parser("test-removal")
+    a = p.parse_args()
+    if a.cmd == "up":
+        try:
+            up(a.databases, a.until)
+        except BaseException:
+            down()
+            raise
+    elif a.cmd == "run":
+        run(a.cases)
+    elif a.cmd == "down":
         down()
+    else:
+        test_removal()
 
 
 if __name__ == "__main__":

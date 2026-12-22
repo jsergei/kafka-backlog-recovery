@@ -15,6 +15,12 @@ CLIENT = os.environ.get("KAFKA_CLIENT", "4.3.2")
 PARAMS = json.loads((ROOT / ("params.json" if CLIENT == "4.3.2" else f"params-{CLIENT}.json")).read_text())
 
 
+def inputs(case):
+    """The measured inputs for a case: from the file it names, or params.json. An entry like "consumer@4.3.2-kafka21808" is for one client only."""
+    p = json.loads((ROOT / case["params"]).read_text()) if "params" in case else PARAMS
+    return p.get(f"{case['protocol']}@{case.get('client', case.get('kafka', '4.3.2'))}", p[case["protocol"]])
+
+
 def spread(values, digits=1):
     """Median and the middle 90%, or None."""
     v = sorted(values)
@@ -36,7 +42,7 @@ def outcome(rate):
 
 def predict_group(case, runs=200, as_seen=False):
     """Block J: one of several members stops polling. as_seen: with the two corrections made after the runs."""
-    q, d = PARAMS[case["protocol"]], case["disturbance"]
+    q, d = inputs(case), case["disturbance"]
     draw, low, high, fixed_at = slack_for(case, q)
     k = dict(members=case["consumers"], n=case["max_poll_records"], s=case["work"]["mean_ms"] / 1000, lam=case["rate_per_consumer"], limit=case["poll_limit_ms"] / 1000,
              r=q["rejoin_s"], observe=case["observe_s"], heartbeat=case["heartbeat_ms"] / 1000, newer=case["protocol"] == "consumer", missed_resets=q["missed_resets"], guard=case["guard_share"], as_seen=as_seen)
@@ -54,7 +60,7 @@ def predict_group(case, runs=200, as_seen=False):
 
 def predict_records(case, runs=1000):
     """Blocks G to I: times fixed per record, slowdowns that end, real calls, remedies that keep polling, workers that hang."""
-    q, w, d = PARAMS[case["protocol"]], case["work"], case["disturbance"]
+    q, w, d = inputs(case), case["work"], case["disturbance"]
     draw, low, high, fixed_at = slack_for(case, q)
     limit, s, c, lam, n = case["poll_limit_ms"] / 1000, w["mean_ms"] / 1000, w.get("cv", 0) if w["times"] != "steady" else 0, case["rate_per_consumer"], case["max_poll_records"]
     call = PARAMS["service_call_s"] if case["service"] else 0
@@ -93,7 +99,7 @@ def predict(case, runs=1500):
             return predict_group(case, 1000, True) if case.get("corrected_model") else predict_group(case)
         if case["work"]["times"] == "fixed" or case["service"] or case["pause_poll"] or case["stall_s"] or case["disturbance"]["type"] in ("slowdown", "hang"):
             return predict_records(case)
-    q = PARAMS[case["protocol"]]
+    q = inputs(case)
     limit, w = case["poll_limit_ms"] / 1000, case["work"]
     s, c = w["mean_ms"] / 1000 * case["slowdown"]["factor"], w.get("cv", 0) if w["times"] != "steady" else 0
     lam, d = case["rate_per_consumer"] / case["partitions_per_consumer"], case["disturbance"]
@@ -128,7 +134,7 @@ def main():
     from run_cases import load
     path = pathlib.Path(sys.argv[1])
     as_seen = "--as-seen" in sys.argv  # block J only: the model as corrected after its runs
-    rows = {}
+    rows, used = {}, PARAMS
     for case in load(path):
         p = predict_group(case, 1000, True) if as_seen and case["disturbance"]["type"] == "freeze" else predict(case)
         if "recovery_rate" in p:
@@ -136,11 +142,12 @@ def main():
             p["repeats"] = case["repeats"]
             p["expected_count"] = [model.binomial_range(lo, case["repeats"])[0], model.binomial_range(hi, case["repeats"])[1]]
         rows[case["id"]] = p
+        used = json.loads((ROOT / case["params"]).read_text()) if "params" in case else PARAMS
         print(f"{case['id']:45s} {p['outcome']:10s} rate={p.get('recovery_rate')} range={p.get('rate_range')} expect={p.get('expected_count')}")
     f = ROOT / "predictions" / f"{path.stem}{'-after-runs' if as_seen else ''}.json"
     f.parent.mkdir(exist_ok=True)
     note = {"about": "Written AFTER the runs, with a model corrected from their logs. An explanation, not a prediction. The predictions are in three.json."} if as_seen else {}
-    f.write_text(json.dumps({**note, "params": PARAMS, "cases": rows}, indent=1) + "\n")
+    f.write_text(json.dumps({**note, "params": used, "cases": rows}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

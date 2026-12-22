@@ -6,6 +6,8 @@
 ./make_cases.py aws     the cases repeated on separate machines, copied from the blocks above
 ./make_cases.py fixed   the last round, newer protocol on the client with the KAFKA-21808 fix (set KAFKA_CLIENT)
 ./make_cases.py last    the last round, the rest that needs no new application
+./make_cases.py aws-inputs   the last round on AWS: the inputs of the model
+./make_cases.py aws-round    the last round on AWS: everything but the applications, using params-aws.json
 """
 import json, pathlib, sys
 import model, predict
@@ -14,6 +16,7 @@ from run_cases import DEFAULTS
 ROOT = pathlib.Path(__file__).resolve().parent
 I, S = 3.0, 0.02                     # scaled poll limit and mean work per record, seconds
 NAMES = {"classic": "older", "consumer": "newer"}
+FIXED = "4.3.2-kafka21808"              # the client with that one fix, see kafka/build_fixed_client.sh
 
 
 def write(name, about, defaults, cases):
@@ -149,25 +152,81 @@ def last():
         "size": [(f"size-{p}-{kb}kb", 2) for p in NAMES.values() for kb in (1, 20, 100)]}))
 
 
+def aws_inputs():
+    """The model's inputs, measured on AWS for each client before anything is predicted."""
+    slack = json.loads((ROOT / "cases/slack.json").read_text())["defaults"]
+    out = [{**control(p), "id": f"inputs-control-{p}", "repeats": 20, **on} for p, on in (("classic", {}), ("consumer", {"client": FIXED}))]
+    for c in copies("inputs", {"slack": [(f"slack-{p}", 2) for p in ("older-hb500", "older-hb3000", "newer-hb500", "newer-hb5000")]}):
+        for client in ({}, {"kafka": "4.1.1"}) if "older" in c["id"] else ({}, {"client": FIXED}):
+            out.append({**slack, **c, **client, "id": c["id"] + "-" + (client.get("kafka") or client.get("client") or "4.3.2")})
+    startup = json.loads((ROOT / "cases/startup.json").read_text())["defaults"]
+    out += [{**startup, **c, **({"client": FIXED} if "newer" in c["id"] else {})} for c in copies("inputs", {"startup": [("startup-older", 4), ("startup-newer", 4)]})]
+    write("aws-inputs", "AWS: removal slack, rejoin time and start-up time for each client. Inputs of the model, not outcomes.", {}, out)
+
+
+def aws_round():
+    """The last round on AWS without the applications (parts 2 to 5 of the plan). The run counts were fixed in the plan before any run."""
+    P, both, load80 = "aws2", list(NAMES.values()), "load80"
+    params = json.loads((ROOT / "params-aws.json").read_text())
+    grid = steady_grid({"classic": params["classic"], "consumer": params[f"consumer@{FIXED}"]})
+    out = [{**c, "id": f"{P}-{c['id']}", "max_poll_records": 225, "observe_s": 95, "repeats": 3} for c in grid]
+    out += copies(P, {
+        "uneven": [(f"uneven-older-cv{cv}-batch{m}-load{load}", 3) for cv in (0.5, 1, 2) for m in (70, 80) for load in (50, 80)]
+                  + [("uneven-older-cv2-batch100-load80", 20), ("uneven-older-cv1-batch100-load50", 30)],
+        "slowdown": [(f"slow-{p}-{x}", n) for p in both for x, n in (("x2-guard", 5), ("x2-normal-batch", 10), ("x2-slow-batch", 5), ("x3-slow-batch", 5))],
+        "size": [(f"size-{p}-{kb}kb", 5) for p in both for kb in (1, 20, 100)],
+        "saving": [(f"save-older-{s}", 3) for s in ("sync", "sync_offsets", "async", "auto")]
+                  + [(f"save-newer-{s}{a}{b}", 8 if s in ("sync", "async") and not a else 3) for s in ("sync", "sync_offsets", "async", "auto") for a in ("", "-listener") for b in ("", "-notalone")],
+        "remedies": [(f"remedy-{p}-x{k}-longer-limit", 10) for p in both for k in (2, 3)] + [(f"remedy-{p}-x{k}-keep-polling", 5) for p in both for k in (2, 3)]
+                    + [(f"remedy-hang-{x}", 5) for x in ("smaller-batch", "longer-limit", "keep-polling", "guard")],
+        "three": [(f"three-{p}-load80-at150", 30) for p in both] + [(f"three-{p}-load40-pause{x}x", 8) for p in both for x in (2, 5)] + [(f"three-{p}-load80-at150-guard", 5) for p in both]})
+    five = json.loads((ROOT / "cases/fiveminutes.json").read_text())["defaults"]
+    out += [{**five, **c} for c in copies(P, {"fiveminutes": [("five-min-at85", 2), ("five-min-at97", 5), ("five-min-at103", 5), ("five-min-at115", 2)]})]
+    nine = next(c for c in out if c["id"].endswith("three-older-load80-at150"))
+    out.append({**nine, "id": f"{P}-three-older-load80-pause7s", "disturbance": {"type": "freeze", "seconds": 7}})
+    base = copies(P, {"uneven": [("uneven-older-cv2-batch90-load80", 30)]})[0]
+    out += [{**base, "id": f"{P}-uneven-older-cv2-n{n}-kafka{v}", "max_poll_records": n, "kafka": v} for n, v in ((130, "4.3.2"), (130, "4.1.1"), (135, "4.1.1"))]
+    out += [{**c, "machine": "x86", "id": c["id"] + "-x86"} for c in copies(P, {"retry": [(f"retry-fixed-cv1-batches{full}", 30) for full in (5, 20, 60)]})]
+    for c in out:  # the newer protocol runs on the client with the fix
+        if c.get("protocol") == "consumer":
+            c["client"] = FIXED
+    released = [c for c in out if c["id"].endswith("remedy-newer-x2-longer-limit")] + [{**c, "repeats": 3} for c in out if c["id"].split("save-newer-")[-1] in ("sync", "sync-notalone", "async", "async-notalone")]
+    b = copies(P, {"uneven": [(f"uneven-newer-{x}", 0) for x in ("cv2-batch90-load80", "cv2-batch100-load50", "cv0.5-batch100-load80", "cv1-batch100-load50")]})
+    out += [{**c, "client": FIXED} for c in b]
+    released += b
+    out += [{**{k: v for k, v in c.items() if k != "client"}, "id": c["id"] + "-released"} for c in released]
+    defaults = {"params": "params-aws.json", "corrected_model": True}
+    for c in out:
+        c["repeats"] = c["repeats"] or chance_repeats({**defaults, **c}, 5)
+    controls = [{**control("classic"), "id": f"{P}-control-older", "repeats": 20}, {**control("consumer"), "id": f"{P}-control-newer", "client": FIXED, "repeats": 20},
+                {**control("classic"), "id": f"{P}-control-older-kafka4.1.1", "kafka": "4.1.1", "repeats": 20},
+                {**control("classic"), "id": f"{P}-control-older-x86", "machine": "x86", "repeats": 10}]
+    write("aws2", "The last round on AWS, parts 2 to 5: earlier findings again, both clients for the newer protocol, three members with the corrected model, and batches of 130.", defaults, controls + out)
+
+
+def steady_grid(params):
+    """Block A's 48 cases. The limit is a band, from no slack to the longest one. Cases inside are placed from its lower edge, cases outside from its upper edge."""
+    edges = {"classic": (I, I + params["classic"]["slack_s"][1]), "consumer": (I, I + DEFAULTS["heartbeat_ms"] / 1000)}
+    out = []
+    for p in NAMES:
+        for load in (0.25, 0.5, 0.8):
+            for share in (0.8, 0.95, 1.05, 1.2):
+                pause = share * edges[p][share > 1] / load
+                for kind in ("pause", "restart"):
+                    out.append({"id": f"steady-{NAMES[p]}-load{load:.0%}-at{share:.0%}-{kind}".replace("%", ""), "protocol": p, "rate_per_consumer": load / S,
+                                "disturbance": {"type": kind, "seconds": round(pause - (params[p]["startup_s"] if kind == "restart" else 0), 3)}})
+    return out
+
+
 def main():
     params = predict.PARAMS
-    # The limit is a band, from no slack to the longest one. Cases inside are placed from its lower edge, cases outside from its upper edge.
-    edges = {"classic": (I, I + params["classic"]["slack_s"][1]), "consumer": (I, I + DEFAULTS["heartbeat_ms"] / 1000)}
-
     write("slack", "Step 3: when does removal take effect? One record per batch, wait drawn around the poll limit.",
           {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": True, "log_all": True, "observe_s": 120, "settle_s": -1, "repeats": 2},
           [{"id": f"slack-{p}-hb{hb}", "protocol": p, "heartbeat_ms": hb, "session_timeout_ms": st,
             "work": {"times": "range", "from_ms": 2900, "to_ms": 3300 if p == "classic" else 3200 + hb}}
            for p, hb, st in (("classic", 500, 6000), ("classic", 3000, 10000), ("consumer", 500, 6000), ("consumer", 5000, 45000))])
 
-    a = [control(p) for p in NAMES]
-    for p in NAMES:
-        for load in (0.25, 0.5, 0.8):
-            for share in (0.8, 0.95, 1.05, 1.2):
-                pause = share * edges[p][share > 1] / load
-                for kind in ("pause", "restart"):
-                    a.append({"id": f"steady-{p}-load{load:.0%}-at{share:.0%}-{kind}".replace("%", ""), "protocol": p, "rate_per_consumer": load / S,
-                              "disturbance": {"type": kind, "seconds": round(pause - (params[p]["startup_s"] if kind == "restart" else 0), 3)}})
+    a = [control(p) for p in NAMES] + steady_grid(params)
     write("steady", "Block A. Steady times. The first batch takes 80% or 95% of the shortest predicted limit, or 105% or 120% of the longest.",
           {"max_poll_records": 225, "observe_s": 95, "repeats": 3}, a)
 
@@ -212,4 +271,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"aws": aws, "added": added, "fixed": fixed, "last": last}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"aws": aws, "added": added, "fixed": fixed, "last": last, "aws-inputs": aws_inputs, "aws-round": aws_round}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
