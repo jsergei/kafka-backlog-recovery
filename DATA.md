@@ -1,0 +1,108 @@
+# The data
+
+Raw logs of every run, the results worked out from them, and one command that goes from the first to the second:
+
+    tar xzf code.tar.gz && cd code && ./raw_data.py rebuild ..
+
+It checks every file against `SHA256SUMS`, rebuilds each result line from its raw logs, repeats the predictions, and prints
+every table into `tables/`. It needs only Python 3 and stops with an error if anything differs from the saved results.
+
+## Which data support the paper
+
+| Data | Runs of | Use |
+|---|---|---|
+| `aws` | first AWS round, 22 December 2026 | evidence |
+| `aws2` | last AWS round, parts 2 to 5 | evidence |
+| `apps` | last AWS round, the three applications | evidence |
+| `aws-inputs`, `apps-calibration` | measurements that the predictions need | inputs, not outcomes |
+| all others | one laptop | exploratory: the hypotheses and the model were formed on these |
+
+The rules of the last round, with its run counts, pooling and changes from the plan, are in `predictions/aws-rules.md`.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `raw/BLOCK.tar.gz` | one folder per run, named `CASE-REPEAT`; for AWS also the brokers' logs, `machine-load.jsonl`, and `failed-tries.jsonl` if there were any |
+| `code/cases/BLOCK.json` | the settings of every case and its fixed number of runs |
+| `code/predictions/BLOCK.json` | the prediction for every case, committed before the block ran (`three-after-runs.json` is an explanation written after the runs, and says so) |
+| `code/params*.json` | the measured inputs of the model |
+| `code/results/BLOCK.jsonl` | one line per run |
+| `code/results/BLOCK.environment.json` | machines, software versions, checksums of the Kafka client libraries, code version |
+| `code/results/dropped_blocks.md` | what was left out by the control-run rule |
+| `SHA256SUMS` | checksum of every file |
+
+Addresses inside the test network were replaced by `host-1`, `host-2` and so on. Nothing else in the logs was changed.
+A try that failed for a technical reason has no outcome and no result line. Such tries are listed in `failed-tries.jsonl` of their block.
+
+## One run: `raw/BLOCK/CASE-REPEAT/`
+
+| File | Holds |
+|---|---|
+| `case.json` | every setting, and the seed |
+| `run.json` | Kafka version of the brokers and of the client, code version (from 22 December, 2:50 PM Pacific) |
+| `events-M.jsonl` | what consumer M did, one event per line |
+| `result.json` | what the test runner saw |
+| `app-M.log`, `runner.log` | log output of the consumer and of the test runner, with Kafka's own messages |
+
+All times are milliseconds since 1970 (UTC) unless a name says otherwise.
+
+### `events-M.jsonl`
+
+Every event has `e` (its kind) and `t` (its time).
+
+| `e` | Fields |
+|---|---|
+| `start` | `member`, `start_no` (1, then 2 after a restart), `client_version`, `client_commit`, `java`, `consumer_settings` |
+| `holds` | the partitions held have changed: `count`, `member_id`, `partitions` |
+| `got` | a batch was received: `batch` (its number), `polled_at` (when poll() was called), `size` |
+| `batch` | a batch was worked through, see below |
+| `checked` | the saved position was read back: `batch`, `moved` (true if it covers this batch) |
+| `async_result` | answer to an asynchronous save: `batch`, `result` |
+| `assigned`, `revoked`, `lost` | calls of the rebalance listener, in cases that have one |
+| `command`, `resumed`, `hung`, `stopped`, `crashed` | the disturbance as the consumer saw it, and how the process ended |
+
+| Field of `batch` | Meaning |
+|---|---|
+| `polled_at`, `got_at` | when poll() was called and when it returned |
+| `size`, `handled`, `cut` | records received, records worked through, and whether the guard ended the batch early |
+| `planned_ms`, `work_ms` | time the work should take, and time it took |
+| `save_from`, `save_to`, `save_result` | start, end and result of the save: `ok`, `none`, or the name of the error |
+| `assigned_at_save` | partitions held when the save began |
+| `first`, `next` | per partition, the first offset of the batch and the offset to save |
+| `record_ms` | time of each record, when times vary; measured, not planned, for the applications |
+| `refused`, `line_items` | applications only: answers "429" so far, and line items of each order |
+
+### `result.json`
+
+| Field | Meaning |
+|---|---|
+| `topic`, `started`, `ended`, `sent`, `max_send_late_ms`, `errors` | the run itself; the largest delay of a record against its schedule |
+| `disturbed_at`, `observed_from` | when the disturbance began, and when it ended and the observation began |
+| `lag` | about once a second: seconds since `observed_from`, records waiting |
+| `positions` | the same times: saved offset and end offset of each partition |
+| `recovered_after_s` | seconds until fewer records waited than arrive in one second; absent if that never happened |
+| `stopped_early` | the run ended because nothing was saved for `stall_s` seconds |
+| `assignor`, `members` | groups only: members in the order of their ids with their partitions, just before the disturbance |
+| `locked_at`, `unlocked_at` | applications only: the table lock |
+
+## One result line: `results/BLOCK.jsonl`
+
+| Field | Meaning |
+|---|---|
+| `id`, `repeat`, `seed`, `case` | which run, and all its settings |
+| `kafka`, `client`, `code` | broker version, client if it is another one, code version |
+| `machine`, `machine_type`, `zone`, `machines_started` | AWS only: where it ran, and which set of machines |
+| `outcome` | `recovered`, `stuck`, `control`, or for a worker that hangs `noticed` and `unnoticed` |
+| `first_batch`, `largest_of_first_3` | records in the first batch after the disturbance, and in the largest of the first three |
+| `batches`, `lost` | batches after the disturbance, and those whose records were delivered again or whose progress was not saved |
+| `lost_with_error`, `lost_but_save_returned_ok` | the lost ones, by what the save returned |
+| `over_limit`, `over_limit_but_saved`, `lost_under_limit` | batches against the poll limit |
+| `noticed_after_limit_ms` | how long after the poll limit the client noticed, for each removal |
+| `rejoin_ms` | median time from a lost save to the next batch |
+| `work_over_plan_share` | how far the work was off its plan; the control-run rule uses it |
+| `stopped_place` | groups only: place of the stopped member in the order of ids, from 0 |
+| `assignment_changes` | seconds, member, event, partitions; the first 60 |
+| `batch_log` | seconds, records, records handled, ms from poll to save, ms of work, save result, saved or not, partitions held; the first 400 batches of 5 records or more, and every lost one |
+
+The settings in `case` are explained beside their defaults in `code/run_cases.py`.
