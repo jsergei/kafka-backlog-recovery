@@ -3,11 +3,12 @@
  "defaults": {
   "protocol": "classic",
   "record_bytes": 200,
-  "database": true
+  "database": true,
+  "warmup_s": 10
  },
  "cases": [
   {
-   "id": "times-orders",
+   "id": "apps-control-times-orders",
    "consumers": 3,
    "work": {
     "app": "orders",
@@ -18,13 +19,13 @@
     "records": 5000
    },
    "poll_limit_ms": 600000,
-   "rate_per_consumer": 1,
+   "rate_per_consumer": 0.2,
    "observe_s": 240,
    "settle_s": 0,
    "repeats": 10
   },
   {
-   "id": "times-notify",
+   "id": "apps-control-times-notify",
    "consumers": 1,
    "work": {
     "app": "notify",
@@ -37,13 +38,13 @@
     "records": 5000
    },
    "poll_limit_ms": 600000,
-   "rate_per_consumer": 1,
+   "rate_per_consumer": 0.2,
    "observe_s": 240,
    "settle_s": 0,
    "repeats": 10
   },
   {
-   "id": "times-items",
+   "id": "apps-control-times-items",
    "consumers": 1,
    "work": {
     "app": "items",
@@ -57,7 +58,7 @@
     "records": 6000
    },
    "poll_limit_ms": 600000,
-   "rate_per_consumer": 1,
+   "rate_per_consumer": 0.2,
    "observe_s": 240,
    "settle_s": 0,
    "repeats": 10

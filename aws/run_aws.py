@@ -10,7 +10,7 @@ Needs the AWS command line tool, signed in, with AWS_PROFILE and AWS_REGION set,
 Costs money. What limits the cost: nothing starts when the machines could cost more than MAX_USD in MAX_HOURS, every machine
 removes itself after MAX_HOURS or at the time given with --until, and also once it has heard nothing from this computer for IDLE_MINUTES.
 
-Database machine i serves client i alone, in the same zone. Cases with "database" run only on clients that have one.
+Database machine i serves client i alone, from the next zone, so every call crosses a real network. Cases with "database" run only on clients that have one.
 
 A case can name its machine type ("x86", otherwise ARM), its broker version ("kafka") and its client ("client"). Runs of all
 cases are mixed in random order, the longest ones first. After each run its raw logs are copied here and checked, and only
@@ -155,7 +155,7 @@ def up(databases, until, n_clients=CLIENTS, n_x86=X86, clusters=CLUSTERS):
         if not (ROOT / f".build/libs-{client}").exists():
             sys.exit(f"No libraries for {client}. Run ./pilot.py up and ./kafka/build_fixed_client.sh first")
     wanted = [(f"broker-{i + 1}", "broker", "arm", i) for i in range(clusters * BROKERS)] + [(f"client-{i + 1}", "client", "arm", i) for i in range(n_clients)]
-    wanted += [(f"x86-{i + 1}", "client", "x86", i) for i in range(n_x86)] + [(f"database-{i + 1}", "database", "arm", i) for i in range(databases)]  # in the zone of client i + 1
+    wanted += [(f"x86-{i + 1}", "client", "x86", i) for i in range(n_x86)] + [(f"database-{i + 1}", "database", "arm", i + 1) for i in range(databases)]
     most = sum(TYPES[w[2]][1] + EXTRA for w in wanted) * hours
     say(f"{len(wanted)} machines, at most ${most:.2f} in {hours:.1f} hours, gone by {time.strftime('%H:%M', time.localtime(ends))}")
     if most > MAX_USD:
@@ -304,6 +304,11 @@ def run(path):
                 row = one(m, case, repeat)
                 keep(f, row)
                 problem = f"control work off by {row['work_over_plan_share']:+.1%}" if abs(row["work_over_plan_share"]) > 0.05 else None
+                if case.get("expect_ms"):  # applications: time per record against this machine's own calibration, first batch left out
+                    b = row["batch_log"][case["consumers"]:]
+                    off = sum(x[4] for x in b) / sum(x[2] for x in b) / case["expect_ms"][m["name"]] - 1
+                    say(f"{m['name']} {case['id']}: {off:+.1%} from its calibration")
+                    problem = f"{case['id']}: time per record off by {off:+.1%} from the calibration" if abs(off) > 0.1 else None
             except Exception as e:  # noqa: BLE001
                 problem = f"control failed: {str(e)[:200]}"
             if problem:

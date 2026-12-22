@@ -9,6 +9,10 @@
 2 notify   one consumer, 60% load, a service that allows 140 calls a second. The process is killed and started again later.
 3 items    one consumer, 80% load, one row per line item. The batch is sized to fit the limit 97 times in 100.
 
+Each client machine does a control run of every application before its outcome runs. If its time per record is more than 10%
+off that machine's own calibration, the machine is not used. If that happens to three machines or more, everything starts again
+from the calibration.
+
 "Trapping length" is the shortest disturbance after which the simulation stays stuck in at least half of its runs.
 """
 import bisect, collections, json, math, pathlib, random, statistics, sys
@@ -20,7 +24,7 @@ LIMIT, CALLS, BURST, SIMS = 3.0, 140, 10, 1000
 ORDERS = {"app": "orders", "times": "measured"}
 NOTIFY = {"app": "notify", "times": "measured", "calls_per_s": CALLS, "burst": BURST}
 ITEMS = {"app": "items", "times": "measured", "items_median": 6, "items_sigma": 1.2, "items_most": 400}
-BASE = {"protocol": "classic", "record_bytes": 200, "database": True}
+BASE = {"protocol": "classic", "record_bytes": 200, "database": True, "warmup_s": 10}
 DOWN = (0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 20)
 
 
@@ -31,8 +35,8 @@ def write(name, about, cases):
 
 def calibration():
     """Full speed against a backlog under a very long limit, once on every client machine; and the time from a start to the first batch after a kill."""
-    fast = {"poll_limit_ms": 600000, "rate_per_consumer": 1, "observe_s": 240, "settle_s": 0, "repeats": 10}
-    out = [{"id": f"times-{w['app']}", "consumers": k, "work": w, "disturbance": {"type": "backlog", "records": n}, **fast} for w, k, n in ((ORDERS, 3, 5000), (NOTIFY, 1, 5000), (ITEMS, 1, 6000))]
+    fast = {"poll_limit_ms": 600000, "rate_per_consumer": 0.2, "observe_s": 240, "settle_s": 0, "repeats": 10}
+    out = [{"id": f"apps-control-times-{w['app']}", "consumers": k, "work": w, "disturbance": {"type": "backlog", "records": n}, **fast} for w, k, n in ((ORDERS, 3, 5000), (NOTIFY, 1, 5000), (ITEMS, 1, 6000))]
     out += [{"id": f"startup-down{d}", "work": {"times": "steady", "mean_ms": 1}, "disturbance": {"type": "kill", "seconds": d}, "observe_s": 15, "repeats": 3} for d in DOWN]
     write("apps-calibration", "Calibration of the three applications on AWS. Inputs of the model, not outcomes.", out)
 
@@ -43,7 +47,7 @@ def collect(block="apps-calibration"):
     for line in (ROOT / "results" / f"{block}.jsonl").read_text().splitlines():
         r = json.loads(line)
         folder = ROOT / "runs" / block / f"{r['id']}-{r['repeat']}"
-        if r["id"].startswith("times-"):
+        if "-times-" in r["id"]:
             times[r["case"]["work"]["app"]][r["machine"]] = {"seed": r["seed"], "members": [[x for e in read_events(folder, m) if e["e"] == "batch" for x in e["record_ms"]] for m in range(r["case"]["consumers"])],
                                                             "items": [x for e in read_events(folder, 0) if e["e"] == "batch" for x in e.get("line_items", [])]}
         else:
@@ -122,10 +126,15 @@ def plan():
     warm = lambda app: {m: [v[500:] for v in x["members"]] for m, x in data["times_ms"][app].items()}
     share = lambda sims: sum(x is not None for x in sims) / len(sims)
     cases, rows = [], {}
+    for w, k, n in ((ORDERS, 3, 1500), (NOTIFY, 1, 1500), (ITEMS, 1, 2000)):
+        cases.append({"id": f"apps-control-{w['app']}", "consumers": k, "work": w, "disturbance": {"type": "backlog", "records": n}, "poll_limit_ms": 600000, "rate_per_consumer": 0.2, "observe_s": 120, "settle_s": 0,
+                      "repeats": 10, "expect_ms": {m: round(statistics.fmean(sum(v, [])), 4) for m, v in warm(w["app"]).items()}})
 
     def add(case, sims, **more):
         rate, n = share(sims), case["repeats"]
         low, high = model.binomial_range(rate, n)
+        if n == 10 and not 0.05 <= rate <= 0.95:                   # agreement as fixed in the plan: at least 9 of 10 as predicted
+            low, high = (9, 10) if rate > 0.95 else (0, 1)
         rows[case["id"]] = {"outcome": "recovered" if rate > 0.95 else "stuck" if rate < 0.05 else "mixed", "recovery_rate": round(rate, 3), "repeats": n, "expected_count": [low, high], **more}
         cases.append(case)
         print(f"{case['id']:28s} rate {rate:.3f}, {low} to {high} of {n}", more)
