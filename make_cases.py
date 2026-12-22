@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Write the case files for the test matrix, using the measured values in params.json. ./make_cases.py"""
-import json, pathlib
+"""Write the case files for the test matrix, using the measured values in params.json.
+
+./make_cases.py         blocks A to F
+./make_cases.py added   blocks G to J
+"""
+import json, pathlib, sys
 import model, predict
 from run_cases import DEFAULTS
 
@@ -20,6 +24,71 @@ def write(name, about, defaults, cases):
 
 def control(protocol):
     return {"id": f"control-{protocol}", "protocol": protocol, "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1}
+
+
+def added():
+    """Blocks G to J. They change nothing in blocks A to F."""
+    q = predict.PARAMS["classic"]
+
+    # G: a full batch fits 97% of the time, counting the longest slack, because a batch that is only just too slow gets
+    # through on some retry. The backlog holds this many full batches: one at the start, and one more for every
+    # n (1 - load) records the backlog must shrink before a batch is no longer full.
+    g = []
+    for cv in (1, 2):
+        n = next(n for n in range(round(I / S) + 20, 0, -1) if model.fits(n, S, cv, I + q["slack_s"][1]) >= 0.97)
+        for full in (5, 20, 60):
+            pause = (n + (full - 1) * n * 0.2) / (0.8 / S)
+            for times in ("fixed", "fresh"):
+                g.append({"id": f"retry-{times}-cv{cv}-batches{full}", "max_poll_records": n, "work": {"times": times, "mean_ms": 20, "cv": cv},
+                          "disturbance": {"type": "pause", "seconds": round(pause, 2)}, "repeats": 30 if times == "fixed" else 3})
+    g_defaults = {"rate_per_consumer": 0.8 / S, "observe_s": 600, "stall_s": 80}
+    write("retry", "Block G. Records that are slow on every retry, 80% load. Stops once nothing was saved for 80 s, about 20 attempts.", g_defaults, [control("classic")] + g)
+
+    # H: the longer limit is twice the normal one, so it should hold when work takes twice as long and fail at three times.
+    # Remedies under a slowdown (block C's cases), on G's 20-batch case, and with a worker that hangs.
+    longer, h = {"poll_limit_ms": 6000}, [control(p) for p in NAMES]
+    for p in NAMES:
+        for k in (2, 3):
+            for name, extra in (("longer-limit", longer), ("keep-polling", {"pause_poll": True})):
+                h.append({"id": f"remedy-{p}-x{k}-{name}", "protocol": p, "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": round(0.9 * I / S),
+                          "rate_per_consumer": round(0.75 / (k * S), 3), "slowdown": {"factor": k}, **extra})
+    base = next(c for c in g if c["id"] == "retry-fixed-cv2-batches20")
+    # The smaller batch is what the checker gives for a 99% chance of clearing this backlog.
+    small = model.batch_for_backlog(base["disturbance"]["seconds"] * 0.8 / S, S, 2, 0.8, I)
+    remedies = (("smaller-batch", {"max_poll_records": small}), ("longer-limit", longer), ("keep-polling", {"pause_poll": True}), ("guard", {"max_poll_records": 500, "guard_share": 0.7}))
+    h += [{**base, **g_defaults, **extra, "id": f"remedy-slow-records-{name}", "repeats": 3} for name, extra in remedies]
+    h += [{"id": f"remedy-hang-{name}", "observe_s": 60, "disturbance": {"type": "hang"}, "repeats": 1, **extra} for name, extra in remedies]
+    write("remedies", "Block H. Other remedies than the guard: a longer poll limit (6 s for 3 s), and pausing while a second thread works.", {"repeats": 3, "stall_s": 80}, h)
+
+    # I: every record is a call to a stub service. The smaller batch leaves 30% spare at normal speed; nobody sized it for the slowdown.
+    call = predict.PARAMS["service_call_s"]
+    i_ = [{**control("classic"), "id": "control-older-service"}]
+    for times in ({"times": "steady", "mean_ms": 20}, {"times": "fresh", "mean_ms": 20, "cv": 1}):
+        for name, extra in (("normal-batch", {"max_poll_records": round(0.9 * I / S)}), ("smaller-batch", {"max_poll_records": round(0.7 * I / S)}), ("guard", {"max_poll_records": 500, "guard_share": 0.7})):
+            i_.append({"id": f"service-{'steady' if times['times'] == 'steady' else 'uneven'}-{name}", "work": times, "observe_s": 240, "slowdown": {"factor": 3, "seconds": 60}, "disturbance": {"type": "slowdown"}, **extra})
+    for share in (0.8, 0.95, 1.05, 1.2):
+        pause = share * (I + q["slack_s"][share > 1]) / (0.5 / S * (S + call))
+        i_.append({"id": f"service-pause-at{share:.0%}".replace("%", ""), "max_poll_records": 225, "observe_s": 95, "disturbance": {"type": "pause", "seconds": round(pause, 3)}})
+    write("service", "Block I. Work is a real blocking call. The service slows by 3 for 60 s, or fetching pauses as in block A. 50% load.", {"service": True, "rate_per_consumer": 0.5 / S, "repeats": 3}, i_)
+
+    # J: one of three members stops polling, so the others take over its partition.
+    j = [control(p) for p in NAMES]
+    common = {"consumers": 3, "max_poll_records": 225, "observe_s": 95}
+    for p in NAMES:
+        lone = model.longest_pause(I, S, 0.4 / S)
+        for times in (2, 5):
+            j.append({"id": f"three-{p}-load40-pause{times}x", "protocol": p, "rate_per_consumer": 0.4 / S, "disturbance": {"type": "freeze", "seconds": round(times * lone, 2)}})
+        case = {**DEFAULTS, **common, "protocol": p, "rate_per_consumer": 0.8 / S}
+        rate = predict.predict_group(case)
+        found = next(x / 10 for x in range(5, 400) if rate(x / 10, runs=40) < 0.5)
+        print(f"group limit at 80% load, {NAMES[p]} protocol: {found} s")
+        for share in (0.8, 1.5):
+            c = {"id": f"three-{p}-load80-at{share:.0%}".replace("%", ""), "protocol": p, "rate_per_consumer": 0.8 / S, "disturbance": {"type": "freeze", "seconds": round(share * found, 2)}}
+            j.append(c)
+        j.append({**c, "id": c["id"] + "-guard", "max_poll_records": 500, "guard_share": 0.7})
+    for c in j[2:]:
+        c["repeats"] = 30 if 0.05 <= predict.predict({**DEFAULTS, **common, **c})["recovery_rate"] <= 0.95 else 3
+    write("three", "Block J. Three members, one partition each. Member 0 stops polling for a while.", common, j)
 
 
 def main():
@@ -85,4 +154,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    added() if "added" in sys.argv else main()

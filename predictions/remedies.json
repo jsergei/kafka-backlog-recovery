@@ -1,0 +1,344 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version. service_call_s is what one call to the stub service adds to its delay.",
+  "service_call_s": 0.0006,
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "control-newer": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "remedy-older-x2-longer-limit": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 309.0,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 1.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    46.5,
+    46.5,
+    46.5
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-older-x2-keep-polling": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 309.0,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    47.7,
+    47.7,
+    47.7
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-older-x3-longer-limit": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 306.0,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "remedy-older-x3-keep-polling": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 306.0,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    71.5,
+    71.5,
+    71.5
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-newer-x2-longer-limit": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 309.0,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 1.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "remedy-newer-x2-keep-polling": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 309.0,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    47.7,
+    47.7,
+    47.7
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-newer-x3-longer-limit": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 306.0,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "remedy-newer-x3-keep-polling": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 306.0,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    71.5,
+    71.5,
+    71.5
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-slow-records-smaller-batch": {
+   "n": 75,
+   "load": 0.8,
+   "waiting": 537.6,
+   "full_batch_s": 1.5,
+   "chance_full_batch_fits": 0.9998,
+   "recovery_rate": 0.997,
+   "rate_range": [
+    0.994,
+    0.998
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    50.0,
+    35.3,
+    68.1
+   ],
+   "chance_with_longest_slack": 0.9999,
+   "full_batches": 31.8,
+   "formula": 0.996,
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-slow-records-longer-limit": {
+   "n": 112,
+   "load": 0.8,
+   "waiting": 537.6,
+   "full_batch_s": 2.24,
+   "chance_full_batch_fits": 1.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    49.3,
+    36.2,
+    68.4
+   ],
+   "chance_with_longest_slack": 1.0,
+   "full_batches": 20.0,
+   "formula": 1.0,
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-slow-records-keep-polling": {
+   "n": 112,
+   "load": 0.8,
+   "waiting": 537.6,
+   "full_batch_s": 2.24,
+   "chance_full_batch_fits": 0.9635,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    51.0,
+    36.7,
+    71.2
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-slow-records-guard": {
+   "n": 500,
+   "load": 0.8,
+   "waiting": 537.6,
+   "full_batch_s": 10.0,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    49.8,
+    35.7,
+    68.0
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "remedy-hang-smaller-batch": {
+   "n": 75,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    3.0,
+    3.11
+   ]
+  },
+  "remedy-hang-longer-limit": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    6.0,
+    6.11
+   ]
+  },
+  "remedy-hang-keep-polling": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "unnoticed"
+  },
+  "remedy-hang-guard": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    3.0,
+    3.11
+   ]
+  }
+ }
+}

@@ -5,14 +5,87 @@ Writes predictions/<name>.json. Commit it before the runs. Measured inputs (dete
 start-up time) come from params.json. A rate comes with the range of counts to expect, which covers both
 chance and the uncertainty in the slack.
 """
-import json, pathlib, sys
+import json, pathlib, random, statistics, sys
 import model
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PARAMS = json.loads((ROOT / "params.json").read_text())
 
 
+def spread(values, digits=1):
+    """Median and the middle 90%, or None."""
+    v = sorted(values)
+    return [round(x, digits) for x in (statistics.median(v), v[int(0.05 * len(v))], v[min(len(v) - 1, int(0.95 * len(v)))])] if v else None
+
+
+def slack_for(case, q):
+    """The slack as a random draw, its shortest and longest value, and a version fixed at one value for batches that follow a saved one."""
+    limit, heartbeat = case["poll_limit_ms"] / 1000, case["heartbeat_ms"] / 1000
+    newer = case["protocol"] == "consumer"
+    low, high = (0.0, heartbeat) if newer else q["slack_s"]
+    draw = model.newer_slack(limit, heartbeat) if newer else model.classic_slack(low, high)
+    return draw, low, high, lambda x: lambda rng, rejoined: draw(rng, True) if rejoined else x
+
+
+def outcome(rate):
+    return "recovered" if rate > 0.95 else "stuck" if rate < 0.05 else "mixed"
+
+
+def predict_group(case, runs=200):
+    """Block J: one of several members stops polling."""
+    q, d = PARAMS[case["protocol"]], case["disturbance"]
+    draw, low, high, fixed_at = slack_for(case, q)
+    k = dict(members=case["consumers"], n=case["max_poll_records"], s=case["work"]["mean_ms"] / 1000, lam=case["rate_per_consumer"], limit=case["poll_limit_ms"] / 1000,
+             r=q["rejoin_s"], observe=case["observe_s"], heartbeat=case["heartbeat_ms"] / 1000, newer=case["protocol"] == "consumer", missed_resets=q["missed_resets"], guard=case["guard_share"])
+    rate = lambda freeze, slack=draw, runs=runs: sum(model.simulate_group(random.Random(i), freeze=freeze, slack=slack, **k) is not None for i in range(runs)) / runs
+    if d["type"] == "none":
+        return rate
+    got = rate(d["seconds"])
+    ends = [got] + [rate(d["seconds"], fixed_at(x), 60) for x in (low, high)]
+    return {"n": k["n"], "load": round(k["lam"] * k["s"], 3), "recovery_rate": round(got, 3), "rate_range": [round(min(ends), 3), round(max(ends), 3)], "outcome": outcome(got)}
+
+
+def predict_records(case, runs=1000):
+    """Blocks G to I: times fixed per record, slowdowns that end, real calls, remedies that keep polling, workers that hang."""
+    q, w, d = PARAMS[case["protocol"]], case["work"], case["disturbance"]
+    draw, low, high, fixed_at = slack_for(case, q)
+    limit, s, c, lam, n = case["poll_limit_ms"] / 1000, w["mean_ms"] / 1000, w.get("cv", 0) if w["times"] != "steady" else 0, case["rate_per_consumer"], case["max_poll_records"]
+    call = PARAMS["service_call_s"] if case["service"] else 0
+    out = {"n": n, "load": round(lam * (s + call), 3)}
+    if d["type"] == "hang":
+        return {**out, "outcome": "unnoticed"} if case["pause_poll"] else {**out, "outcome": "noticed", "hang_noticed_s": [round(limit + low, 2), round(limit + high, 2)]}
+    slow = case["slowdown"]
+    waiting = d.get("records", 0) + lam * (d.get("seconds", 0) + (q["startup_s"] if d["type"] in ("restart", "backlog") else 0))
+    k = dict(n=n, s=s, c=c, lam=lam, limit=limit, r=q["rejoin_s"], backlog=waiting, observe=case["observe_s"], fixed=w["times"] == "fixed", stall=case["stall_s"],
+             guard=case["guard_share"], missed_resets=q["missed_resets"], slow=slow["factor"], slow_until=slow.get("seconds"), keeps_polling=case["pause_poll"],
+             late_save_holds=case["protocol"] == "consumer" and (case["guard_share"] > 0 or case["save"] == "sync_offsets" or case["listener"]),
+             extra=0.01 if case["pause_poll"] else 0, call=call)
+    batch = n * (s * slow["factor"] + call)
+    out.update(waiting=round(waiting, 1), full_batch_s=round(batch, 3), chance_full_batch_fits=round(model.fits(n, s * slow["factor"], c, limit + (low + high) / 2 - n * call), 4))
+    many = lambda slack, seed, runs: [model.simulate_records(random.Random(seed * 100003 + i), slack=slack, **k) for i in range(runs)]
+    sims = many(draw, 1, runs)
+    share = lambda x: sum(r["recovered"] is not None for r in x) / len(x)
+    rate = share(sims)
+    ends = [rate] + [share(many(fixed_at(x), 2 + j, runs // 2)) for j, x in enumerate((low, high))]
+    times = [r["recovered"] - (slow.get("seconds") or 0) for r in sims if r["recovered"] is not None]
+    out.update(recovery_rate=round(rate, 3), rate_range=[round(min(ends), 3), round(max(ends), 3)], outcome=outcome(rate), recovery_s=spread(times))
+    if d["type"] == "slowdown":
+        out["saved_while_slow"] = spread([r["saved_while_slow"] for r in sims], 0)
+    if w["times"] == "fixed" and not (case["guard_share"] or case["pause_poll"]):  # formulas, to set against the simulation
+        chance, full = model.fits(n, s, c, limit + high), model.full_batches(waiting, n, lam * s)
+        out.update(chance_with_longest_slack=round(chance, 4), full_batches=round(full, 1), formula=round(chance**full, 3))
+    if not c and d["type"] == "pause":
+        first = min(n, waiting) * (s + call)
+        out.update(first_batch_s=round(first, 3), near_limit=0.955 * (limit + low) < first < 1.045 * (limit + high))
+    return out
+
+
 def predict(case, runs=1500):
+    if case["disturbance"]["type"] != "none":
+        if case["consumers"] > 1:
+            return predict_group(case)
+        if case["work"]["times"] == "fixed" or case["service"] or case["pause_poll"] or case["stall_s"] or case["disturbance"]["type"] in ("slowdown", "hang"):
+            return predict_records(case)
     q = PARAMS[case["protocol"]]
     limit, w = case["poll_limit_ms"] / 1000, case["work"]
     s, c = w["mean_ms"] / 1000 * case["slowdown"]["factor"], w.get("cv", 0) if w["times"] != "steady" else 0

@@ -1,0 +1,19 @@
+{
+  "about": "Block G. Records that are slow on every retry, 80% load. Stops once nothing was saved for 80 s, about 20 attempts.",
+  "defaults": {"rate_per_consumer": 40.0, "observe_s": 600, "stall_s": 80},
+  "cases": [
+    {"id": "control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "retry-fixed-cv1-batches5", "max_poll_records": 132, "work": {"times": "fixed", "mean_ms": 20, "cv": 1}, "disturbance": {"type": "pause", "seconds": 5.94}, "repeats": 30},
+    {"id": "retry-fresh-cv1-batches5", "max_poll_records": 132, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "disturbance": {"type": "pause", "seconds": 5.94}, "repeats": 3},
+    {"id": "retry-fixed-cv1-batches20", "max_poll_records": 132, "work": {"times": "fixed", "mean_ms": 20, "cv": 1}, "disturbance": {"type": "pause", "seconds": 15.84}, "repeats": 30},
+    {"id": "retry-fresh-cv1-batches20", "max_poll_records": 132, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "disturbance": {"type": "pause", "seconds": 15.84}, "repeats": 3},
+    {"id": "retry-fixed-cv1-batches60", "max_poll_records": 132, "work": {"times": "fixed", "mean_ms": 20, "cv": 1}, "disturbance": {"type": "pause", "seconds": 42.24}, "repeats": 30},
+    {"id": "retry-fresh-cv1-batches60", "max_poll_records": 132, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "disturbance": {"type": "pause", "seconds": 42.24}, "repeats": 3},
+    {"id": "retry-fixed-cv2-batches5", "max_poll_records": 112, "work": {"times": "fixed", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 5.04}, "repeats": 30},
+    {"id": "retry-fresh-cv2-batches5", "max_poll_records": 112, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 5.04}, "repeats": 3},
+    {"id": "retry-fixed-cv2-batches20", "max_poll_records": 112, "work": {"times": "fixed", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 13.44}, "repeats": 30},
+    {"id": "retry-fresh-cv2-batches20", "max_poll_records": 112, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 13.44}, "repeats": 3},
+    {"id": "retry-fixed-cv2-batches60", "max_poll_records": 112, "work": {"times": "fixed", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 35.84}, "repeats": 30},
+    {"id": "retry-fresh-cv2-batches60", "max_poll_records": 112, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 35.84}, "repeats": 3}
+  ]
+}

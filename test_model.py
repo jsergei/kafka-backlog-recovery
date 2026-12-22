@@ -54,6 +54,39 @@ class Model(unittest.TestCase):
         self.assertEqual(model.recovery_rate(1, **k), 0)
         self.assertEqual(model.recovery_rate(1, late_save_holds=True, **k), 1)
 
+    def test_record_model_agrees_with_the_batch_model(self):
+        k = dict(n=140, s=0.02, c=2, lam=40, limit=3.0, slack=model.classic_slack(0, 0.1), r=0.015, backlog=500, observe=150)
+        by_record = sum(model.simulate_records(random.Random(i), **k)["recovered"] is not None for i in range(800)) / 800
+        self.assertAlmostEqual(by_record, model.recovery_rate(3000, **k), delta=0.06)
+
+    def test_records_slow_on_every_retry(self):
+        """Without slack, a batch that fails once fails for ever, and a larger backlog is worse."""
+        k = dict(n=130, s=0.02, c=1, lam=40, limit=3.0, slack=lambda rng, rejoined: 0, r=0.015, observe=600, fixed=True, stall=80)
+        rate = lambda backlog: sum(model.simulate_records(random.Random(i), backlog=backlog, **k)["recovered"] is not None for i in range(150)) / 150
+        self.assertGreater(rate(200), rate(600))
+        self.assertGreater(rate(600), rate(1700))
+        self.assertEqual(sum(model.simulate_records(random.Random(i), backlog=1700, **{**k, "guard": 0.7, "n": 500})["recovered"] is None for i in range(50)), 0)
+
+    def test_full_batches_formula(self):
+        self.assertAlmostEqual(model.full_batches(100, 100, 0.8), 1)
+        self.assertAlmostEqual(model.full_batches(200, 100, 0.8), 6)
+        n = model.batch_for_backlog(540, 0.02, 2, 0.8, 3.0)
+        self.assertGreaterEqual(model.fits(n, 0.02, 2, 3.0) ** model.full_batches(540, n, 0.8), 0.99)
+        self.assertLess(n, model.largest_safe_batch(0.02, 2, 0.8, 3.0))
+
+    def test_slowdown_that_ends(self):
+        k = dict(s=0.02, c=0, lam=25, limit=3.0, slack=lambda rng, rejoined: 0, r=0.015, backlog=0, observe=240, slow=3, slow_until=60)
+        big, small = (model.simulate_records(random.Random(1), n=n, **k) for n in (135, 30))
+        self.assertGreater(small["saved_while_slow"], 3 * big["saved_while_slow"])
+        self.assertGreater(big["recovered"], small["recovered"])
+
+    def test_group_of_three(self):
+        k = dict(members=3, n=225, s=0.02, limit=3.0, slack=model.classic_slack(0, 0.1), r=0.015, observe=60, heartbeat=0.5)
+        self.assertIsNotNone(model.simulate_group(random.Random(1), lam=20, freeze=37.5, **k))
+        self.assertIsNotNone(model.simulate_group(random.Random(1), lam=40, freeze=2, **k))
+        self.assertIsNone(model.simulate_group(random.Random(1), lam=40, freeze=15, **k))
+        self.assertIsNotNone(model.simulate_group(random.Random(1), lam=40, freeze=15, guard=0.7, **k))
+
     def test_safe_batch(self):
         self.assertEqual(model.largest_safe_batch(0.02, 0, 0.8, 3.0), 149)
         self.assertLess(model.largest_safe_batch(0.02, 2, 0.8, 3.0), 149)

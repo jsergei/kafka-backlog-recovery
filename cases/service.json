@@ -1,0 +1,17 @@
+{
+  "about": "Block I. Work is a real blocking call. The service slows by 3 for 60 s, or fetching pauses as in block A. 50% load.",
+  "defaults": {"service": true, "rate_per_consumer": 25.0, "repeats": 3},
+  "cases": [
+    {"id": "control-older-service", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "service-steady-normal-batch", "work": {"times": "steady", "mean_ms": 20}, "observe_s": 240, "slowdown": {"factor": 3, "seconds": 60}, "disturbance": {"type": "slowdown"}, "max_poll_records": 135},
+    {"id": "service-steady-smaller-batch", "work": {"times": "steady", "mean_ms": 20}, "observe_s": 240, "slowdown": {"factor": 3, "seconds": 60}, "disturbance": {"type": "slowdown"}, "max_poll_records": 105},
+    {"id": "service-steady-guard", "work": {"times": "steady", "mean_ms": 20}, "observe_s": 240, "slowdown": {"factor": 3, "seconds": 60}, "disturbance": {"type": "slowdown"}, "max_poll_records": 500, "guard_share": 0.7},
+    {"id": "service-uneven-normal-batch", "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "observe_s": 240, "slowdown": {"factor": 3, "seconds": 60}, "disturbance": {"type": "slowdown"}, "max_poll_records": 135},
+    {"id": "service-uneven-smaller-batch", "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "observe_s": 240, "slowdown": {"factor": 3, "seconds": 60}, "disturbance": {"type": "slowdown"}, "max_poll_records": 105},
+    {"id": "service-uneven-guard", "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "observe_s": 240, "slowdown": {"factor": 3, "seconds": 60}, "disturbance": {"type": "slowdown"}, "max_poll_records": 500, "guard_share": 0.7},
+    {"id": "service-pause-at80", "max_poll_records": 225, "observe_s": 95, "disturbance": {"type": "pause", "seconds": 4.66}},
+    {"id": "service-pause-at95", "max_poll_records": 225, "observe_s": 95, "disturbance": {"type": "pause", "seconds": 5.534}},
+    {"id": "service-pause-at105", "max_poll_records": 225, "observe_s": 95, "disturbance": {"type": "pause", "seconds": 6.341}},
+    {"id": "service-pause-at120", "max_poll_records": 225, "observe_s": 95, "disturbance": {"type": "pause", "seconds": 7.247}}
+  ]
+}

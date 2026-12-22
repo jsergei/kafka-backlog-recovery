@@ -5,8 +5,8 @@
   ./checker.py --poll-limit-s 300 --max-poll-records 500 --times times.txt --rate 12
 
 Give the settings of one consumer and either its mean time per record (and spread) or a file with one measured
-time in milliseconds per line. --rate is records arriving per second for that consumer. Times are assumed to be
-independent; records that are slow on every retry are worse than this says.
+time in milliseconds per line. --rate is records arriving per second for that consumer. Times are assumed to be drawn
+again on each retry. If slow records are slow every time, give the largest backlog to survive with --backlog.
 """
 import argparse, json, math, statistics
 import model
@@ -43,6 +43,7 @@ def main():
     a.add_argument("--rejoin-s", type=float, default=3)
     a.add_argument("--startup-s", type=float, default=5)
     a.add_argument("--kafka-21808", action="store_true", help="newer group protocol with a Kafka client from 4.2.0 to 4.4.0")
+    a.add_argument("--backlog", type=int, help="records waiting; also give the batch that clears them with a 99%% chance if slow records stay slow")
     a.add_argument("--json", action="store_true")
     o = a.parse_args()
     if o.times:
@@ -53,6 +54,8 @@ def main():
     else:
         a.error("give --mean-ms or --times")
     r = check(o.poll_limit_s, o.max_poll_records, mean, spread, o.rate, o.record_bytes, o.max_partition_fetch_bytes, o.partitions, o.rejoin_s, o.startup_s, o.kafka_21808)
+    if o.backlog and r["load"] < 1:
+        r["batch_for_backlog"] = model.batch_for_backlog(o.backlog, mean, spread, r["load"], r["usable_limit_s"])
     if o.json:
         return print(json.dumps(r, indent=2))
     print(f"Load {r['load']:.0%}. A full batch is {r['batch_limit']} records and takes {r['full_batch_s']:.0f} s on average; {r['usable_limit_s']:.0f} s is allowed.")
@@ -65,6 +68,8 @@ def main():
         print(f"AT RISK: a full batch finishes in time {r['chance_full_batch_fits']:.0%} of the time, too rarely to clear a backlog.")
         print(f"Longest pause it survives: about {r['survives_pause_s']:.0f} s (not counting {o.startup_s:.0f} s of start-up).")
         print(f"Set max.poll.records to {r['largest_safe_batch']} or less, or end batches by time (BatchGuard).")
+    if "batch_for_backlog" in r:
+        print(f"If slow records are slow on every retry, {o.backlog} waiting records need max.poll.records of {r['batch_for_backlog']} or less for a 99% chance of clearing.")
 
 
 if __name__ == "__main__":

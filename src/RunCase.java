@@ -1,6 +1,8 @@
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
+import com.sun.net.httpserver.HttpServer;
 import java.io.*;
+import java.net.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -24,30 +26,65 @@ public class RunCase {
   static String topic;
   static final Map<Integer, Process> apps = new TreeMap<>();
   static final Map<Integer, Integer> starts = new HashMap<>();
+  static volatile double serviceFactor = 1;
+  static String service; // address of the stub service, if this case uses it
   static final long EPOCH_US = System.currentTimeMillis() * 1000, NANO = System.nanoTime();
 
   static double now() { return (EPOCH_US + (System.nanoTime() - NANO) / 1000) / 1000.0; }
 
   static void start(int member) throws IOException {
     int no = starts.merge(member, 1, Integer::sum);
-    var b = new ProcessBuilder(ProcessHandle.current().info().command().orElse("java"), "-Xmx256m",
+    var command = new ArrayList<String>(List.of(ProcessHandle.current().info().command().orElse("java"), "-Xmx256m"));
+    if (service != null) command.add("-Dservice=" + service);
+    command.addAll(List.of(
         "-Dlog4j2.configurationFile=" + System.getProperty("log4j2.configurationFile"), "-cp", System.getProperty("java.class.path"),
-        "App", out.resolve("case.json").toString(), topic, "" + member, "" + no, out.resolve("events-" + member + ".jsonl").toString());
+        "App", out.resolve("case.json").toString(), topic, "" + member, "" + no, out.resolve("events-" + member + ".jsonl").toString()));
+    var b = new ProcessBuilder(command);
     File log = out.resolve("app-" + member + ".log").toFile();
     apps.put(member, b.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log)).start());
   }
 
-  static void tell(String command) throws IOException {
-    for (Process p : apps.values()) {
-      p.getOutputStream().write((command + "\n").getBytes());
-      p.getOutputStream().flush();
-    }
+  static void tell(Process p, String command) throws IOException {
+    p.getOutputStream().write((command + "\n").getBytes());
+    p.getOutputStream().flush();
   }
 
-  static boolean allAssigned(Admin admin, int partitions) throws Exception {
+  static void tell(String command) throws IOException {
+    for (Process p : apps.values()) tell(p, command);
+  }
+
+  /** Slows the work: in the stub service if there is one, otherwise in the consumers. */
+  static void slow(double factor) throws IOException {
+    if (service != null) serviceFactor = factor; else tell("slow " + factor);
+  }
+
+  /** The stub service: answers each call after the delay it asks for, times the current slowdown. */
+  static String startService() throws IOException {
+    System.setProperty("sun.net.httpserver.nodelay", "true");
+    var s = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    s.setExecutor(Executors.newCachedThreadPool(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
+    s.createContext("/work", x -> {
+      long came = System.nanoTime();
+      double ms = Double.parseDouble(x.getRequestURI().getQuery().substring(3)) * serviceFactor;
+      long due = came + (long) (ms * 1e6);
+      try { App.waitUntil(due - 2_000_000); } catch (InterruptedException e) { return; }
+      while (System.nanoTime() < due) Thread.onSpinWait(); // late wake-ups would add up over a batch of calls
+      byte[] body = ("" + ms).getBytes();
+      x.sendResponseHeaders(200, body.length);
+      try (var o = x.getResponseBody()) { o.write(body); }
+    });
+    s.start();
+    return "http://127.0.0.1:" + s.getAddress().getPort();
+  }
+
+  static Collection<MemberDescription> members(Admin admin) throws Exception {
+    return admin.describeConsumerGroups(List.of(topic)).describedGroups().get(topic).get().members();
+  }
+
+  /** True once every member holds its equal share. */
+  static boolean allAssigned(Admin admin, int consumers, int each) throws Exception {
     try {
-      var d = admin.describeConsumerGroups(List.of(topic)).describedGroups().get(topic).get();
-      return d.members().stream().flatMap(m -> m.assignment().topicPartitions().stream()).filter(tp -> tp.topic().equals(topic)).count() == partitions;
+      return members(admin).stream().filter(m -> m.assignment().topicPartitions().stream().filter(tp -> tp.topic().equals(topic)).count() == each).count() == consumers;
     } catch (ExecutionException e) {
       return false; // the group does not exist yet
     }
@@ -85,6 +122,9 @@ public class RunCase {
     JsonNode dist = cfg.get("disturbance"), slow = cfg.get("slowdown");
     String kind = dist.get("type").asText();
     double seconds = dist.path("seconds").asDouble(0), observe = cfg.get("observe_s").asDouble(), settle = cfg.get("settle_s").asDouble();
+
+    double stall = cfg.path("stall_s").asDouble(0); // stop early once nothing was saved for this long; 0: never
+    if (cfg.path("service").asBoolean(false)) service = startService();
 
     Properties p = new Properties();
     p.put("bootstrap.servers", System.getenv("BOOTSTRAP"));
@@ -133,7 +173,7 @@ public class RunCase {
       }
       for (int m = 0; m < consumers; m++) start(m);
       if (!kind.equals("backlog")) {
-        for (long limit = System.nanoTime() + 40_000_000_000L; !allAssigned(admin, partitions); Thread.sleep(100))
+        for (long limit = System.nanoTime() + 40_000_000_000L; !allAssigned(admin, consumers, partitions / consumers); Thread.sleep(100))
           if (apps.values().stream().anyMatch(a -> !a.isAlive())) throw new IllegalStateException("a consumer ended early, see its app log");
           else if (System.nanoTime() > limit) throw new IllegalStateException("not all partitions were assigned within 40 s");
       }
@@ -145,8 +185,17 @@ public class RunCase {
         disturbedAt = now();
         tell("pause");
         Thread.sleep((long) (seconds * 1000));
-        if (factor != 1) tell("slow " + factor);
+        if (factor != 1) slow(factor);
         tell("resume");
+      } else if (kind.equals("freeze")) { // one member stops polling; the others take over its partitions
+        disturbedAt = now();
+        Process one = apps.get(0);
+        tell(one, "freeze");
+        Thread.sleep((long) (seconds * 1000));
+        tell(one, "thaw");
+      } else if (kind.equals("hang")) {
+        disturbedAt = now();
+        tell("hang");
       } else if (kind.equals("restart")) {
         disturbedAt = now();
         tell("stop");
@@ -154,26 +203,40 @@ public class RunCase {
         res.put("stopped_after_s", (now() - disturbedAt) / 1000);
         Thread.sleep(Math.max(0, (long) (seconds * 1000 - (now() - disturbedAt))));
         for (int m = 0; m < consumers; m++) start(m);
-        if (factor != 1) tell("slow " + factor);
-      } else if (factor != 1) {
-        tell("slow " + factor);
+        if (factor != 1) slow(factor);
+      } else if (factor != 1) { // "backlog", or "slowdown", where the slow work itself makes the backlog
+        slow(factor);
       }
       double from = now(), recoveredAt = -1, slowUntil = slow.path("seconds").asDouble(0) > 0 ? from + slow.get("seconds").asDouble() * 1000 : -1;
       res.put("disturbed_at", disturbedAt).put("observed_from", from);
+      if (kind.equals("hang")) {
+        while (now() - from < observe * 1000 && !members(admin).isEmpty()) Thread.sleep(20);
+        if (now() - from < observe * 1000) res.put("group_empty_at", now());
+      }
 
       Map<TopicPartition, OffsetSpec> ends = new HashMap<>();
       for (int i = 0; i < partitions; i++) ends.put(new TopicPartition(topic, i), OffsetSpec.latest());
-      for (int s = 0; now() - from < observe * 1000; s++) {
+      long savedBefore = -1, savedMost = -1;
+      double movedAt = from;
+      for (int s = 0; now() - from < observe * 1000 && !kind.equals("hang"); s++) {
         Thread.sleep(Math.max(0, (long) (from + s * 1000 - now())));
-        if (slowUntil > 0 && now() >= slowUntil) { tell("slow 1"); slowUntil = -1; res.put("slow_ended", now()); }
+        if (slowUntil > 0 && now() >= slowUntil) { slow(1); slowUntil = -1; res.put("slow_ended", now()); }
         var saved = admin.listConsumerGroupOffsets(topic).partitionsToOffsetAndMetadata().get();
         var end = admin.listOffsets(ends).all().get();
-        long lag = 0;
-        for (var e : end.entrySet()) lag += e.getValue().offset() - (saved.get(e.getKey()) == null ? 0 : saved.get(e.getKey()).offset());
+        long lag = 0, savedNow = 0;
+        for (var e : end.entrySet()) {
+          long done = saved.get(e.getKey()) == null ? 0 : saved.get(e.getKey()).offset();
+          savedNow += done;
+          lag += e.getValue().offset() - done;
+        }
+        if (savedBefore < 0) savedBefore = savedNow;
+        if (res.has("slow_ended") && !res.has("saved_while_slow")) res.put("saved_while_slow", savedNow - savedBefore);
+        if (savedNow > savedMost) { savedMost = savedNow; movedAt = now(); }
         lags.addArray().add(Math.round(now() - from) / 1000.0).add(lag);
         for (var a : apps.entrySet()) if (!a.getValue().isAlive()) errors.add("consumer " + a.getKey() + " ended with code " + a.getValue().exitValue());
         if (!errors.isEmpty()) break;
-        if (recoveredAt < 0 && s > 0 && lag < Math.max(rate, 1) && !kind.equals("none")) recoveredAt = now();
+        if (recoveredAt < 0 && s > 0 && lag < Math.max(rate, 1) && !kind.equals("none") && !(kind.equals("slowdown") && slowUntil > 0)) recoveredAt = now();
+        if (recoveredAt < 0 && stall > 0 && now() - movedAt > stall * 1000) { res.put("stopped_early", true); break; }
         if (recoveredAt > 0 && settle >= 0 && now() - recoveredAt > settle * 1000) break;
       }
       res.put("ended", now());

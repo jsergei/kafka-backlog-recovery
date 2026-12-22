@@ -1,6 +1,7 @@
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
 import java.io.*;
+import java.net.*;
 import java.nio.file.*;
 import java.time.Duration;
 import java.util.*;
@@ -14,15 +15,17 @@ import org.apache.kafka.common.serialization.*;
 /**
  * The consumer under test, in its own process so that a restart is a real one.
  * Args: case.json, topic (also the group), member number, start number, events file.
- * Takes "pause", "resume", "slow FACTOR" and "stop" on standard input. Writes one JSON event per line.
+ * Takes these commands on standard input: pause and resume (stop fetching but keep polling), freeze and thaw (stop
+ * polling), slow FACTOR, hang (the next record never finishes), stop. Writes one JSON event per line.
  *
  * Work is a timed wait. Each record is due a set time after the one before it, so late wake-ups don't add up.
+ * With "service" set, each record is instead a blocking call to the stub service in RunCase, which does the waiting.
  */
 public class App {
   static final ObjectMapper JSON = new ObjectMapper();
   static final long EPOCH_US = System.currentTimeMillis() * 1000, NANO = System.nanoTime();
   static PrintWriter events;
-  static volatile boolean paused, stop;
+  static volatile boolean paused, frozen, hang, stop;
   static volatile double slow = 1;
 
   /** Milliseconds since 1970, from a clock that never steps back within this process. */
@@ -61,6 +64,14 @@ public class App {
     }
   }
 
+  /** One blocking call to the stub service. Returns the delay the service added, which includes any slowdown. */
+  static double call(String service, double ms) throws IOException {
+    var c = (HttpURLConnection) new URL(service + "/work?ms=" + ms).openConnection(); // the connection is kept open and reused
+    try (var in = c.getInputStream()) {
+      return Double.parseDouble(new String(in.readAllBytes()));
+    }
+  }
+
   static ObjectNode offsets(Map<TopicPartition, Long> m) {
     ObjectNode o = JSON.createObjectNode();
     m.forEach((tp, v) -> o.put("" + tp.partition(), v));
@@ -75,6 +86,8 @@ public class App {
     JsonNode work = cfg.get("work");
     String save = cfg.get("save").asText();
     boolean guarded = cfg.get("guard_share").asDouble() > 0, selfFeed = cfg.path("self_feed").asBoolean(false);
+    boolean pausePoll = cfg.path("pause_poll").asBoolean(false);
+    String service = System.getProperty("service"); // null: work is a timed wait
     long seed = cfg.get("seed").asLong(), limitMs = cfg.get("poll_limit_ms").asLong();
     Random fresh = new Random(new SplittableRandom(seed * 1009 + member * 101L + startNo).nextLong());
 
@@ -85,6 +98,9 @@ public class App {
           switch (w[0]) {
             case "pause" -> paused = true;
             case "resume" -> paused = false;
+            case "freeze" -> frozen = true;
+            case "thaw" -> frozen = false;
+            case "hang" -> hang = true;
             case "slow" -> slow = Double.parseDouble(w[1]);
             case "stop" -> stop = true;
           }
@@ -141,7 +157,9 @@ public class App {
       boolean wasPaused = false;
       int held = 0;
       Map<TopicPartition, Long> unchecked = null; // offsets the last batch should have saved, for the modes that save later
+      ExecutorService worker = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; });
       while (!stop) {
+        while (frozen) Thread.sleep(1);
         if (paused) {
           consumer.pause(consumer.assignment());
           wasPaused = true;
@@ -169,10 +187,18 @@ public class App {
         BatchGuard.Handler<String, byte[]> handler = r -> {
           TopicPartition tp = new TopicPartition(r.topic(), r.partition());
           first.putIfAbsent(tp, r.offset());
+          if (hang) {
+            write(event("hung"));
+            Thread.sleep(Long.MAX_VALUE);
+          }
           double ms = workMs(work, fresh, seed, r) * slow;
-          planned[0] += ms;
-          due[0] += (long) (ms * 1e6);
-          waitUntil(due[0]);
+          if (service != null) {
+            planned[0] += call(service, ms);
+          } else {
+            planned[0] += ms;
+            due[0] += (long) (ms * 1e6);
+            waitUntil(due[0]);
+          }
           next.put(tp, r.offset() + 1);
           handled[0]++;
           workedUntil[0] = now();
@@ -189,6 +215,22 @@ public class App {
           } catch (CommitFailedException | org.apache.kafka.common.errors.RetriableException x) {
             result = x.getClass().getSimpleName();
           }
+        } else if (pausePoll) { // Kafka's documented pattern: pause, work on another thread, keep polling, save, resume
+          Future<?> job = worker.submit(() -> { for (var r : batch) handler.handle(r); return null; });
+          while (!job.isDone()) {
+            consumer.pause(consumer.assignment()); // again each time, in case partitions were added
+            if (!consumer.poll(Duration.ofMillis(20)).isEmpty()) throw new IllegalStateException("records arrived while paused");
+          }
+          job.get();
+          assigned = consumer.assignment().size();
+          try {
+            Map<TopicPartition, OffsetAndMetadata> m = new HashMap<>();
+            next.forEach((tp, o) -> m.put(tp, new OffsetAndMetadata(o)));
+            consumer.commitSync(m);
+          } catch (CommitFailedException | org.apache.kafka.common.errors.RetriableException x) {
+            result = x.getClass().getSimpleName();
+          }
+          consumer.resume(consumer.paused());
         } else {
           for (var r : batch) handler.handle(r);
           assigned = consumer.assignment().size();
@@ -217,7 +259,7 @@ public class App {
         write(e);
 
         // Did saved progress really move? Ask the broker, on a separate connection.
-        boolean immediate = save.startsWith("sync") || guarded;
+        boolean immediate = save.startsWith("sync") || guarded || pausePoll;
         Map<TopicPartition, Long> target = immediate ? next : unchecked;
         long about = immediate ? no : no - 1;
         unchecked = next;

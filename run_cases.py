@@ -19,8 +19,13 @@ DEFAULTS = {
     "max_partition_fetch_bytes": 1048576, "auto_commit_interval_ms": 1000,
     "record_bytes": 100, "partitions_per_consumer": 1, "consumers": 1, "rate_per_consumer": 25,
     "work": {"times": "steady", "mean_ms": 20},
-    "slowdown": {"factor": 1},
-    "disturbance": {"type": "none"},  # none | pause | restart (seconds) | backlog (records already waiting)
+    "slowdown": {"factor": 1},        # and "seconds", if it ends
+    # none | pause (stop fetching), restart, freeze (member 0 stops polling), each with "seconds" | backlog ("records" already waiting)
+    # | slowdown (the slow work itself makes the backlog) | hang (a record that never finishes)
+    "disturbance": {"type": "none"},
+    "service": False,                 # work is a blocking call to a local stub service, not a timed wait
+    "pause_poll": False,              # Kafka's documented pattern: pause, work on a second thread, keep polling
+    "stall_s": 0,                     # stop once nothing was saved for this long; 0 = observe to the end
     "guard_share": 0,                 # 0 = no guard, 0.7 = end each batch at 70% of the poll limit
     "listener": False,                # register a ConsumerRebalanceListener
     "bystander": False,               # keep the group non-empty with a member that reads another topic
@@ -55,8 +60,15 @@ def summarise(case, folder):
     res = json.loads((folder / "result.json").read_text())
     limit, start = case["poll_limit_ms"], res.get("observed_from", 0)
     row = {k: res.get(k) for k in ("started", "ended", "sent", "max_send_late_ms", "recovered_after_s", "stopped_after_s", "errors")}
-    row["outcome"] = "error" if res["errors"] else "control" if case["disturbance"]["type"] == "none" else "stuck" if res.get("recovered_after_s") is None else "recovered"
+    row["outcome"] = "error" if res["errors"] else "control" if case["disturbance"]["type"] == "none" else \
+        ("noticed" if res.get("group_empty_at") else "unnoticed") if case["disturbance"]["type"] == "hang" else "stuck" if res.get("recovered_after_s") is None else "recovered"
     row["lag"] = res["lag"]
+    row.update({k: res[k] for k in ("saved_while_slow", "stopped_early") if k in res})
+    if "slow_ended" in res and row["recovered_after_s"] is not None:
+        row["recovered_after_slow_s"] = round(row["recovered_after_s"] - (res["slow_ended"] - start) / 1000, 3)
+    hung = [e["t"] for e in read_events(folder, 0) if e["e"] == "hung"]
+    if hung:
+        row["hang_noticed_s"] = round((res["group_empty_at"] - hung[0]) / 1000, 3) if res.get("group_empty_at") else None
     batches, changes, noticed = [], [], []
     for m in range(case["consumers"]):
         ev = read_events(folder, m)
@@ -78,6 +90,8 @@ def summarise(case, folder):
         if case["disturbance"]["type"] == "pause":
             resumed = [e["t"] for e in ev if e["e"] == "resumed"]
             mine = [e for e in mine if resumed and e["polled_at"] >= resumed[0] - 1]
+        elif case["disturbance"]["type"] == "freeze":  # the other members' troubles start while one is frozen
+            mine = [e for e in mine if e["polled_at"] >= res["disturbed_at"] - 1500]
         else:
             mine = [e for e in mine if e["polled_at"] >= start - 1500]
         batches += mine
@@ -94,7 +108,7 @@ def summarise(case, folder):
     batches.sort(key=lambda e: e["got_at"])
     # A batch is lost if its records came back later, to any consumer. For the last batches, go by the broker's saved progress.
     soonest = {}  # partition -> lowest offset delivered after this point
-    immediate = case["save"].startswith("sync") or case["guard_share"] > 0
+    immediate = case["save"].startswith("sync") or case["guard_share"] > 0 or case.get("pause_poll", False)
     for e in reversed(batches):
         e["came_back"] = any(soonest.get(p, math.inf) < nxt for p, nxt in e["next"].items())
         e["lost"] = e["came_back"] or (immediate and e["moved"] is False)
@@ -116,6 +130,7 @@ def summarise(case, folder):
         rejoin_ms=statistics.median(rejoin) if rejoin else None,
         noticed_after_limit_ms=noticed,
         work_over_plan_ms=round(max((e["work_ms"] - e["planned_ms"] for e in batches), default=0), 2),
+        work_over_plan_share=round(sum(e["work_ms"] for e in batches) / max(sum(e["planned_ms"] for e in batches), 1e-9) - 1, 5),
         assignment_changes=changes[:60],
         # [seconds after the disturbance, size, handled, ms from poll to save, ms of work, save result, saved, partitions held]
         batch_log=[[round((e["got_at"] - start) / 1000, 3), e["size"], e["handled"], round(e["save_from"] - e["polled_at"], 1), round(e["work_ms"], 1),
@@ -188,15 +203,30 @@ def main():
     (ROOT / "results" / f"{block}.environment.json").write_text(json.dumps({**pilot.environment(), "jobs": a.jobs}, indent=2) + "\n")
     print(f"{len(todo)} runs, {a.jobs} at a time, {len(done)} already done", flush=True)
     write, bad, t0 = threading.Lock(), 0, time.time()
+    controls, rest = [x for x in todo if x[0]["disturbance"]["type"] == "none"], [x for x in todo if x[0]["disturbance"]["type"] != "none"]
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool, open(results, "a") as f:
-        for i, job in enumerate(concurrent.futures.as_completed([pool.submit(run_one, c, r, block, version, code) for c, r in todo]), 1):
-            row = job.result()
+        def all_runs():  # controls first, then the rest, unless a control's work took more than 5% too long or too short
+            for part in (controls, rest):
+                for job in concurrent.futures.as_completed([pool.submit(run_one, c, r, block, version, code) for c, r in part]):
+                    row = job.result()
+                    off = row.get("work_over_plan_share", 0)
+                    if part is controls and (row["outcome"] == "error" or abs(off) > 0.05):
+                        dropped.append(f"{row['id']}: {row['errors'] or f'work took {off:+.1%} of the plan'}")
+                    yield row
+                if dropped:
+                    return
+        dropped = []
+        for i, row in enumerate(all_runs(), 1):
             with write:
                 f.write(json.dumps(row, separators=(",", ":")) + "\n")
                 f.flush()
             bad += row["outcome"] == "error"
             print(f"{i}/{len(todo)} {time.time() - t0:5.0f}s {row['id']} #{row['repeat']}: {row['outcome']} first={row.get('first_batch')} "
                   f"batches={row.get('batches')} lost={row.get('lost')} silent={row.get('lost_but_save_returned_ok')} {row['errors'] or ''}", flush=True)
+    if dropped:
+        with open(ROOT / "results" / "dropped_blocks.md", "a") as f:
+            f.write(f"- {time.strftime('%Y-%m-%d')} `{block}`: {'; '.join(dropped)}\n")
+        sys.exit("Block dropped, its control was off: " + "; ".join(dropped))
     sys.exit(1 if bad else 0)
 
 

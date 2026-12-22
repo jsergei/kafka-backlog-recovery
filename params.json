@@ -1,5 +1,6 @@
 {
-  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version.",
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version. service_call_s is what one call to the stub service adds to its delay.",
+  "service_call_s": 0.0006,
   "classic":  {"slack_s": [0.0, 0.11], "slack_follows_heartbeat": false, "rejoin_s": 0.015, "startup_s": 0.48, "missed_resets": false},
   "consumer": {"slack_s": [0.0, 0.5], "slack_follows_heartbeat": true, "rejoin_s": 0.015, "startup_s": 0.48, "missed_resets": true}
 }

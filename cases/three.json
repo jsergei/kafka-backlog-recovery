@@ -1,0 +1,18 @@
+{
+  "about": "Block J. Three members, one partition each. Member 0 stops polling for a while.",
+  "defaults": {"consumers": 3, "max_poll_records": 225, "observe_s": 95},
+  "cases": [
+    {"id": "control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "three-older-load40-pause2x", "protocol": "classic", "rate_per_consumer": 20.0, "disturbance": {"type": "freeze", "seconds": 15.0}, "repeats": 3},
+    {"id": "three-older-load40-pause5x", "protocol": "classic", "rate_per_consumer": 20.0, "disturbance": {"type": "freeze", "seconds": 37.5}, "repeats": 3},
+    {"id": "three-older-load80-at80", "protocol": "classic", "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 4.88}, "repeats": 30},
+    {"id": "three-older-load80-at150", "protocol": "classic", "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 9.15}, "repeats": 3},
+    {"id": "three-older-load80-at150-guard", "protocol": "classic", "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 9.15}, "max_poll_records": 500, "guard_share": 0.7, "repeats": 3},
+    {"id": "three-newer-load40-pause2x", "protocol": "consumer", "rate_per_consumer": 20.0, "disturbance": {"type": "freeze", "seconds": 15.0}, "repeats": 3},
+    {"id": "three-newer-load40-pause5x", "protocol": "consumer", "rate_per_consumer": 20.0, "disturbance": {"type": "freeze", "seconds": 37.5}, "repeats": 3},
+    {"id": "three-newer-load80-at80", "protocol": "consumer", "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 2.88}, "repeats": 3},
+    {"id": "three-newer-load80-at150", "protocol": "consumer", "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 5.4}, "repeats": 3},
+    {"id": "three-newer-load80-at150-guard", "protocol": "consumer", "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 5.4}, "max_poll_records": 500, "guard_share": 0.7, "repeats": 3}
+  ]
+}

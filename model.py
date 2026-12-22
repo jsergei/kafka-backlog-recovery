@@ -77,6 +77,16 @@ def largest_safe_batch(s, c, rho, limit):
     return n
 
 
+def full_batches(waiting, n, rho):
+    """How many batches are full before a backlog is small enough for them not to be. Ignores that a batch never spans two fetches."""
+    return max(0.0, 1 + (waiting - n) / (n * (1 - rho)))
+
+
+def batch_for_backlog(waiting, s, c, rho, limit, chance=0.99):
+    """Prediction 8: the largest batch that clears this backlog with the given chance when slow records are slow on every retry."""
+    return next((n for n in range(math.floor(limit / s), 0, -1) if fits(n, s, c, limit) ** full_batches(waiting, n, rho) >= chance), 0)
+
+
 def simulate(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, guard=0.0, missed_resets=False, late_save_holds=False, trace=None):
     """One run. slack(rng, rejoined) draws the detection slack; rejoined is true for the first batch after a removal.
     Returns seconds to recover, or None if stuck.
@@ -158,3 +168,202 @@ def binomial_range(p, n, level=0.95):
     low = next(k for k in range(n + 1) if cdf(k) > tail)
     high = next(k for k in range(n + 1) if cdf(k) >= 1 - tail - 1e-12)
     return low, high
+
+
+def simulate_records(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, fixed=False, stall=0.0, guard=0.0, missed_resets=False,
+                     late_save_holds=False, slow=1.0, slow_until=None, keeps_polling=False, extra=0.0, call=0.0):
+    """One run of one consumer, record by record. The rules are those of simulate(), plus:
+
+    fixed: a record takes the same time on every retry, so a batch that is too slow stays too slow.
+    stall: stuck once nothing was saved for this many seconds, as in RunCase.
+    slow, slow_until: work takes `slow` times as long, up to that time (None: throughout). Recovery counts only after it.
+    keeps_polling: the consumer polls while it works, so it is never removed.
+    extra, call: seconds added to every batch, and to every record whatever the slowdown.
+
+    Returns {"recovered": seconds or None, "saved_while_slow": records}.
+    """
+    shape, scale = (1 / c**2, s * c**2) if c else (0, 0)
+    draw = (lambda: rng.gammavariate(shape, scale)) if c else (lambda: s)
+    times = []                         # by record number, for fixed times
+    t, done, progress_at, rejoined = 0.0, 0, 0.0, False
+    held, ahead = None, False
+    last_work, last_reset = 0.0, True
+    slow_end = slow_until if slow_until is not None else 0.0
+    saved_while_slow = 0
+    arrived = lambda at: int(backlog + lam * at + 1e-9)
+    while t < observe:
+        if t >= slow_end and arrived(t) - done < max(lam, 1):
+            return {"recovered": t, "saved_while_slow": saved_while_slow}
+        if stall and t - progress_at > stall:
+            break
+        if held is None:
+            held, ahead = arrived(t) - done, False
+        if held < 1:                   # nothing there yet: wait for the next record
+            t, held = max(t, (done + 1 - backlog) / lam), 1
+        size, starts_fetch = min(n, held), ahead
+        work, handled = 0.0, 0
+        while handled < size and not (guard and work >= guard * limit):
+            if fixed:
+                while len(times) <= done + handled:
+                    times.append(draw())
+                one = times[done + handled]
+            else:
+                one = draw()
+            work += one * (slow if slow_until is None or t + work < slow_until else 1) + call
+            handled += 1
+        held -= size
+        ahead = False
+        if held == 0:
+            held, ahead = max(1, arrived(t) - done - size), True
+        reset = not (missed_resets and starts_fetch and last_reset)
+        in_time = keeps_polling or (0.0 if reset else last_work) + work <= limit + slack(rng, rejoined)
+        t += work + extra + (0 if in_time else r)
+        last_work, last_reset, rejoined = work, reset, not in_time
+        if in_time or late_save_holds:
+            if stall and t - progress_at > stall:
+                break                  # the run was stopped before this save
+            done += handled
+            progress_at = t
+            if t < slow_end:
+                saved_while_slow = done
+        if not in_time or handled < size:
+            held = None
+    return {"recovered": None, "saved_while_slow": saved_while_slow}
+
+
+def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe, heartbeat, newer=False, missed_resets=False, guard=0.0, step=0.005):
+    """Steady times, one partition per member. Member 0 stops polling at time 0 for `freeze` seconds; the others take
+    over its partition once it is removed. Every member follows the rule of simulate(). lam is per partition.
+    Returns seconds from the end of the freeze to recovery, or None.
+
+    Older protocol: any change stops the whole group. Members hear of it at a heartbeat and join at their next poll();
+    work restarts when the last one has joined. Newer protocol: only the partition that moves is interrupted, and
+    members hear of it at a heartbeat.
+    """
+    M = range(members)
+    done = [0.0] * members                          # saved records per partition
+    owner = {p: p for p in M}                       # partition -> member that may use it
+    usable = {p: 0.0 for p in M}                    # from this time on
+    taking = {}                                     # newer protocol: partition -> (new member, time the old one lets go)
+    inside = [True] * members
+    state = ["frozen"] + ["idle"] * (members - 1)   # frozen, busy, idle, joining
+    polled, ends, slacks = [0.0] * members, [0.0] * members, [slack(rng, False) for _ in M]
+    batch = [{} for _ in M]
+    held = [{} for _ in M]                          # member -> partition -> [records left in the fetch, came in advance]
+    last_work, last_reset = [0.0] * members, [True] * members
+    deadline_from = [0.0] * members                 # when the poll timer was last reset
+    turn = [0] * members
+    stopping, hears, restart_at = False, [0.0] * members, None
+    if guard:
+        n = min(n, math.ceil(guard * limit / s))
+    t, next_look = 0.0, freeze + 1
+
+    def change():                                   # older protocol: a member came or went
+        nonlocal stopping, restart_at
+        if not stopping:
+            for i in M:
+                hears[i] = t + rng.uniform(0, heartbeat)
+        stopping, restart_at = True, None
+
+    def leave(i):
+        inside[i] = False
+        held[i] = {}
+        if newer:
+            for p in [p for p in M if owner[p] == i]:
+                others = [j for j in M if inside[j]]
+                owner[p] = min(others, key=lambda j: sum(o == j for o in owner.values())) if others else None
+                usable[p] = t + rng.uniform(0, heartbeat)
+            for p in [p for p, (j, _) in taking.items() if j == i]:
+                del taking[p]
+        else:
+            for p in M:
+                if owner[p] == i:
+                    owner[p] = None
+            change()
+
+    def join(i):
+        inside[i] = True
+        if not newer:
+            change()
+            hears[i] = t
+            return
+        for p in M:
+            if owner[p] is None:
+                owner[p], usable[p] = i, t + r
+        load = lambda j: sum(o == j for q, o in owner.items() if q not in taking) + sum(k == j for k, _ in taking.values())
+        while load(i) == 0 and any(load(j) > 1 for j in M):
+            most = max(M, key=load)
+            p = next(q for q in M if owner[q] == most and q not in taking)
+            taking[p] = (i, t + rng.uniform(0, heartbeat))
+
+    while t < freeze + observe:
+        t += step
+        for p, (j, at) in list(taking.items()):
+            if t >= at:
+                if owner[p] is not None:
+                    batch[owner[p]].pop(p, None)    # what it had read of this partition is not saved
+                    held[owner[p]].pop(p, None)
+                owner[p], usable[p] = j, t + rng.uniform(0, heartbeat)
+                del taking[p]
+        for i in M:
+            if inside[i] and state[i] in ("frozen", "busy") and t > deadline_from[i] + limit + slacks[i]:
+                leave(i)
+                batch[i] = {}
+            if state[i] == "frozen" and t >= freeze:
+                state[i] = "idle"
+            if state[i] == "busy" and t >= ends[i]:
+                for p, k in batch[i].items():
+                    if owner[p] == i:
+                        done[p] += k
+                batch[i], state[i] = {}, "idle"
+            if state[i] == "idle":
+                if not inside[i]:
+                    join(i)
+                if stopping and t >= hears[i]:
+                    state[i] = "joining"
+                    held[i] = {}
+                    continue
+                size, first = 0, None
+                mine = [p for p in M if owner[p] == i and t >= usable[p]]
+                turn[i] += 1
+                for p in mine[turn[i] % len(mine):] + mine[:turn[i] % len(mine)] if mine else []:
+                    waiting = int(lam * t - done[p])
+                    h = held[i].get(p)
+                    if h is None:
+                        h = held[i][p] = [waiting, False]
+                    k = min(n - size, h[0], waiting)
+                    if h[0] < 1:
+                        del held[i][p]
+                    if k > 0:
+                        first = h[1] if first is None else first
+                        batch[i][p] = k
+                        size += k
+                        h[0] -= k
+                        h[1] = False
+                        if h[0] < 1:  # the next fetch leaves now and brings what is there, or the first record to arrive
+                            held[i][p] = [max(1, waiting - k), True]
+                    if guard and size >= n and p in held[i] and not held[i][p][1]:
+                        del held[i][p]        # the guard rewinds, so what is left of this fetch is fetched again
+                if size:
+                    reset = not (missed_resets and first and last_reset[i])
+                    if reset:
+                        deadline_from[i] = t
+                    last_reset[i], state[i], ends[i], slacks[i] = reset, "busy", t + size * s, slack(rng, False)
+        if stopping and restart_at is None and all(state[i] == "joining" for i in M if inside[i]):
+            restart_at = t + r
+        if stopping and restart_at is not None and t >= restart_at:
+            joined = [i for i in M if inside[i]]
+            rng.shuffle(joined)
+            each, more = divmod(members, len(joined))
+            p = 0
+            for rank, i in enumerate(joined):
+                for _ in range(each + (rank < more)):
+                    owner[p], usable[p] = i, t
+                    p += 1
+                state[i], last_reset[i] = "idle", True
+            stopping, restart_at = False, None
+        if t >= next_look:
+            next_look += 1
+            if sum(int(lam * t - d) for d in done) < max(lam * members, 1):
+                return t - freeze
+    return None

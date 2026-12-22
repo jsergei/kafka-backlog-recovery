@@ -1,0 +1,15 @@
+{
+  "about": "Quick checks of the options added for blocks G to J.",
+  "defaults": {"observe_s": 40},
+  "cases": [
+    {"id": "try-control-service", "service": true, "observe_s": 8},
+    {"id": "try-fixed", "work": {"times": "fixed", "mean_ms": 20, "cv": 1}, "max_poll_records": 130, "stall_s": 20, "disturbance": {"type": "pause", "seconds": 8}},
+    {"id": "try-service-slow", "service": true, "max_poll_records": 30, "slowdown": {"factor": 3, "seconds": 15}, "disturbance": {"type": "slowdown"}},
+    {"id": "try-pausepoll", "pause_poll": true, "disturbance": {"type": "pause", "seconds": 10}},
+    {"id": "try-pausepoll-newer", "protocol": "consumer", "pause_poll": true, "disturbance": {"type": "pause", "seconds": 10}},
+    {"id": "try-hang", "disturbance": {"type": "hang"}},
+    {"id": "try-hang-pausepoll", "pause_poll": true, "observe_s": 15, "disturbance": {"type": "hang"}},
+    {"id": "try-three-older", "consumers": 3, "rate_per_consumer": 20, "disturbance": {"type": "freeze", "seconds": 12}},
+    {"id": "try-three-newer", "protocol": "consumer", "consumers": 3, "rate_per_consumer": 20, "disturbance": {"type": "freeze", "seconds": 12}}
+  ]
+}

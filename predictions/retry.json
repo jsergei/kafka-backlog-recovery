@@ -1,0 +1,329 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version. service_call_s is what one call to the stub service adds to its delay.",
+  "service_call_s": 0.0006,
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older": {
+   "n": 500,
+   "load": 0.8,
+   "waiting": 19.2,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "retry-fixed-cv1-batches5": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 237.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 0.974,
+   "rate_range": [
+    0.964,
+    0.974
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    19.9,
+    15.2,
+    26.3
+   ],
+   "chance_with_longest_slack": 0.9752,
+   "full_batches": 5.0,
+   "formula": 0.882,
+   "repeats": 30,
+   "expected_count": [
+    27,
+    30
+   ]
+  },
+  "retry-fresh-cv1-batches5": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 237.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    20.1,
+    15.4,
+    28.2
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "retry-fixed-cv1-batches20": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 633.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 0.628,
+   "rate_range": [
+    0.588,
+    0.668
+   ],
+   "outcome": "mixed",
+   "recovery_s": [
+    59.5,
+    51.2,
+    110.3
+   ],
+   "chance_with_longest_slack": 0.9752,
+   "full_batches": 20.0,
+   "formula": 0.606,
+   "repeats": 30,
+   "expected_count": [
+    12,
+    25
+   ]
+  },
+  "retry-fresh-cv1-batches20": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 633.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    66.2,
+    52.3,
+    104.1
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "retry-fixed-cv1-batches60": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 1689.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 0.189,
+   "rate_range": [
+    0.156,
+    0.256
+   ],
+   "outcome": "mixed",
+   "recovery_s": [
+    168.1,
+    149.1,
+    272.6
+   ],
+   "chance_with_longest_slack": 0.9752,
+   "full_batches": 60.0,
+   "formula": 0.222,
+   "repeats": 30,
+   "expected_count": [
+    1,
+    13
+   ]
+  },
+  "retry-fresh-cv1-batches60": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 1689.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    194.9,
+    157.3,
+    267.3
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "retry-fixed-cv2-batches5": {
+   "n": 112,
+   "load": 0.8,
+   "waiting": 201.6,
+   "full_batch_s": 2.24,
+   "chance_full_batch_fits": 0.9635,
+   "recovery_rate": 0.948,
+   "rate_range": [
+    0.93,
+    0.948
+   ],
+   "outcome": "mixed",
+   "recovery_s": [
+    15.8,
+    9.0,
+    27.6
+   ],
+   "chance_with_longest_slack": 0.9712,
+   "full_batches": 5.0,
+   "formula": 0.864,
+   "repeats": 30,
+   "expected_count": [
+    25,
+    30
+   ]
+  },
+  "retry-fresh-cv2-batches5": {
+   "n": 112,
+   "load": 0.8,
+   "waiting": 201.6,
+   "full_batch_s": 2.24,
+   "chance_full_batch_fits": 0.9635,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    16.3,
+    9.1,
+    33.3
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "retry-fixed-cv2-batches20": {
+   "n": 112,
+   "load": 0.8,
+   "waiting": 537.6,
+   "full_batch_s": 2.24,
+   "chance_full_batch_fits": 0.9635,
+   "recovery_rate": 0.595,
+   "rate_range": [
+    0.564,
+    0.666
+   ],
+   "outcome": "mixed",
+   "recovery_s": [
+    46.7,
+    34.7,
+    68.3
+   ],
+   "chance_with_longest_slack": 0.9712,
+   "full_batches": 20.0,
+   "formula": 0.557,
+   "repeats": 30,
+   "expected_count": [
+    12,
+    25
+   ]
+  },
+  "retry-fresh-cv2-batches20": {
+   "n": 112,
+   "load": 0.8,
+   "waiting": 537.6,
+   "full_batch_s": 2.24,
+   "chance_full_batch_fits": 0.9635,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    54.0,
+    36.5,
+    96.1
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "retry-fixed-cv2-batches60": {
+   "n": 112,
+   "load": 0.8,
+   "waiting": 1433.6,
+   "full_batch_s": 2.24,
+   "chance_full_batch_fits": 0.9635,
+   "recovery_rate": 0.21,
+   "rate_range": [
+    0.156,
+    0.218
+   ],
+   "outcome": "mixed",
+   "recovery_s": [
+    131.8,
+    109.6,
+    189.6
+   ],
+   "chance_with_longest_slack": 0.9712,
+   "full_batches": 60.0,
+   "formula": 0.173,
+   "repeats": 30,
+   "expected_count": [
+    1,
+    11
+   ]
+  },
+  "retry-fresh-cv2-batches60": {
+   "n": 112,
+   "load": 0.8,
+   "waiting": 1433.6,
+   "full_batch_s": 2.24,
+   "chance_full_batch_fits": 0.9635,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    161.9,
+    120.1,
+    228.8
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  }
+ }
+}

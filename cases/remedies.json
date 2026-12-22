@@ -1,0 +1,24 @@
+{
+  "about": "Block H. Other remedies than the guard: a longer poll limit (6 s for 3 s), and pausing while a second thread works.",
+  "defaults": {"repeats": 3, "stall_s": 80},
+  "cases": [
+    {"id": "control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "remedy-older-x2-longer-limit", "protocol": "classic", "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": 135, "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "poll_limit_ms": 6000},
+    {"id": "remedy-older-x2-keep-polling", "protocol": "classic", "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": 135, "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "pause_poll": true},
+    {"id": "remedy-older-x3-longer-limit", "protocol": "classic", "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": 135, "rate_per_consumer": 12.5, "slowdown": {"factor": 3}, "poll_limit_ms": 6000},
+    {"id": "remedy-older-x3-keep-polling", "protocol": "classic", "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": 135, "rate_per_consumer": 12.5, "slowdown": {"factor": 3}, "pause_poll": true},
+    {"id": "remedy-newer-x2-longer-limit", "protocol": "consumer", "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": 135, "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "poll_limit_ms": 6000},
+    {"id": "remedy-newer-x2-keep-polling", "protocol": "consumer", "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": 135, "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "pause_poll": true},
+    {"id": "remedy-newer-x3-longer-limit", "protocol": "consumer", "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": 135, "rate_per_consumer": 12.5, "slowdown": {"factor": 3}, "poll_limit_ms": 6000},
+    {"id": "remedy-newer-x3-keep-polling", "protocol": "consumer", "observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "max_poll_records": 135, "rate_per_consumer": 12.5, "slowdown": {"factor": 3}, "pause_poll": true},
+    {"id": "remedy-slow-records-smaller-batch", "max_poll_records": 75, "work": {"times": "fixed", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 13.44}, "repeats": 3, "rate_per_consumer": 40.0, "observe_s": 600, "stall_s": 80},
+    {"id": "remedy-slow-records-longer-limit", "max_poll_records": 112, "work": {"times": "fixed", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 13.44}, "repeats": 3, "rate_per_consumer": 40.0, "observe_s": 600, "stall_s": 80, "poll_limit_ms": 6000},
+    {"id": "remedy-slow-records-keep-polling", "max_poll_records": 112, "work": {"times": "fixed", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 13.44}, "repeats": 3, "rate_per_consumer": 40.0, "observe_s": 600, "stall_s": 80, "pause_poll": true},
+    {"id": "remedy-slow-records-guard", "max_poll_records": 500, "work": {"times": "fixed", "mean_ms": 20, "cv": 2}, "disturbance": {"type": "pause", "seconds": 13.44}, "repeats": 3, "rate_per_consumer": 40.0, "observe_s": 600, "stall_s": 80, "guard_share": 0.7},
+    {"id": "remedy-hang-smaller-batch", "observe_s": 60, "disturbance": {"type": "hang"}, "repeats": 1, "max_poll_records": 75},
+    {"id": "remedy-hang-longer-limit", "observe_s": 60, "disturbance": {"type": "hang"}, "repeats": 1, "poll_limit_ms": 6000},
+    {"id": "remedy-hang-keep-polling", "observe_s": 60, "disturbance": {"type": "hang"}, "repeats": 1, "pause_poll": true},
+    {"id": "remedy-hang-guard", "observe_s": 60, "disturbance": {"type": "hang"}, "repeats": 1, "max_poll_records": 500, "guard_share": 0.7}
+  ]
+}

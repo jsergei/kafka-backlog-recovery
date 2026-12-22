@@ -1,0 +1,295 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version. service_call_s is what one call to the stub service adds to its delay.",
+  "service_call_s": 0.0006,
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older-service": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "service-steady-normal-batch": {
+   "n": 135,
+   "load": 0.515,
+   "waiting": 0.0,
+   "full_batch_s": 8.181,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    52.7,
+    52.7,
+    52.7
+   ],
+   "saved_while_slow": [
+    254.0,
+    254,
+    254
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "service-steady-smaller-batch": {
+   "n": 105,
+   "load": 0.515,
+   "waiting": 0.0,
+   "full_batch_s": 6.363,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    55.3,
+    55.3,
+    55.3
+   ],
+   "saved_while_slow": [
+    254.0,
+    254,
+    254
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "service-steady-guard": {
+   "n": 500,
+   "load": 0.515,
+   "waiting": 0.0,
+   "full_batch_s": 30.3,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    20.7,
+    20.7,
+    20.7
+   ],
+   "saved_while_slow": [
+    972.0,
+    972,
+    972
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "service-uneven-normal-batch": {
+   "n": 135,
+   "load": 0.515,
+   "waiting": 0.0,
+   "full_batch_s": 8.181,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    0.998,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    72.3,
+    55.7,
+    100.0
+   ],
+   "saved_while_slow": [
+    164.0,
+    91,
+    277
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "service-uneven-smaller-batch": {
+   "n": 105,
+   "load": 0.515,
+   "waiting": 0.0,
+   "full_batch_s": 6.363,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    57.1,
+    51.4,
+    62.9
+   ],
+   "saved_while_slow": [
+    164.0,
+    91,
+    277
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "service-uneven-guard": {
+   "n": 500,
+   "load": 0.515,
+   "waiting": 0.0,
+   "full_batch_s": 30.3,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    21.1,
+    18.0,
+    24.3
+   ],
+   "saved_while_slow": [
+    969.0,
+    918,
+    1025
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "service-pause-at80": {
+   "n": 225,
+   "load": 0.515,
+   "waiting": 116.5,
+   "full_batch_s": 4.635,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    4.3,
+    4.3,
+    4.3
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "service-pause-at95": {
+   "n": 225,
+   "load": 0.515,
+   "waiting": 138.3,
+   "full_batch_s": 4.635,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    5.0,
+    5.0,
+    5.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "service-pause-at105": {
+   "n": 225,
+   "load": 0.515,
+   "waiting": 158.5,
+   "full_batch_s": 4.635,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "first_batch_s": 3.266,
+   "near_limit": false,
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "service-pause-at120": {
+   "n": 225,
+   "load": 0.515,
+   "waiting": 181.2,
+   "full_batch_s": 4.635,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "first_batch_s": 3.732,
+   "near_limit": false,
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  }
+ }
+}
