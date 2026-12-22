@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run case files on AWS: two clusters of three brokers, and client machines that each do one run at a time.
 
-  ./aws/run_aws.py up [--until 19:20]     start the machines and the brokers; for the applications: --clients 10 --x86 0 --databases 10
+  ./aws/run_aws.py up [--until 19:20]     start the machines and the brokers; for the applications: --clusters 1 --clients 10 --x86 0 --databases 10
   ./aws/run_aws.py run cases/NAME.json    run every case that has no result yet; can be repeated for more files
   ./aws/run_aws.py down                   remove everything this script made (safe to repeat)
   ./aws/run_aws.py test-removal           show that machines remove themselves without this computer (about 15 minutes)
@@ -17,20 +17,21 @@ cases are mixed in random order, the longest ones first. After each run its raw 
 then is its result line written. Failed tries go to runs/NAME.failed.jsonl. Private details of the account stay in runs/,
 which is not in git.
 """
-import argparse, base64, concurrent.futures, io, json, pathlib, queue, random, subprocess, sys, tarfile, threading, time, urllib.request, uuid
+import argparse, base64, concurrent.futures, io, json, os, pathlib, queue, random, subprocess, sys, tarfile, threading, time, urllib.request, uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import pilot, run_cases
 
-NAME, MAX_HOURS, MAX_USD, IDLE_MINUTES = "kafka-backlog-recovery", 5, 40, 45
+NAME = os.environ.get("AWS_SET", "kafka-backlog-recovery")  # another name gives a second set of machines that knows nothing of the first
+MAX_HOURS, MAX_USD, IDLE_MINUTES = 5, 40, 45
 BASE, FIXED, OLD = "4.3.2", "4.3.2-kafka21808", "4.1.1"
 RELEASES = {OLD: "eb2433e5330e4915a777fcc47447780e81a5041aacf0f787e5b5d06d767da7d484afb9f2ca8651e61769f2256f36967f6481baf17429b289bc2b1e6962640deb"}  # sha512 of kafka_2.13-VERSION.tgz
 CLUSTERS, BROKERS, CLIENTS, X86 = 2, 3, 20, 10
 DRIVER = ("https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar", "b914f940d45e3a661e9faab38b0091f432b65c27")  # with the SHA-1 that Maven Central publishes
 TYPES = {"arm": ("m7g.large", 0.0816, "arm64"), "x86": ("m7i.large", 0.1008, "x86_64")}  # USD per hour
 EXTRA = 0.005 + 0.004                                                                  # public address and disk, per hour
-DIR = ROOT / "runs/aws-machines"
+DIR = ROOT / "runs" / ("aws-machines" if NAME == "kafka-backlog-recovery" else f"{NAME}-machines")
 KEY, STATE = DIR / "key", DIR / "machines.json"
 SSH = ["ssh", "-i", str(KEY), "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", f"UserKnownHostsFile={DIR}/known_hosts", "-o", "ConnectTimeout=10",
        "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=8", "-o", "LogLevel=ERROR"]
@@ -139,7 +140,7 @@ def launch(wanted, script):
     return machines
 
 
-def up(databases, until, n_clients=CLIENTS, n_x86=X86):
+def up(databases, until, n_clients=CLIENTS, n_x86=X86, clusters=CLUSTERS):
     hours = MAX_HOURS
     if until:
         h, m = map(int, until.split(":"))
@@ -153,7 +154,7 @@ def up(databases, until, n_clients=CLIENTS, n_x86=X86):
     for client in (BASE, FIXED):
         if not (ROOT / f".build/libs-{client}").exists():
             sys.exit(f"No libraries for {client}. Run ./pilot.py up and ./kafka/build_fixed_client.sh first")
-    wanted = [(f"broker-{i + 1}", "broker", "arm", i) for i in range(CLUSTERS * BROKERS)] + [(f"client-{i + 1}", "client", "arm", i) for i in range(n_clients)]
+    wanted = [(f"broker-{i + 1}", "broker", "arm", i) for i in range(clusters * BROKERS)] + [(f"client-{i + 1}", "client", "arm", i) for i in range(n_clients)]
     wanted += [(f"x86-{i + 1}", "client", "x86", i) for i in range(n_x86)] + [(f"database-{i + 1}", "database", "arm", i) for i in range(databases)]  # in the zone of client i + 1
     most = sum(TYPES[w[2]][1] + EXTRA for w in wanted) * hours
     say(f"{len(wanted)} machines, at most ${most:.2f} in {hours:.1f} hours, gone by {time.strftime('%H:%M', time.localtime(ends))}")
@@ -164,7 +165,7 @@ def up(databases, until, n_clients=CLIENTS, n_x86=X86):
     databases_up(machines)
     state = json.loads(STATE.read_text())
     state["ends"] = ends
-    state["bootstrap"] = {v: [brokers_up([m for m in machines if m["role"] == "broker"][BROKERS * c:BROKERS * (c + 1)], v, shift) for c in range(CLUSTERS)] for v, shift in ((BASE, 0), (OLD, 100))}
+    state["bootstrap"] = {v: [brokers_up([m for m in machines if m["role"] == "broker"][BROKERS * c:BROKERS * (c + 1)], v, shift) for c in range(clusters)] for v, shift in ((BASE, 0), (OLD, 100))}
     STATE.write_text(json.dumps(state, indent=1))
 
 
@@ -272,7 +273,8 @@ def run(path):
     def one(m, case, repeat):
         """One run. Its raw logs are copied here before its result counts."""
         v = case.get("kafka", BASE)
-        bootstrap = state["bootstrap"][v][(int(m["name"].split("-")[1]) - 1) % CLUSTERS]
+        bootstrap = state["bootstrap"][v]
+        bootstrap = bootstrap[(int(m["name"].split("-")[1]) - 1) % len(bootstrap)]
         job = json.dumps({"case": case, "repeat": repeat, "kafka": v, "code": code, "block": block})
         base = next((d["private"] for d in machines if d["name"] == m["name"].replace("client", "database")), None)
         url = f"DATABASE_URL='jdbc:postgresql://{base}/app?user=app' " if base else ""
@@ -388,6 +390,7 @@ def main():
     u = s.add_parser("up")
     u.add_argument("--databases", type=int, default=0)
     u.add_argument("--clients", type=int, default=CLIENTS)
+    u.add_argument("--clusters", type=int, default=CLUSTERS)
     u.add_argument("--x86", type=int, default=X86)
     u.add_argument("--until", help="local time, HH:MM, at which every machine removes itself")
     s.add_parser("run").add_argument("cases")
@@ -396,7 +399,7 @@ def main():
     a = p.parse_args()
     if a.cmd == "up":
         try:
-            up(a.databases, a.until, a.clients, a.x86)
+            up(a.databases, a.until, a.clients, a.x86, a.clusters)
         except BaseException:
             down()
             raise
