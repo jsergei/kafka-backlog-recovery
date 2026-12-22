@@ -30,4 +30,5 @@ They are measured first, by the rules in `aws_params.py`, which were written bef
 3. The inputs take 16 runs for the removal slack, not 12, because Kafka 4.1.1 gets its own, and 8 runs for the start-up time.
 4. The pause lengths of the steady cases follow from the inputs measured on AWS. They can differ slightly from the first AWS round, and then the two are not pooled.
 5. The Kafka 4.1.1 brokers run beside the 4.3.2 brokers on the same machines. To check that neither disturbs the other, every ARM client does a control run on both versions. These should stay in the range of the first AWS round's control runs, where 4.3.2 ran alone. The load of every machine is recorded every 4 minutes.
-6. The runs at the real five-minute limit start first, because each takes about 45 minutes. All others are in random order.
+6. The x86 machines use the inputs measured on the ARM machines. The input runs ran on ARM only.
+7. The runs at the real five-minute limit start first, because each takes about 45 minutes. All others are in random order.

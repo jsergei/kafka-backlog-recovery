@@ -1,0 +1,68 @@
+{
+ "about": "Measured inputs for the model, from results/aws-inputs.jsonl by aws_params.py. An entry with @ is for that client. missed_resets is KAFKA-21808, present in the released 4.3.2 client under the newer protocol. The calls to the stub service are not used on AWS.",
+ "classic": {
+  "slack_s": [
+   0.0,
+   0.11
+  ],
+  "slack_follows_heartbeat": false,
+  "rejoin_s": 0.014,
+  "startup_s": 1.37,
+  "missed_resets": false,
+  "measured": {
+   "slack_runs": 4,
+   "latest_save_that_held_ms": 100.6,
+   "latest_removal_ms": 117,
+   "startup_runs": 4
+  }
+ },
+ "consumer": {
+  "slack_s": [
+   0.0,
+   0.5
+  ],
+  "slack_follows_heartbeat": true,
+  "rejoin_s": 0.061,
+  "startup_s": 1.54,
+  "missed_resets": true,
+  "measured": {
+   "slack_runs": 4,
+   "latest_save_that_held_ms": 1879.9,
+   "latest_removal_ms": 3775,
+   "startup_runs": 4
+  }
+ },
+ "classic@4.1.1": {
+  "slack_s": [
+   0.0,
+   0.11
+  ],
+  "slack_follows_heartbeat": false,
+  "rejoin_s": 0.021,
+  "startup_s": 1.37,
+  "missed_resets": false,
+  "measured": {
+   "slack_runs": 4,
+   "latest_save_that_held_ms": 109.5,
+   "latest_removal_ms": 142,
+   "startup_runs": 4
+  }
+ },
+ "consumer@4.3.2-kafka21808": {
+  "slack_s": [
+   0.0,
+   0.5
+  ],
+  "slack_follows_heartbeat": true,
+  "rejoin_s": 0.072,
+  "startup_s": 1.54,
+  "missed_resets": false,
+  "measured": {
+   "slack_runs": 4,
+   "latest_save_that_held_ms": 1849.8,
+   "latest_removal_ms": 2011,
+   "startup_runs": 4
+  }
+ },
+ "service_call_s": 0.0006
+}

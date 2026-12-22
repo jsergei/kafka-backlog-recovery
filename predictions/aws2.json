@@ -1,0 +1,2713 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/aws-inputs.jsonl by aws_params.py. An entry with @ is for that client. missed_resets is KAFKA-21808, present in the released 4.3.2 client under the newer protocol. The calls to the stub service are not used on AWS.",
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.014,
+   "startup_s": 1.37,
+   "missed_resets": false,
+   "measured": {
+    "slack_runs": 4,
+    "latest_save_that_held_ms": 100.6,
+    "latest_removal_ms": 117,
+    "startup_runs": 4
+   }
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.061,
+   "startup_s": 1.54,
+   "missed_resets": true,
+   "measured": {
+    "slack_runs": 4,
+    "latest_save_that_held_ms": 1879.9,
+    "latest_removal_ms": 3775,
+    "startup_runs": 4
+   }
+  },
+  "classic@4.1.1": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.021,
+   "startup_s": 1.37,
+   "missed_resets": false,
+   "measured": {
+    "slack_runs": 4,
+    "latest_save_that_held_ms": 109.5,
+    "latest_removal_ms": 142,
+    "startup_runs": 4
+   }
+  },
+  "consumer@4.3.2-kafka21808": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.072,
+   "startup_s": 1.54,
+   "missed_resets": false,
+   "measured": {
+    "slack_runs": 4,
+    "latest_save_that_held_ms": 1849.8,
+    "latest_removal_ms": 2011,
+    "startup_runs": 4
+   }
+  },
+  "service_call_s": 0.0006
+ },
+ "cases": {
+  "aws2-control-older": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 34.2,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "aws2-control-newer": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 38.5,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "aws2-control-older-kafka4.1.1": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 34.2,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "aws2-control-older-x86": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 34.2,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "aws2-steady-older-load25-at80-pause": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load25-at80-restart": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load25-at95-pause": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load25-at95-restart": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load25-at105-pause": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 163.3,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.266,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load25-at105-restart": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 163.3,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.266,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load25-at120-pause": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 186.6,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.732,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load25-at120-restart": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 186.6,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.732,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load50-at80-pause": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load50-at80-restart": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load50-at95-pause": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load50-at95-restart": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load50-at105-pause": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 163.3,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.266,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load50-at105-restart": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 163.3,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.266,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load50-at120-pause": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 186.6,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.732,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load50-at120-restart": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 186.6,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.732,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load80-at80-pause": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load80-at80-restart": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load80-at95-pause": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load80-at95-restart": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-older-load80-at105-pause": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 163.3,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.266,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load80-at105-restart": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 163.3,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.266,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load80-at120-pause": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 186.6,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.732,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-older-load80-at120-restart": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 186.6,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.732,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load25-at80-pause": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load25-at80-restart": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load25-at95-pause": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load25-at95-restart": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load25-at105-pause": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 183.8,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.675,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load25-at105-restart": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 183.8,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.675,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load25-at120-pause": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 210.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.2,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load25-at120-restart": {
+   "n": 225,
+   "load": 0.25,
+   "waiting": 210.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.2,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load50-at80-pause": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load50-at80-restart": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load50-at95-pause": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load50-at95-restart": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load50-at105-pause": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 183.8,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.675,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load50-at105-restart": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 183.8,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.675,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load50-at120-pause": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 210.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.2,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load50-at120-restart": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 210.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.2,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load80-at80-pause": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load80-at80-restart": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 120.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.4,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load80-at95-pause": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load80-at95-restart": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 142.5,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 2.85,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-steady-newer-load80-at105-pause": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 183.8,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.675,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load80-at105-restart": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 183.8,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 3.675,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load80-at120-pause": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 210.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.2,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-steady-newer-load80-at120-restart": {
+   "n": 225,
+   "load": 0.8,
+   "waiting": 210.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.2,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-uneven-older-cv0.5-batch70-load50": {
+   "n": 105,
+   "load": 0.5,
+   "waiting": 534.2,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv0.5-batch70-load80": {
+   "n": 105,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv0.5-batch80-load50": {
+   "n": 120,
+   "load": 0.5,
+   "waiting": 534.2,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv0.5-batch80-load80": {
+   "n": 120,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv1-batch70-load50": {
+   "n": 105,
+   "load": 0.5,
+   "waiting": 534.2,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv1-batch70-load80": {
+   "n": 105,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv1-batch80-load50": {
+   "n": 120,
+   "load": 0.5,
+   "waiting": 534.2,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv1-batch80-load80": {
+   "n": 120,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv2-batch70-load50": {
+   "n": 105,
+   "load": 0.5,
+   "waiting": 534.2,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv2-batch70-load80": {
+   "n": 105,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv2-batch80-load50": {
+   "n": 120,
+   "load": 0.5,
+   "waiting": 534.2,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv2-batch80-load80": {
+   "n": 120,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.4,
+   "recovery_rate": 0.959,
+   "rate_range": [
+    0.935,
+    0.981
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    2,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv2-batch100-load80": {
+   "n": 150,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.031,
+   "rate_range": [
+    0.018,
+    0.052
+   ],
+   "outcome": "stuck",
+   "repeats": 20,
+   "expected_count": [
+    0,
+    3
+   ]
+  },
+  "aws2-uneven-older-cv1-batch100-load50": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 534.2,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.899,
+   "rate_range": [
+    0.751,
+    0.975
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    18,
+    30
+   ]
+  },
+  "aws2-slow-older-x2-guard": {
+   "n": 500,
+   "load": 0.75,
+   "waiting": 325.7,
+   "full_batch_s": 20.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 13.027,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-slow-older-x2-normal-batch": {
+   "n": 135,
+   "load": 0.75,
+   "waiting": 325.7,
+   "full_batch_s": 5.4,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 5.4,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 10,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-slow-older-x2-slow-batch": {
+   "n": 45,
+   "load": 0.75,
+   "waiting": 325.7,
+   "full_batch_s": 1.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.8,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-slow-older-x3-slow-batch": {
+   "n": 30,
+   "load": 0.75,
+   "waiting": 317.1,
+   "full_batch_s": 1.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.8,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-slow-newer-x2-guard": {
+   "n": 500,
+   "load": 0.75,
+   "waiting": 328.9,
+   "full_batch_s": 20.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 13.155,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-slow-newer-x2-normal-batch": {
+   "n": 135,
+   "load": 0.75,
+   "waiting": 328.9,
+   "full_batch_s": 5.4,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 5.4,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 10,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-slow-newer-x2-slow-batch": {
+   "n": 45,
+   "load": 0.75,
+   "waiting": 328.9,
+   "full_batch_s": 1.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.8,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-slow-newer-x3-slow-batch": {
+   "n": 30,
+   "load": 0.75,
+   "waiting": 319.2,
+   "full_batch_s": 1.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.8,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-size-older-1kb": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 5,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-size-older-20kb": {
+   "n": 52,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 1.04,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.04,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-size-older-100kb": {
+   "n": 10,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 0.2,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 0.2,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-size-newer-1kb": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 5,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-size-newer-20kb": {
+   "n": 52,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 1.04,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.04,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-size-newer-100kb": {
+   "n": 10,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 0.2,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 0.2,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-save-older-sync": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-older-sync_offsets": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-older-async": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-older-auto": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-sync": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 8,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-sync-notalone": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 8,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-sync-listener": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-save-newer-sync-listener-notalone": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-sync_offsets": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-save-newer-sync_offsets-notalone": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-sync_offsets-listener": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-save-newer-sync_offsets-listener-notalone": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-async": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 8,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-async-notalone": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 8,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-async-listener": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "aws2-save-newer-async-listener-notalone": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-auto": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-auto-notalone": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-auto-listener": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "outcome": "not predicted"
+  },
+  "aws2-save-newer-auto-listener-notalone": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-remedy-older-x2-longer-limit": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 325.7,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 1.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    49.4,
+    49.4,
+    49.4
+   ],
+   "repeats": 10,
+   "expected_count": [
+    10,
+    10
+   ]
+  },
+  "aws2-remedy-older-x3-longer-limit": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 317.1,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "repeats": 10,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-remedy-newer-x2-longer-limit": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 328.9,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 1.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    49.9,
+    49.9,
+    49.9
+   ],
+   "repeats": 10,
+   "expected_count": [
+    10,
+    10
+   ]
+  },
+  "aws2-remedy-newer-x3-longer-limit": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 319.2,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "repeats": 10,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-remedy-older-x2-keep-polling": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 325.7,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    50.0,
+    50.0,
+    50.0
+   ],
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-remedy-older-x3-keep-polling": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 317.1,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    74.7,
+    74.7,
+    74.7
+   ],
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-remedy-newer-x2-keep-polling": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 328.9,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    50.5,
+    50.5,
+    50.5
+   ],
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-remedy-newer-x3-keep-polling": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 319.2,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    75.1,
+    75.1,
+    75.1
+   ],
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-remedy-hang-smaller-batch": {
+   "n": 75,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    3.0,
+    3.11
+   ]
+  },
+  "aws2-remedy-hang-longer-limit": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    6.0,
+    6.11
+   ]
+  },
+  "aws2-remedy-hang-keep-polling": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "unnoticed"
+  },
+  "aws2-remedy-hang-guard": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    3.0,
+    3.11
+   ]
+  },
+  "aws2-three-older-load80-at150": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.289,
+   "rate_range": [
+    0.289,
+    0.333
+   ],
+   "outcome": "mixed",
+   "rate_by_stopped_place": [
+    0.0,
+    0.0,
+    0.903
+   ],
+   "each_run": [
+    "stuck",
+    "stuck",
+    "recovered"
+   ],
+   "repeats": 30,
+   "expected_count": [
+    4,
+    15
+   ]
+  },
+  "aws2-three-newer-load80-at150": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.944,
+   "rate_range": [
+    0.717,
+    1.0
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    17,
+    30
+   ]
+  },
+  "aws2-three-older-load40-pause2x": {
+   "n": 225,
+   "load": 0.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "rate_by_stopped_place": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "each_run": [
+    "recovered",
+    "recovered",
+    "recovered"
+   ],
+   "repeats": 8,
+   "expected_count": [
+    8,
+    8
+   ]
+  },
+  "aws2-three-older-load40-pause5x": {
+   "n": 225,
+   "load": 0.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "rate_by_stopped_place": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "each_run": [
+    "recovered",
+    "recovered",
+    "recovered"
+   ],
+   "repeats": 8,
+   "expected_count": [
+    8,
+    8
+   ]
+  },
+  "aws2-three-newer-load40-pause2x": {
+   "n": 225,
+   "load": 0.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 8,
+   "expected_count": [
+    8,
+    8
+   ]
+  },
+  "aws2-three-newer-load40-pause5x": {
+   "n": 225,
+   "load": 0.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 8,
+   "expected_count": [
+    8,
+    8
+   ]
+  },
+  "aws2-three-older-load80-at150-guard": {
+   "n": 500,
+   "load": 0.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "rate_by_stopped_place": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "each_run": [
+    "recovered",
+    "recovered",
+    "recovered"
+   ],
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-three-newer-load80-at150-guard": {
+   "n": 500,
+   "load": 0.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-five-min-at85": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 255.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 255.0,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 2,
+   "expected_count": [
+    2,
+    2
+   ]
+  },
+  "aws2-five-min-at97": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 291.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 291.0,
+   "near_limit": true,
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    5,
+    5
+   ]
+  },
+  "aws2-five-min-at103": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 309.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 309.0,
+   "near_limit": true,
+   "outcome": "stuck",
+   "repeats": 5,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-five-min-at115": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 345.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 345.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 2,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-three-older-load80-pause7s": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.326,
+   "rate_range": [
+    0.326,
+    0.35
+   ],
+   "outcome": "mixed",
+   "rate_by_stopped_place": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "each_run": [
+    "stuck",
+    "stuck",
+    "recovered"
+   ],
+   "repeats": 30,
+   "expected_count": [
+    5,
+    16
+   ]
+  },
+  "aws2-uneven-older-cv2-n130-kafka4.3.2": {
+   "n": 130,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.6,
+   "recovery_rate": 0.691,
+   "rate_range": [
+    0.586,
+    0.782
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    12,
+    28
+   ]
+  },
+  "aws2-uneven-older-cv2-n130-kafka4.1.1": {
+   "n": 130,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.6,
+   "recovery_rate": 0.691,
+   "rate_range": [
+    0.566,
+    0.789
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    12,
+    28
+   ]
+  },
+  "aws2-uneven-older-cv2-n135-kafka4.1.1": {
+   "n": 135,
+   "load": 0.8,
+   "waiting": 554.8,
+   "full_batch_s": 2.7,
+   "recovery_rate": 0.447,
+   "rate_range": [
+    0.331,
+    0.553
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    5,
+    22
+   ]
+  },
+  "aws2-retry-fixed-cv1-batches5-x86": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 237.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 0.974,
+   "rate_range": [
+    0.964,
+    0.974
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    19.9,
+    15.2,
+    26.3
+   ],
+   "chance_with_longest_slack": 0.9752,
+   "full_batches": 5.0,
+   "formula": 0.882,
+   "repeats": 30,
+   "expected_count": [
+    27,
+    30
+   ]
+  },
+  "aws2-retry-fixed-cv1-batches20-x86": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 633.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 0.626,
+   "rate_range": [
+    0.584,
+    0.668
+   ],
+   "outcome": "mixed",
+   "recovery_s": [
+    59.5,
+    51.2,
+    108.0
+   ],
+   "chance_with_longest_slack": 0.9752,
+   "full_batches": 20.0,
+   "formula": 0.606,
+   "repeats": 30,
+   "expected_count": [
+    12,
+    25
+   ]
+  },
+  "aws2-retry-fixed-cv1-batches60-x86": {
+   "n": 132,
+   "load": 0.8,
+   "waiting": 1689.6,
+   "full_batch_s": 2.64,
+   "chance_full_batch_fits": 0.9598,
+   "recovery_rate": 0.195,
+   "rate_range": [
+    0.15,
+    0.256
+   ],
+   "outcome": "mixed",
+   "recovery_s": [
+    168.7,
+    149.1,
+    285.6
+   ],
+   "chance_with_longest_slack": 0.9752,
+   "full_batches": 60.0,
+   "formula": 0.222,
+   "repeats": 30,
+   "expected_count": [
+    1,
+    13
+   ]
+  },
+  "aws2-uneven-newer-cv2-batch90-load80": {
+   "n": 135,
+   "load": 0.8,
+   "waiting": 561.6,
+   "full_batch_s": 2.7,
+   "recovery_rate": 0.725,
+   "rate_range": [
+    0.273,
+    0.963
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    4,
+    30
+   ]
+  },
+  "aws2-uneven-newer-cv2-batch100-load50": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 538.5,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.932,
+   "rate_range": [
+    0.644,
+    0.993
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    14,
+    30
+   ]
+  },
+  "aws2-uneven-newer-cv0.5-batch100-load80": {
+   "n": 150,
+   "load": 0.8,
+   "waiting": 561.6,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.777,
+   "rate_range": [
+    0.004,
+    1.0
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    0,
+    30
+   ]
+  },
+  "aws2-uneven-newer-cv1-batch100-load50": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 538.5,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.988,
+   "rate_range": [
+    0.609,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 5,
+   "expected_count": [
+    1,
+    5
+   ]
+  },
+  "aws2-remedy-newer-x2-longer-limit-released": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 328.9,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 1.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "repeats": 10,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-sync-released": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-sync-notalone-released": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-async-released": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-save-newer-async-notalone-released": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-uneven-newer-cv2-batch90-load80-released": {
+   "n": 135,
+   "load": 0.8,
+   "waiting": 561.6,
+   "full_batch_s": 2.7,
+   "recovery_rate": 0.025,
+   "rate_range": [
+    0.001,
+    0.122
+   ],
+   "outcome": "stuck",
+   "repeats": 5,
+   "expected_count": [
+    0,
+    2
+   ]
+  },
+  "aws2-uneven-newer-cv2-batch100-load50-released": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 538.5,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.782,
+   "rate_range": [
+    0.468,
+    0.942
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    9,
+    30
+   ]
+  },
+  "aws2-uneven-newer-cv0.5-batch100-load80-released": {
+   "n": 150,
+   "load": 0.8,
+   "waiting": 561.6,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "repeats": 5,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "aws2-uneven-newer-cv1-batch100-load50-released": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 538.5,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.841,
+   "rate_range": [
+    0.323,
+    0.966
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    5,
+    30
+   ]
+  }
+ }
+}
