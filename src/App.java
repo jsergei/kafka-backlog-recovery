@@ -21,6 +21,7 @@ import org.apache.kafka.common.utils.AppInfoParser;
  *
  * Work is a timed wait. Each record is due a set time after the one before it, so late wake-ups don't add up.
  * With "service" set, each record is instead a blocking call to the stub service in RunCase, which does the waiting.
+ * With an "app" named in "work", each record is real work instead, done by RealWork, and record_ms holds the measured times.
  */
 public class App {
   static final ObjectMapper JSON = new ObjectMapper();
@@ -90,6 +91,7 @@ public class App {
     boolean pausePoll = cfg.path("pause_poll").asBoolean(false);
     String service = System.getProperty("service"); // null: work is a timed wait
     long seed = cfg.get("seed").asLong(), limitMs = cfg.get("poll_limit_ms").asLong();
+    RealWork real = work.has("app") ? new RealWork(work, service) : null;
     Random fresh = new Random(new SplittableRandom(seed * 1009 + member * 101L + startNo).nextLong());
 
     Thread commands = new Thread(() -> {
@@ -200,6 +202,14 @@ public class App {
             write(event("hung"));
             Thread.sleep(Long.MAX_VALUE);
           }
+          if (real != null) {
+            double from = now();
+            real.handle(r);
+            next.put(tp, r.offset() + 1);
+            workedUntil[0] = now();
+            planned[0] += each[handled[0]++] = workedUntil[0] - from;
+            return;
+          }
           double ms = workMs(work, fresh, seed, r) * slow;
           if (service != null) {
             planned[0] += call(service, ms);
@@ -265,6 +275,14 @@ public class App {
             .put("save_from", workedUntil[0]).put("save_to", end).put("save_result", result).put("assigned_at_save", assigned);
         e.set("first", offsets(first));
         e.set("next", offsets(next));
+        if (real != null) {
+          e.put("refused", real.refused);
+          if (real.kind.equals("items")) {
+            ArrayNode n = e.putArray("line_items"); // of each record, in the order handled
+            int i = 0;
+            for (var r : batch) if (i++ < handled[0]) n.add(java.nio.ByteBuffer.wrap(r.value()).getInt());
+          }
+        }
         if (!work.get("times").asText().equals("steady")) {
           ArrayNode n = e.putArray("record_ms");
           for (int i = 0; i < handled[0]; i++) n.add(Math.round(each[i] * 1000) / 1000.0);

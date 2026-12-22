@@ -18,6 +18,7 @@ import org.apache.kafka.common.serialization.*;
  * Runs one case: sends records at a fixed rate, runs the consumers (App) as separate processes, applies the
  * disturbance, and logs the records waiting once a second. Args: case.json, output folder.
  * Writes result.json, and events-MEMBER.jsonl from each consumer.
+ * The real applications add three things: a table lock as disturbance, a service that limits its callers, and records that carry their number of line items.
  */
 public class RunCase {
   static final ObjectMapper JSON = new ObjectMapper();
@@ -76,6 +77,45 @@ public class RunCase {
     });
     s.start();
     return "http://127.0.0.1:" + s.getAddress().getPort();
+  }
+
+  /**
+   * The notification service: allows a set number of calls a second, and answers the rest with 429 and the wait until the next free place.
+   * A caller that comes back in time is served, so one caller at a time gets exactly the allowed rate.
+   */
+  static String startLimitedService(double perSecond, int burst) throws IOException {
+    System.setProperty("sun.net.httpserver.nodelay", "true");
+    var s = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    s.setExecutor(Executors.newCachedThreadPool(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
+    double[] tokens = {burst}, at = {System.nanoTime()};
+    s.createContext("/send", x -> {
+      x.getRequestBody().readAllBytes();
+      double wait;
+      synchronized (tokens) {
+        double t = System.nanoTime();
+        tokens[0] = Math.min(burst, tokens[0] + (t - at[0]) / 1e9 * perSecond);
+        at[0] = t;
+        wait = tokens[0] >= 1 ? 0 : (1 - tokens[0]) / perSecond;
+        if (wait == 0) tokens[0]--;
+      }
+      if (wait > 0) x.getResponseHeaders().add("Retry-After-Ms", "" + (long) Math.ceil(wait * 1000));
+      x.sendResponseHeaders(wait > 0 ? 429 : 200, -1);
+      x.close();
+    });
+    s.start();
+    return "http://127.0.0.1:" + s.getAddress().getPort();
+  }
+
+  /** A second session holds an exclusive lock on the orders table, as a change of its columns does. */
+  static void lockTable(double seconds, ObjectNode res) throws Exception {
+    try (var c = RealWork.connect(); var s = c.createStatement()) {
+      c.setAutoCommit(false);
+      s.execute("lock table orders in access exclusive mode");
+      res.put("locked_at", now());
+      Thread.sleep((long) (seconds * 1000));
+      c.commit();
+      res.put("unlocked_at", now());
+    }
   }
 
   static Collection<MemberDescription> members(Admin admin) throws Exception {
@@ -138,6 +178,10 @@ public class RunCase {
 
     double stall = cfg.path("stall_s").asDouble(0); // stop early once nothing was saved for this long; 0: never
     if (cfg.path("service").asBoolean(false)) service = startService();
+    JsonNode work = cfg.get("work");
+    String app = work.path("app").asText("");
+    if (app.equals("notify")) service = startLimitedService(work.get("calls_per_s").asDouble(), work.get("burst").asInt());
+    else if (!app.isEmpty()) RealWork.prepare();
 
     Properties p = new Properties();
     p.put("bootstrap.servers", System.getenv("BOOTSTRAP"));
@@ -163,9 +207,16 @@ public class RunCase {
       }
       byte[] value = new byte[cfg.get("record_bytes").asInt()];
       new Random(1).nextBytes(value);
+      long[] nextOffset = new long[partitions]; // one producer that never retries out of order, so the count is the offset
+      java.util.function.IntFunction<byte[]> make = part -> {
+        if (app.isEmpty()) return value;
+        byte[] v = value.clone();
+        java.nio.ByteBuffer.wrap(v).putInt(RealWork.lineItems(work, cfg.get("seed").asLong(), part, nextOffset[part]++));
+        return v;
+      };
       Callback sentOk = (m, x) -> { if (x != null) errors.add("producer: " + x); else sent.incrementAndGet(); };
       int prefill = dist.path("records").asInt(0) * consumers; // "backlog": records already waiting at the first start
-      for (int i = 0; i < prefill; i++) producer.send(new ProducerRecord<>(topic, i % partitions, null, value), sentOk);
+      for (int i = 0; i < prefill; i++) producer.send(new ProducerRecord<>(topic, i % partitions, null, make.apply(i % partitions)), sentOk);
       producer.flush();
 
       Thread sender = new Thread(() -> {
@@ -174,7 +225,7 @@ public class RunCase {
           long due = begin + (long) (n * 1e9 / rate);
           try { App.waitUntil(due); } catch (InterruptedException e) { return; }
           maxLate[0] = Math.max(maxLate[0], (System.nanoTime() - due) / 1e6);
-          producer.send(new ProducerRecord<>(topic, (int) (n % partitions), null, value), sentOk);
+          producer.send(new ProducerRecord<>(topic, (int) (n % partitions), null, make.apply((int) (n % partitions))), sentOk);
         }
       });
       if (slow.get("factor").asDouble() != 1 && kind.equals("backlog")) res.put("slow_from_start", true);
@@ -210,6 +261,15 @@ public class RunCase {
       } else if (kind.equals("hang")) {
         disturbedAt = now();
         tell("hang");
+      } else if (kind.equals("lock")) { // every write waits until the lock is gone; the consumers keep running
+        disturbedAt = now();
+        lockTable(seconds, res);
+      } else if (kind.equals("kill")) { // the process dies in the middle of its work, and a new one starts later
+        disturbedAt = now();
+        for (Process a : apps.values()) a.destroyForcibly();
+        for (Process a : apps.values()) a.waitFor();
+        Thread.sleep(Math.max(0, (long) (seconds * 1000 - (now() - disturbedAt))));
+        for (int m = 0; m < consumers; m++) start(m);
       } else if (kind.equals("restart")) {
         disturbedAt = now();
         tell("stop");

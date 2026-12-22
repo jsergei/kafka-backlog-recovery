@@ -231,7 +231,7 @@ def simulate_records(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, fi
     return {"recovered": None, "saved_while_slow": saved_while_slow}
 
 
-def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe, heartbeat, newer=False, missed_resets=False, guard=0.0, step=0.005, as_seen=False, stops=None):
+def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe, heartbeat, newer=False, missed_resets=False, guard=0.0, step=0.005, as_seen=False, stops=None, lock=0.0, noise=None):
     """Steady times, one partition per member. Member 0 stops polling at time 0 for `freeze` seconds; the others take
     over its partition once it is removed. Every member follows the rule of simulate(). lam is per partition.
     Returns seconds from the end of the freeze to recovery, or None.
@@ -246,6 +246,8 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
     partition up at its next poll(), after its batch is saved. The first version took it away in the middle of the batch.
     stops: with as_seen, the partition of the member that stops (None: drawn). Under the older protocol's range assignor
     it is also that member's place in the order of member ids.
+    lock: instead of one member stopping, all work stands still from time 0 for this many seconds, as when a table is
+    locked. Use it with freeze=0. noise(rng) then draws the time of a whole batch as a multiple of its mean.
     """
     M = range(members)
     done = [0.0] * members                          # saved records per partition
@@ -266,7 +268,7 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
     stopping, hears, restart_at = False, [0.0] * members, None
     if guard:
         n = min(n, math.ceil(guard * limit / s))
-    t, next_look = 0.0, freeze + 1
+    t, next_look = 0.0, freeze + lock + 1
 
     def change():                                   # older protocol: a member came or went
         nonlocal stopping, restart_at
@@ -306,7 +308,7 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
             p = next(q for q in M if owner[q] == most and q not in taking)
             taking[p] = (i, t + rng.uniform(0, heartbeat))
 
-    while t < freeze + observe:
+    while t < freeze + lock + observe:
         t += step
         for p, (j, at) in list(taking.items()):
             if t >= at and not (as_seen and owner[p] is not None and state[owner[p]] == "busy"):
@@ -362,7 +364,7 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
                     reset = not (missed_resets and first and last_reset[i])
                     if reset:
                         deadline_from[i] = t
-                    last_reset[i], state[i], ends[i], slacks[i] = reset, "busy", t + size * s, slack(rng, False)
+                    last_reset[i], state[i], ends[i], slacks[i] = reset, "busy", max(t, lock) + size * s * (noise(rng) if noise else 1), slack(rng, False)
         if stopping and restart_at is None and any(inside) and all(state[i] == "joining" for i in M if inside[i]):
             restart_at = t + r
         if stopping and restart_at is not None and t >= restart_at:
@@ -379,5 +381,5 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
         if t >= next_look:
             next_look += 1
             if sum(int(lam * t - d) for d in done) < max(lam * members, 1):
-                return t - freeze
+                return t - freeze - lock
     return None

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run case files on AWS: two clusters of three brokers, and client machines that each do one run at a time.
 
-  ./aws/run_aws.py up [--databases 10] [--until 19:20]    start the machines and the brokers
+  ./aws/run_aws.py up [--until 19:20]     start the machines and the brokers; for the applications: --clients 10 --x86 0 --databases 10
   ./aws/run_aws.py run cases/NAME.json    run every case that has no result yet; can be repeated for more files
   ./aws/run_aws.py down                   remove everything this script made (safe to repeat)
   ./aws/run_aws.py test-removal           show that machines remove themselves without this computer (about 15 minutes)
@@ -9,6 +9,8 @@
 Needs the AWS command line tool, signed in, with AWS_PROFILE and AWS_REGION set, and ./kafka/build_fixed_client.sh run once.
 Costs money. What limits the cost: nothing starts when the machines could cost more than MAX_USD in MAX_HOURS, every machine
 removes itself after MAX_HOURS or at the time given with --until, and also once it has heard nothing from this computer for IDLE_MINUTES.
+
+Database machine i serves client i alone, in the same zone. Cases with "database" run only on clients that have one.
 
 A case can name its machine type ("x86", otherwise ARM), its broker version ("kafka") and its client ("client"). Runs of all
 cases are mixed in random order, the longest ones first. After each run its raw logs are copied here and checked, and only
@@ -25,6 +27,7 @@ NAME, MAX_HOURS, MAX_USD, IDLE_MINUTES = "kafka-backlog-recovery", 5, 40, 45
 BASE, FIXED, OLD = "4.3.2", "4.3.2-kafka21808", "4.1.1"
 RELEASES = {OLD: "eb2433e5330e4915a777fcc47447780e81a5041aacf0f787e5b5d06d767da7d484afb9f2ca8651e61769f2256f36967f6481baf17429b289bc2b1e6962640deb"}  # sha512 of kafka_2.13-VERSION.tgz
 CLUSTERS, BROKERS, CLIENTS, X86 = 2, 3, 20, 10
+DRIVER = ("https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar", "b914f940d45e3a661e9faab38b0091f432b65c27")  # with the SHA-1 that Maven Central publishes
 TYPES = {"arm": ("m7g.large", 0.0816, "arm64"), "x86": ("m7i.large", 0.1008, "x86_64")}  # USD per hour
 EXTRA = 0.005 + 0.004                                                                  # public address and disk, per hour
 DIR = ROOT / "runs/aws-machines"
@@ -136,7 +139,7 @@ def launch(wanted, script):
     return machines
 
 
-def up(databases, until):
+def up(databases, until, n_clients=CLIENTS, n_x86=X86):
     hours = MAX_HOURS
     if until:
         h, m = map(int, until.split(":"))
@@ -150,14 +153,15 @@ def up(databases, until):
     for client in (BASE, FIXED):
         if not (ROOT / f".build/libs-{client}").exists():
             sys.exit(f"No libraries for {client}. Run ./pilot.py up and ./kafka/build_fixed_client.sh first")
-    wanted = [(f"broker-{i + 1}", "broker", "arm", i) for i in range(CLUSTERS * BROKERS)] + [(f"client-{i + 1}", "client", "arm", i) for i in range(CLIENTS)]
-    wanted += [(f"x86-{i + 1}", "client", "x86", i) for i in range(X86)] + [(f"database-{i + 1}", "database", "arm", i) for i in range(databases)]  # in the zone of client i + 1
+    wanted = [(f"broker-{i + 1}", "broker", "arm", i) for i in range(CLUSTERS * BROKERS)] + [(f"client-{i + 1}", "client", "arm", i) for i in range(n_clients)]
+    wanted += [(f"x86-{i + 1}", "client", "x86", i) for i in range(n_x86)] + [(f"database-{i + 1}", "database", "arm", i) for i in range(databases)]  # in the zone of client i + 1
     most = sum(TYPES[w[2]][1] + EXTRA for w in wanted) * hours
     say(f"{len(wanted)} machines, at most ${most:.2f} in {hours:.1f} hours, gone by {time.strftime('%H:%M', time.localtime(ends))}")
     if most > MAX_USD:
         sys.exit("This could cost more than MAX_USD")
     machines = launch(wanted, start_script(int(hours * 60), IDLE_MINUTES))
     install([m for m in machines if m["role"] != "database"])
+    databases_up(machines)
     state = json.loads(STATE.read_text())
     state["ends"] = ends
     state["bootstrap"] = {v: [brokers_up([m for m in machines if m["role"] == "broker"][BROKERS * c:BROKERS * (c + 1)], v, shift) for c in range(CLUSTERS)] for v, shift in ((BASE, 0), (OLD, 100))}
@@ -184,6 +188,23 @@ def install(machines):
                                          + "".join(f" && mkdir -p app/.build/classes-{v} && javac -cp '{lib}{v}/*' -d app/.build/classes-{v} app/src/*.java" for v in (BASE, FIXED, OLD))))
     on(first, "pkill -f http.server; true", check=False)
     say("Kafka and the test program are on all machines")
+
+
+def databases_up(machines):
+    """PostgreSQL from Amazon Linux's own packages with its default settings, one per client. Only machines of this test can reach it."""
+    pairs = [(d, next(c for c in machines if c["name"] == d["name"].replace("database", "client"))) for d in machines if d["role"] == "database"]
+    if not pairs:
+        return
+
+    def one(pair):
+        d, c = pair
+        on(d, "sudo dnf install -y -q postgresql17-server && sudo postgresql-setup --initdb && "
+              "echo \"listen_addresses = '*'\" | sudo tee -a /var/lib/pgsql/data/postgresql.conf >/dev/null && "
+              f"echo 'host all all {c['private']}/32 trust' | sudo tee -a /var/lib/pgsql/data/pg_hba.conf >/dev/null && "
+              "sudo systemctl start postgresql && sudo -u postgres createuser app && sudo -u postgres createdb -O app app")
+        on(c, f"curl -sf -o driver.jar {DRIVER[0]} && echo '{DRIVER[1]}  driver.jar' | sha1sum -c && for l in app/.build/libs-*; do cp driver.jar $l/postgresql.jar; done")
+    everywhere(pairs, one)
+    say("databases are up:", on(pairs[0][0], "sudo -u postgres psql -Atc 'select version()'").strip()[:60])
 
 
 def brokers_up(brokers, version, shift):
@@ -228,9 +249,11 @@ def run(path):
     sessions = json.loads(env.read_text())["sessions"] if env.exists() else []
     sessions.append({"machines_started": session, "runs_started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "code": code, "copies": 3, "runs_at_a_time_per_client": 1, "client_library_sha256": libraries, "machines": facts})
     env.write_text(json.dumps({"sessions": sessions}, indent=1) + "\n")
-    kind = lambda case: case.get("machine", "arm")
+    kind = lambda case: "database" if case.get("database") else case.get("machine", "arm")
+    for m in clients:
+        m["serves"] = [m["kind"]] + ["database"] * any(d["name"] == m["name"].replace("client", "database") for d in machines if d["role"] == "database")
     controls = [x for x in todo if "-control-" in x[0]["id"]]  # repeat i runs on client i of its kind
-    jobs, lock, t0, finished, dropped, late, over = {k: queue.Queue() for k in TYPES}, threading.Lock(), time.time(), [0], [], [], threading.Event()
+    jobs, lock, t0, finished, dropped, late, over = {k: queue.Queue() for k in (*TYPES, "database")}, threading.Lock(), time.time(), [0], [], [], threading.Event()
     for x in todo:
         if x not in controls:
             jobs[kind(x[0])].put((*x, 0))
@@ -251,7 +274,9 @@ def run(path):
         v = case.get("kafka", BASE)
         bootstrap = state["bootstrap"][v][(int(m["name"].split("-")[1]) - 1) % CLUSTERS]
         job = json.dumps({"case": case, "repeat": repeat, "kafka": v, "code": code, "block": block})
-        text = on(m, f"cd app && BOOTSTRAP={bootstrap} REPLICATION=3 PILOT_JAVA_HOME=/usr KAFKA_VERSION={v} KAFKA_CLIENT={case.get('client', v)} python3 aws/worker.py", job,
+        base = next((d["private"] for d in machines if d["name"] == m["name"].replace("client", "database")), None)
+        url = f"DATABASE_URL='jdbc:postgresql://{base}/app?user=app' " if base else ""
+        text = on(m, f"cd app && {url}BOOTSTRAP={bootstrap} REPLICATION=3 PILOT_JAVA_HOME=/usr KAFKA_VERSION={v} KAFKA_CLIENT={case.get('client', v)} python3 aws/worker.py", job,
                   timeout=case["observe_s"] + case["disturbance"].get("seconds", 0) + 400)
         row = {**json.loads(text.split("RESULT ", 1)[1]), "machine": m["name"], "machine_type": m["type"], "zone": m["zone"], "machines_started": session}
         folder = f"{case['id']}-{repeat}"
@@ -272,7 +297,7 @@ def run(path):
 
     def client(m, f):
         place = [x["name"] for x in clients if x["kind"] == m["kind"]].index(m["name"])
-        for case, repeat in [x for x in controls if kind(x[0]) == m["kind"] and x[1] == place]:
+        for case, repeat in [x for x in controls if kind(x[0]) in m["serves"] and x[1] == place]:
             try:
                 row = one(m, case, repeat)
                 keep(f, row)
@@ -284,9 +309,13 @@ def run(path):
                 say("NOT USED", dropped[-1])
                 return
         while True:
-            try:
-                case, repeat, tries = jobs[m["kind"]].get_nowait()
-            except queue.Empty:
+            for k in reversed(m["serves"]):  # work that needs a database first
+                try:
+                    case, repeat, tries = jobs[k].get_nowait()
+                    break
+                except queue.Empty:
+                    pass
+            else:
                 return
             if time.time() + case["observe_s"] + case["disturbance"].get("seconds", 0) + 60 > state["ends"] - 600:  # no logins in the last 5 minutes
                 with lock:
@@ -299,7 +328,7 @@ def run(path):
                 with lock, open(ROOT / "runs" / f"{block}.failed.jsonl", "a") as g:
                     g.write(json.dumps({"at": time.time(), "machine": m["name"], "id": case["id"], "repeat": repeat, "error": str(e)[:1000]}) + "\n")
                 if tries < 2:
-                    jobs[m["kind"]].put((case, repeat, tries + 1))
+                    jobs[kind(case)].put((case, repeat, tries + 1))
                 time.sleep(5)
 
     with open(results, "a") as f:
@@ -358,6 +387,8 @@ def main():
     s = p.add_subparsers(dest="cmd", required=True)
     u = s.add_parser("up")
     u.add_argument("--databases", type=int, default=0)
+    u.add_argument("--clients", type=int, default=CLIENTS)
+    u.add_argument("--x86", type=int, default=X86)
     u.add_argument("--until", help="local time, HH:MM, at which every machine removes itself")
     s.add_parser("run").add_argument("cases")
     s.add_parser("down")
@@ -365,7 +396,7 @@ def main():
     a = p.parse_args()
     if a.cmd == "up":
         try:
-            up(a.databases, a.until)
+            up(a.databases, a.until, a.clients, a.x86)
         except BaseException:
             down()
             raise
