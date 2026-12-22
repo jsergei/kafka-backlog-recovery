@@ -11,6 +11,7 @@ import org.apache.kafka.clients.consumer.*;
 import org.apache.kafka.clients.producer.*;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.*;
+import org.apache.kafka.common.utils.AppInfoParser;
 
 /**
  * The consumer under test, in its own process so that a restart is a real one.
@@ -129,7 +130,11 @@ public class App {
 
     Properties a = new Properties();
     a.put("bootstrap.servers", bootstrap);
-    write(event("start").put("member", member).put("start_no", startNo));
+    ObjectNode began = event("start").put("member", member).put("start_no", startNo).put("client_version", AppInfoParser.getVersion())
+        .put("client_commit", AppInfoParser.getCommitId()).put("java", System.getProperty("java.runtime.version"));
+    ObjectNode settings = began.putObject("consumer_settings");
+    p.stringPropertyNames().stream().sorted().filter(k -> !k.equals("bootstrap.servers")).forEach(k -> settings.put(k, p.getProperty(k)));
+    write(began);
     try (Admin admin = Admin.create(a);
          var feeder = selfFeed ? new KafkaProducer<>(a, new StringSerializer(), new ByteArraySerializer()) : null;
          var consumer = new KafkaConsumer<>(p, new StringDeserializer(), new ByteArrayDeserializer())) {
@@ -186,6 +191,7 @@ public class App {
         double[] planned = {0};
         long[] due = {System.nanoTime()};
         int[] handled = {0};
+        double[] each = new double[batch.count()]; // planned time of each record, for the log
         double[] workedUntil = {got};
         BatchGuard.Handler<String, byte[]> handler = r -> {
           TopicPartition tp = new TopicPartition(r.topic(), r.partition());
@@ -203,7 +209,7 @@ public class App {
             waitUntil(due[0]);
           }
           next.put(tp, r.offset() + 1);
-          handled[0]++;
+          each[handled[0]++] = ms;
           workedUntil[0] = now();
         };
 
@@ -259,6 +265,10 @@ public class App {
             .put("save_from", workedUntil[0]).put("save_to", end).put("save_result", result).put("assigned_at_save", assigned);
         e.set("first", offsets(first));
         e.set("next", offsets(next));
+        if (!work.get("times").asText().equals("steady")) {
+          ArrayNode n = e.putArray("record_ms");
+          for (int i = 0; i < handled[0]; i++) n.add(Math.round(each[i] * 1000) / 1000.0);
+        }
         write(e);
 
         // Did saved progress really move? Ask the broker, on a separate connection.

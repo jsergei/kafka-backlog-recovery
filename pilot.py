@@ -71,6 +71,8 @@ def environment():
         "broker_started": sh("docker", "inspect", "-f", "{{.State.StartedAt}}", CONTAINER),
         "running_containers": sh("docker", "ps", "--format", "{{.Names}}").splitlines(),
         "vm": json.loads(sh("docker", "info", "-f", '{"cpus":{{.NCPU}},"memory_bytes":{{.MemTotal}}}')),
+        "client": CLIENT,
+        "client_library_sha256": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(LIBS.glob("kafka-clients-*.jar"))},
         "sha256": {str(f.relative_to(ROOT)): hashlib.sha256(f.read_bytes()).hexdigest() for f in files},
     }
 

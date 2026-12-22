@@ -142,7 +142,7 @@ public class RunCase {
     Properties p = new Properties();
     p.put("bootstrap.servers", System.getenv("BOOTSTRAP"));
     ObjectNode res = JSON.createObjectNode().put("topic", topic).put("started", now());
-    ArrayNode lags = res.putArray("lag");
+    ArrayNode lags = res.putArray("lag"), positions = res.putArray("positions"); // positions: seconds, saved offset and end offset of each partition
     ConcurrentLinkedQueue<String> errors = new ConcurrentLinkedQueue<>();
     AtomicBoolean stop = new AtomicBoolean();
     AtomicLong sent = new AtomicLong();
@@ -238,15 +238,21 @@ public class RunCase {
         var saved = admin.listConsumerGroupOffsets(topic).partitionsToOffsetAndMetadata().get();
         var end = admin.listOffsets(ends).all().get();
         long lag = 0, savedNow = 0;
+        long[] savedAt = new long[partitions], endAt = new long[partitions];
         for (var e : end.entrySet()) {
           long done = saved.get(e.getKey()) == null ? 0 : saved.get(e.getKey()).offset();
+          savedAt[e.getKey().partition()] = done;
+          endAt[e.getKey().partition()] = e.getValue().offset();
           savedNow += done;
           lag += e.getValue().offset() - done;
         }
         if (savedBefore < 0) savedBefore = savedNow;
         if (res.has("slow_ended") && !res.has("saved_while_slow")) res.put("saved_while_slow", savedNow - savedBefore);
         if (savedNow > savedMost) { savedMost = savedNow; movedAt = now(); }
-        lags.addArray().add(Math.round(now() - from) / 1000.0).add(lag);
+        double at = Math.round(now() - from) / 1000.0;
+        lags.addArray().add(at).add(lag);
+        ArrayNode position = positions.addArray().add(at), savedList = position.addArray(), endList = position.addArray();
+        for (int i = 0; i < partitions; i++) { savedList.add(savedAt[i]); endList.add(endAt[i]); }
         for (var a : apps.entrySet()) if (!a.getValue().isAlive()) errors.add("consumer " + a.getKey() + " ended with code " + a.getValue().exitValue());
         if (!errors.isEmpty()) break;
         if (recoveredAt < 0 && s > 0 && lag < Math.max(rate, 1) && !kind.equals("none") && !(kind.equals("slowdown") && slowUntil > 0)) recoveredAt = now();

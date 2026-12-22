@@ -1,0 +1,6 @@
+{
+  "about": "Measured inputs for the model on the 4.3.2 client with only the KAFKA-21808 fix added. Slack and rejoin time from results/slack-kafka-4.3.2-kafka21808.jsonl, laptop, 22 December 2026: removal follows the heartbeat as on the released client. Start-up time and the older protocol were not measured again. missed_resets is false because the fix removes that bug.",
+  "service_call_s": 0.0006,
+  "classic": {"slack_s": [0.0, 0.11], "slack_follows_heartbeat": false, "rejoin_s": 0.015, "startup_s": 0.48, "missed_resets": false},
+  "consumer": {"slack_s": [0.0, 0.5], "slack_follows_heartbeat": true, "rejoin_s": 0.012, "startup_s": 0.48, "missed_resets": false}
+}

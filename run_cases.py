@@ -151,6 +151,7 @@ def run_one(case, repeat, block, version, code):
     full = {**case, "seed": seed}
     (folder / "case.json").write_text(json.dumps(full, indent=1))
     load_before = os.getloadavg()[0]
+    (folder / "run.json").write_text(json.dumps({"id": case["id"], "repeat": repeat, "seed": seed, "broker": version, "client": pilot.CLIENT, "code": code, "block": block}, indent=1))
     with open(folder / "runner.log", "w") as log:
         subprocess.run([str(pilot.JAVA / "java"), "-Xmx256m", f"-Dlog4j2.configurationFile={ROOT}/src/log4j2.properties", "-cp",
                         f"{pilot.BUILD}:{pilot.LIBS}/*", "RunCase", str(folder / "case.json"), str(folder)], env=pilot.ENV, stdout=log, stderr=log)
@@ -206,7 +207,7 @@ def main():
     random.Random(a.order_seed).shuffle(todo)
     (ROOT / "results" / f"{block}.environment.json").write_text(json.dumps({**pilot.environment(), "jobs": a.jobs}, indent=2) + "\n")
     print(f"{len(todo)} runs, {a.jobs} at a time, {len(done)} already done", flush=True)
-    write, bad, t0 = threading.Lock(), 0, time.time()
+    write, bad, t0, since = threading.Lock(), 0, time.time(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     controls, rest = [x for x in todo if x[0]["disturbance"]["type"] == "none"], [x for x in todo if x[0]["disturbance"]["type"] != "none"]
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool, open(results, "a") as f:
         def all_runs():  # controls first, then the rest, unless a control's work took more than 5% too long or too short
@@ -227,6 +228,9 @@ def main():
             bad += row["outcome"] == "error"
             print(f"{i}/{len(todo)} {time.time() - t0:5.0f}s {row['id']} #{row['repeat']}: {row['outcome']} first={row.get('first_batch')} "
                   f"batches={row.get('batches')} lost={row.get('lost')} silent={row.get('lost_but_save_returned_ok')} {row['errors'] or ''}", flush=True)
+    if (ROOT / "runs" / block).exists():
+        with open(ROOT / "runs" / block / "broker.log", "a") as f:
+            f.write(pilot.sh("docker", "logs", "--timestamps", "--since", since, pilot.CONTAINER) + "\n")
     if dropped:
         with open(ROOT / "results" / "dropped_blocks.md", "a") as f:
             f.write(f"- {time.strftime('%Y-%m-%d')} `{block}`: {'; '.join(dropped)}\n")
