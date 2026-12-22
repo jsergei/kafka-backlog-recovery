@@ -66,6 +66,10 @@ def summarise(case, folder):
                 moved[e["batch"], e["t"]] = e["moved"]
         # batch numbers restart with each process, so match a check to the nearest earlier batch with its number
         mine = [e for e in ev if e["e"] == "batch"]
+        answers = [e for e in ev if e["e"] == "async_result"]  # commitAsync() reports later, inside a poll()
+        if answers:
+            for e in mine:
+                e["save_result"] = next((x["result"] for x in answers if x["batch"] == e["batch"] and x["t"] >= e["save_from"]), "none")
         for i, e in enumerate(mine):
             later = [(t, ok) for (b, t), ok in moved.items() if b == e["batch"] and t >= e["save_to"]]
             e["moved"] = min(later)[1] if later else None

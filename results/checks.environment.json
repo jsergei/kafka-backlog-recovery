@@ -1,0 +1,33 @@
+{
+  "pilot_only": "Laptop run on shared hardware. Not evidence for the paper.",
+  "started": "2026-12-21T20:54:30-08:00",
+  "machine": "Apple M4 Max",
+  "cores": 16,
+  "memory_gb": 64,
+  "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "power": "Now drawing from 'AC Power'",
+  "load_average_before": [
+    2.85107421875,
+    2.08203125,
+    1.8115234375
+  ],
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "broker_image": "sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7",
+  "broker_started": "2026-12-22T04:51:04.428178669Z",
+  "running_containers": [
+    "mdpi-pilot-kafka-1"
+  ],
+  "vm": {
+    "cpus": 12,
+    "memory_bytes": 20927193088
+  },
+  "sha256": {
+    "pilot.py": "26f5afece6deb76534dfd97864512c57f88970f564f211a13b911e482e5460bb",
+    "kafka/compose.yml": "bc5d7f0cdf0cc0193f9e47e16b9357737b4c106e523e3bbd5973701be4561b0f",
+    "src/App.java": "d7772246b4310e6f7130cd65533f1e91c7682bdbc2a2d40bbe04c7d61e6552d4",
+    "src/BatchGuard.java": "85f33b7c6ef3ece39048a0ed642314ca7188f0edc7cc396b5c04124ba1a17ba2",
+    "src/Probe.java": "6f199ce14f0bd18b0d0f09effc219053a0688ff70896246dbcb60d19e0e71654",
+    "src/RunCase.java": "461e21e95cbbab381bafacd9de6e0c1f5381fe8a0db777915ad356c2da79d2a3"
+  },
+  "jobs": 6
+}
