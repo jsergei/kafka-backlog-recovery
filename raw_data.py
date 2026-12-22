@@ -120,7 +120,7 @@ def rebuild(folder):
                 bad += 1
                 continue
             with tarfile.open(f) as t:
-                t.extractall(pathlib.Path(tmp) / "runs", filter="data")
+                t.extractall(pathlib.Path(tmp) / "runs", **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))  # older Pythons lack the filter
             saved, new, differ = rows(block), [], []
             for r in saved:
                 got = json.loads(json.dumps(run_cases.summarise(r["case"], pathlib.Path(tmp) / "runs" / block / f"{r['id']}-{r['repeat']}")))
