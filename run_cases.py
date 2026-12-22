@@ -69,6 +69,10 @@ def summarise(case, folder):
     hung = [e["t"] for e in read_events(folder, 0) if e["e"] == "hung"]
     if hung:
         row["hang_noticed_s"] = round((res["group_empty_at"] - hung[0]) / 1000, 3) if res.get("group_empty_at") else None
+    if "members" in res:  # several members: which one stopped, by its place in the order of member ids (0 is first)
+        ids = [m["id"] for m in res["members"]]
+        own = [e["member_id"] for e in read_events(folder, 0) if e["e"] == "holds" and e["count"] and e["t"] < res["disturbed_at"]]
+        row.update(assignor=res["assignor"], members=[[m["id"][-36:], m["partitions"], m["fixed_id"]] for m in res["members"]], stopped_place=ids.index(own[-1]))
     batches, changes, noticed = [], [], []
     for m in range(case["consumers"]):
         ev = read_events(folder, m)

@@ -155,7 +155,7 @@ public class App {
       if (selfFeed) feed.run();
       long batchNo = 0;
       boolean wasPaused = false;
-      int held = 0;
+      Set<TopicPartition> held = Set.of();
       Map<TopicPartition, Long> unchecked = null; // offsets the last batch should have saved, for the modes that save later
       ExecutorService worker = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; });
       while (!stop) {
@@ -170,9 +170,12 @@ public class App {
         }
         double polledAt = now();
         var batch = consumer.poll(Duration.ofMillis(50));
-        if (consumer.assignment().size() != held) {
-          held = consumer.assignment().size();
-          write(event("holds").put("count", held));
+        if (!consumer.assignment().equals(held)) {
+          held = Set.copyOf(consumer.assignment());
+          ObjectNode e = event("holds").put("count", held.size()).put("member_id", consumer.groupMetadata().memberId());
+          ArrayNode n = e.putArray("partitions");
+          held.forEach(tp -> n.add(tp.partition()));
+          write(e);
         }
         if (batch.isEmpty()) continue;
         double got = now();

@@ -82,6 +82,18 @@ public class RunCase {
     return admin.describeConsumerGroups(List.of(topic)).describedGroups().get(topic).get().members();
   }
 
+  /** Who holds what just before the disturbance: the assignor in use, and each member id with its partitions, in id order. */
+  static void recordMembers(Admin admin, ObjectNode res) throws Exception {
+    var group = admin.describeConsumerGroups(List.of(topic)).describedGroups().get(topic).get();
+    res.put("assignor", group.partitionAssignor());
+    ArrayNode all = res.putArray("members");
+    group.members().stream().sorted(Comparator.comparing(MemberDescription::consumerId)).forEach(m -> {
+      ObjectNode one = all.addObject().put("id", m.consumerId()).put("fixed_id", m.groupInstanceId().orElse(null));
+      ArrayNode n = one.putArray("partitions");
+      m.assignment().topicPartitions().forEach(tp -> n.add(tp.partition()));
+    });
+  }
+
   /** True once every member holds its equal share. */
   static boolean allAssigned(Admin admin, int consumers, int each) throws Exception {
     try {
@@ -189,6 +201,7 @@ public class RunCase {
         if (factor != 1) slow(factor);
         tell("resume");
       } else if (kind.equals("freeze")) { // one member stops polling; the others take over its partitions
+        recordMembers(admin, res);
         disturbedAt = now();
         Process one = apps.get(0);
         tell(one, "freeze");
