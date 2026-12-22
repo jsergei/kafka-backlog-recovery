@@ -3,6 +3,7 @@
 
 ./make_cases.py         blocks A to F
 ./make_cases.py added   blocks G to J
+./make_cases.py aws     the cases repeated on separate machines, copied from the blocks above
 """
 import json, pathlib, sys
 import model, predict
@@ -91,6 +92,25 @@ def added():
     write("three", "Block J. Three members, one partition each. Member 0 stops polling for a while.", common, j)
 
 
+def aws():
+    """A subset of blocks A, B, C, G and H for separate machines. New ids give every run a new seed."""
+    from run_cases import load
+    picks = {
+        "steady": [(f"steady-{p}-load50-at{share}-pause", 5) for p in NAMES.values() for share in (95, 105)],
+        "uneven": [("uneven-older-cv2-batch80-load80", 5), ("uneven-older-cv2-batch90-load80", 30), ("uneven-older-cv2-batch100-load80", 10)],
+        "slowdown": [(f"slow-{p}-x3-{name}", 5) for p in NAMES.values() for name in ("normal-batch", "guard")],
+        "retry": [(f"retry-{times}-cv{cv}-batches{full}", repeats) for times, repeats in (("fixed", 30), ("fresh", 3)) for cv in (1, 2) for full in (5, 20, 60)],
+        "remedies": [(f"remedy-slow-records-{name}", 10) for name in ("smaller-batch", "longer-limit", "keep-polling", "guard")],
+    }
+    out = [{**control("classic"), "repeats": 10}]  # one for each client machine
+    for block, wanted in picks.items():
+        cases = {c["id"]: c for c in load(ROOT / "cases" / f"{block}.json")}
+        out += [{**{k: v for k, v in cases[i].items() if v != DEFAULTS.get(k)}, "id": i, "repeats": n} for i, n in wanted]
+    for c in out:
+        c["id"] = "aws-" + c["id"]
+    write("aws", "Cases from blocks A, B, C, G and H, repeated on AWS: three brokers, three copies of the data, one run at a time on each client machine.", {}, out)
+
+
 def main():
     params = predict.PARAMS
     # The limit is a band, from no slack to the longest one. Cases inside are placed from its lower edge, cases outside from its upper edge.
@@ -154,4 +174,4 @@ def main():
 
 
 if __name__ == "__main__":
-    added() if "added" in sys.argv else main()
+    aws() if "aws" in sys.argv else added() if "added" in sys.argv else main()

@@ -13,7 +13,7 @@ import argparse, datetime, fcntl, hashlib, json, os, pathlib, platform, shutil, 
 ROOT = pathlib.Path(__file__).resolve().parent
 JAVA = pathlib.Path(os.environ.get("PILOT_JAVA_HOME", "/opt/homebrew/opt/openjdk@21")) / "bin"
 VERSION = os.environ.get("KAFKA_VERSION", "4.3.2")  # broker and client; the image must already be on this machine
-IMAGE, BOOTSTRAP, CONTAINER = f"apache/kafka:{VERSION}", "localhost:49092", "mdpi-pilot-kafka-1"
+IMAGE, BOOTSTRAP, CONTAINER = f"apache/kafka:{VERSION}", os.environ.get("BOOTSTRAP", "localhost:49092"), "mdpi-pilot-kafka-1"
 LIBS, BUILD = ROOT / f".build/libs-{VERSION}", ROOT / f".build/classes-{VERSION}"
 ENV = {**os.environ, "DOCKER_CONTEXT": "colima", "BOOTSTRAP": BOOTSTRAP, "KAFKA_VERSION": VERSION}
 

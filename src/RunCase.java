@@ -26,6 +26,7 @@ public class RunCase {
   static String topic;
   static final Map<Integer, Process> apps = new TreeMap<>();
   static final Map<Integer, Integer> starts = new HashMap<>();
+  static final short COPIES = Short.parseShort(System.getenv().getOrDefault("REPLICATION", "1")); // copies of each partition; 3 on the AWS cluster
   static volatile double serviceFactor = 1;
   static String service; // address of the stub service, if this case uses it
   static final long EPOCH_US = System.currentTimeMillis() * 1000, NANO = System.nanoTime();
@@ -141,7 +142,7 @@ public class RunCase {
     pp.put("linger.ms", "0");
     pp.put("max.request.size", "2097152");
     try (Admin admin = Admin.create(p); var producer = new KafkaProducer<>(pp, new StringSerializer(), new ByteArraySerializer())) {
-      admin.createTopics(List.of(new NewTopic(topic, partitions, (short) 1).configs(Map.of("max.message.bytes", "2097152")))).all().get();
+      admin.createTopics(List.of(new NewTopic(topic, partitions, COPIES).configs(Map.of("max.message.bytes", "2097152")))).all().get();
       if (cfg.get("protocol").asText().equals("consumer")) {
         var group = new ConfigResource(ConfigResource.Type.GROUP, topic);
         admin.incrementalAlterConfigs(Map.of(group, List.of(
@@ -168,7 +169,7 @@ public class RunCase {
       double disturbedAt = now();
       Thread bystander = null;
       if (cfg.get("bystander").asBoolean()) {
-        admin.createTopics(List.of(new NewTopic(topic + "-other", 1, (short) 1))).all().get();
+        admin.createTopics(List.of(new NewTopic(topic + "-other", 1, COPIES))).all().get();
         bystander = bystander(stop, errors);
       }
       for (int m = 0; m < consumers; m++) start(m);

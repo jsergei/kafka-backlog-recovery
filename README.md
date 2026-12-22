@@ -31,6 +31,7 @@ command (its `apache/kafka` image must be on the machine); results then go to th
 | `src/BatchGuard.java` | reusable guard: ends a batch at a share of the poll limit and saves what was done |
 | `run_cases.py` | runs a case file and writes one line per run to `results/` |
 | `make_cases.py` | writes the test matrix into `cases/`: blocks A to F, or G to J with `added` |
+| `aws/run_aws.py` | repeats `cases/aws.json` on separate machines: starts them, runs, fetches the logs and removes everything |
 | `same.py` | checks that runs side by side end like runs one at a time |
 | `results/dropped_blocks.md` | blocks dropped because their control run was off |
 | `model.py`, `predict.py`, `params.json` | the model, its predictions, and the measured inputs it needs |
