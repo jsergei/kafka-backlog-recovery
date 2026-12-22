@@ -38,6 +38,8 @@ command (its `apache/kafka` image must be on the machine); results then go to th
 | `compare.py` | predictions against results |
 | `checker.py` | command-line tool: what disturbance does a given setup survive? |
 | `retries.py` | block G: counts the batches each run really fetched and tests every batch as a separate bet |
+| `paper_numbers.py` | the paper's totals, pooled rates, trend test, batch probabilities and table of safe batch sizes |
+| `predictions/three-after-runs.json` | block J explained with a model corrected after its runs (`predict.py cases/three.json --as-seen`); the predictions are in `three.json` |
 | `slack.py` | detection slack and rejoin time from the `slack` block |
 | `test_model.py` | `python3 -m unittest` |
 | `pilot.py`, `src/Probe.java`, `configs/` | broker control and a basic check of the setup |

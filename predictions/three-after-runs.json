@@ -1,0 +1,193 @@
+{
+ "about": "Written AFTER the runs, with a model corrected from their logs. An explanation, not a prediction. The predictions are in three.json.",
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version. service_call_s is what one call to the stub service adds to its delay.",
+  "service_call_s": 0.0006,
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 4.5,
+   "outcome": "control"
+  },
+  "control-newer": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 4.5,
+   "outcome": "control"
+  },
+  "three-older-load40-pause2x": {
+   "n": 225,
+   "load": 0.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "three-older-load40-pause5x": {
+   "n": 225,
+   "load": 0.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "three-older-load80-at80": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.938,
+   "rate_range": [
+    0.917,
+    0.938
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    24,
+    30
+   ]
+  },
+  "three-older-load80-at150": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.296,
+   "rate_range": [
+    0.296,
+    0.317
+   ],
+   "outcome": "mixed",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    3
+   ]
+  },
+  "three-older-load80-at150-guard": {
+   "n": 500,
+   "load": 0.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "three-newer-load40-pause2x": {
+   "n": 225,
+   "load": 0.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "three-newer-load40-pause5x": {
+   "n": 225,
+   "load": 0.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "three-newer-load80-at80": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "three-newer-load80-at150": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.931,
+   "rate_range": [
+    0.717,
+    1.0
+   ],
+   "outcome": "mixed",
+   "repeats": 3,
+   "expected_count": [
+    1,
+    3
+   ]
+  },
+  "three-newer-load80-at150-guard": {
+   "n": 500,
+   "load": 0.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  }
+ }
+}

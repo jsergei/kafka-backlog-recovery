@@ -31,12 +31,12 @@ def outcome(rate):
     return "recovered" if rate > 0.95 else "stuck" if rate < 0.05 else "mixed"
 
 
-def predict_group(case, runs=200):
-    """Block J: one of several members stops polling."""
+def predict_group(case, runs=200, as_seen=False):
+    """Block J: one of several members stops polling. as_seen: with the two corrections made after the runs."""
     q, d = PARAMS[case["protocol"]], case["disturbance"]
     draw, low, high, fixed_at = slack_for(case, q)
     k = dict(members=case["consumers"], n=case["max_poll_records"], s=case["work"]["mean_ms"] / 1000, lam=case["rate_per_consumer"], limit=case["poll_limit_ms"] / 1000,
-             r=q["rejoin_s"], observe=case["observe_s"], heartbeat=case["heartbeat_ms"] / 1000, newer=case["protocol"] == "consumer", missed_resets=q["missed_resets"], guard=case["guard_share"])
+             r=q["rejoin_s"], observe=case["observe_s"], heartbeat=case["heartbeat_ms"] / 1000, newer=case["protocol"] == "consumer", missed_resets=q["missed_resets"], guard=case["guard_share"], as_seen=as_seen)
     rate = lambda freeze, slack=draw, runs=runs: sum(model.simulate_group(random.Random(i), freeze=freeze, slack=slack, **k) is not None for i in range(runs)) / runs
     if d["type"] == "none":
         return rate
@@ -120,18 +120,20 @@ def predict(case, runs=1500):
 def main():
     from run_cases import load
     path = pathlib.Path(sys.argv[1])
+    as_seen = "--as-seen" in sys.argv  # block J only: the model as corrected after its runs
     rows = {}
     for case in load(path):
-        p = predict(case)
+        p = predict_group(case, 1000, True) if as_seen and case["disturbance"]["type"] == "freeze" else predict(case)
         if "recovery_rate" in p:
             lo, hi = p["rate_range"]
             p["repeats"] = case["repeats"]
             p["expected_count"] = [model.binomial_range(lo, case["repeats"])[0], model.binomial_range(hi, case["repeats"])[1]]
         rows[case["id"]] = p
         print(f"{case['id']:45s} {p['outcome']:10s} rate={p.get('recovery_rate')} range={p.get('rate_range')} expect={p.get('expected_count')}")
-    f = ROOT / "predictions" / f"{path.stem}.json"
+    f = ROOT / "predictions" / f"{path.stem}{'-after-runs' if as_seen else ''}.json"
     f.parent.mkdir(exist_ok=True)
-    f.write_text(json.dumps({"params": PARAMS, "cases": rows}, indent=1) + "\n")
+    note = {"about": "Written AFTER the runs, with a model corrected from their logs. An explanation, not a prediction. The predictions are in three.json."} if as_seen else {}
+    f.write_text(json.dumps({**note, "params": PARAMS, "cases": rows}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

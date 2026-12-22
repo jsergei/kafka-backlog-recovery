@@ -1,6 +1,6 @@
 """python3 -m unittest"""
 import math, random, unittest
-import checker, model
+import checker, model, paper_numbers
 
 
 class Model(unittest.TestCase):
@@ -86,6 +86,19 @@ class Model(unittest.TestCase):
         self.assertIsNotNone(model.simulate_group(random.Random(1), lam=40, freeze=2, **k))
         self.assertIsNone(model.simulate_group(random.Random(1), lam=40, freeze=15, **k))
         self.assertIsNotNone(model.simulate_group(random.Random(1), lam=40, freeze=15, guard=0.7, **k))
+
+    def test_group_as_seen(self):
+        """Corrected after block J: a stalled partition can go to a member that then holds only it, so some groups recover."""
+        k = dict(members=3, n=225, s=0.02, lam=40, limit=3.0, slack=model.classic_slack(0, 0.1), r=0.015, observe=60, heartbeat=0.5, freeze=9.15)
+        got = [sum(model.simulate_group(random.Random(i), as_seen=x, **k) is not None for i in range(60)) for x in (False, True)]
+        self.assertEqual(got[0], 0)
+        self.assertTrue(10 <= got[1] <= 30, got)
+
+    def test_trend(self):
+        z, p = paper_numbers.trend((58, 39, 9), (60, 60, 60))
+        self.assertAlmostEqual(z, -9.09, 2)
+        self.assertLess(p, 0.001)
+        self.assertAlmostEqual(paper_numbers.trend((20, 20, 20), (60, 60, 60))[0], 0)
 
     def test_safe_batch(self):
         self.assertEqual(model.largest_safe_batch(0.02, 0, 0.8, 3.0), 149)

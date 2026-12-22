@@ -231,7 +231,7 @@ def simulate_records(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, fi
     return {"recovered": None, "saved_while_slow": saved_while_slow}
 
 
-def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe, heartbeat, newer=False, missed_resets=False, guard=0.0, step=0.005):
+def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe, heartbeat, newer=False, missed_resets=False, guard=0.0, step=0.005, as_seen=False):
     """Steady times, one partition per member. Member 0 stops polling at time 0 for `freeze` seconds; the others take
     over its partition once it is removed. Every member follows the rule of simulate(). lam is per partition.
     Returns seconds from the end of the freeze to recovery, or None.
@@ -239,10 +239,18 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
     Older protocol: any change stops the whole group. Members hear of it at a heartbeat and join at their next poll();
     work restarts when the last one has joined. Newer protocol: only the partition that moves is interrupted, and
     members hear of it at a heartbeat.
+
+    as_seen=False is the version behind predictions/three.json. as_seen=True was written after those runs and puts right
+    two things their logs showed. (1) Any member can be the one that stops, so its partition can also go to a member that
+    then holds only that one. The first version always gave it to a member with two. (2) Newer protocol: a member gives a
+    partition up at its next poll(), after its batch is saved. The first version took it away in the middle of the batch.
     """
     M = range(members)
     done = [0.0] * members                          # saved records per partition
     owner = {p: p for p in M}                       # partition -> member that may use it
+    if as_seen:
+        stops = rng.randrange(members)              # the partition of the member that stops
+        owner[0], owner[stops] = owner[stops], owner[0]
     usable = {p: 0.0 for p in M}                    # from this time on
     taking = {}                                     # newer protocol: partition -> (new member, time the old one lets go)
     inside = [True] * members
@@ -299,7 +307,7 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
     while t < freeze + observe:
         t += step
         for p, (j, at) in list(taking.items()):
-            if t >= at:
+            if t >= at and not (as_seen and owner[p] is not None and state[owner[p]] == "busy"):
                 if owner[p] is not None:
                     batch[owner[p]].pop(p, None)    # what it had read of this partition is not saved
                     held[owner[p]].pop(p, None)
@@ -323,6 +331,10 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
                     state[i] = "joining"
                     held[i] = {}
                     continue
+                if as_seen:
+                    for p in [p for p, (_, at) in taking.items() if owner[p] == i and t >= at]:
+                        held[i].pop(p, None)
+                        owner[p], usable[p] = taking.pop(p)[0], t + rng.uniform(0, heartbeat)
                 size, first = 0, None
                 mine = [p for p in M if owner[p] == i and t >= usable[p]]
                 turn[i] += 1
@@ -349,7 +361,7 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
                     if reset:
                         deadline_from[i] = t
                     last_reset[i], state[i], ends[i], slacks[i] = reset, "busy", t + size * s, slack(rng, False)
-        if stopping and restart_at is None and all(state[i] == "joining" for i in M if inside[i]):
+        if stopping and restart_at is None and any(inside) and all(state[i] == "joining" for i in M if inside[i]):
             restart_at = t + r
         if stopping and restart_at is not None and t >= restart_at:
             joined = [i for i in M if inside[i]]
