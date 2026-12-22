@@ -150,7 +150,7 @@ def run_one(case, repeat, block, version, code):
     with open(folder / "runner.log", "w") as log:
         subprocess.run([str(pilot.JAVA / "java"), "-Xmx256m", f"-Dlog4j2.configurationFile={ROOT}/src/log4j2.properties", "-cp",
                         f"{pilot.BUILD}:{pilot.LIBS}/*", "RunCase", str(folder / "case.json"), str(folder)], env=pilot.ENV, stdout=log, stderr=log)
-    row = {"id": case["id"], "repeat": repeat, "seed": seed, "kafka": version, "code": code, "load_before": round(load_before, 2)}
+    row = {"id": case["id"], "repeat": repeat, "seed": seed, "kafka": version, **({"client": pilot.CLIENT} if pilot.CLIENT != version else {}), "code": code, "load_before": round(load_before, 2)}
     try:
         row.update(summarise(full, folder))
     except Exception as e:
@@ -190,7 +190,7 @@ def main():
     if pilot.sh("docker", "inspect", "-f", "{{.State.Health.Status}}", pilot.CONTAINER, check=False) != "healthy":
         sys.exit("The broker is not running. Start it with ./pilot.py up")
     pilot.build()
-    block = a.block or pathlib.Path(a.cases).stem + ("" if pilot.VERSION == "4.3.2" else f"-kafka-{pilot.VERSION}")
+    block = a.block or pathlib.Path(a.cases).stem + ("" if pilot.CLIENT == "4.3.2" else f"-kafka-{pilot.CLIENT}")
     version = pilot.VERSION
     if pilot.sh("docker", "inspect", "-f", "{{.Config.Image}}", pilot.CONTAINER) != pilot.IMAGE:
         sys.exit(f"The running broker is not Kafka {version}. Run ./pilot.py down, then up, with the same KAFKA_VERSION")

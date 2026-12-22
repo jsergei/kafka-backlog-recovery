@@ -14,7 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 JAVA = pathlib.Path(os.environ.get("PILOT_JAVA_HOME", "/opt/homebrew/opt/openjdk@21")) / "bin"
 VERSION = os.environ.get("KAFKA_VERSION", "4.3.2")  # broker and client; the image must already be on this machine
 IMAGE, BOOTSTRAP, CONTAINER = f"apache/kafka:{VERSION}", os.environ.get("BOOTSTRAP", "localhost:49092"), "mdpi-pilot-kafka-1"
-LIBS, BUILD = ROOT / f".build/libs-{VERSION}", ROOT / f".build/classes-{VERSION}"
+CLIENT = os.environ.get("KAFKA_CLIENT", VERSION)  # another client for the same broker, such as 4.3.2-kafka21808 from kafka/build_fixed_client.sh
+LIBS, BUILD = ROOT / f".build/libs-{CLIENT}", ROOT / f".build/classes-{CLIENT}"
 ENV = {**os.environ, "DOCKER_CONTEXT": "colima", "BOOTSTRAP": BOOTSTRAP, "KAFKA_VERSION": VERSION}
 
 
@@ -38,6 +39,8 @@ def up():
 
 
 def build():
+    if not LIBS.exists() and CLIENT != VERSION:
+        sys.exit(f"No client libraries in {LIBS.relative_to(ROOT)}. Build them first, see kafka/build_fixed_client.sh")
     if not LIBS.exists():  # client libraries come from the broker image, so versions always match
         tmp = LIBS.with_name(LIBS.name + ".tmp")
         shutil.rmtree(tmp, ignore_errors=True)

@@ -22,6 +22,12 @@ command (its `apache/kafka` image must be on the machine); results then go to th
     KAFKA_VERSION=4.4.0 ./pilot.py up
     KAFKA_VERSION=4.4.0 ./run_cases.py cases/checks.json --only save-
 
+To test the newer group protocol without the bug KAFKA-21808, build the 4.3.2 client with only that fix and use it with
+the released 4.3.2 broker. Kafka's source and build tools stay in `.build/`.
+
+    ./kafka/build_fixed_client.sh --tests
+    KAFKA_CLIENT=4.3.2-kafka21808 ./run_cases.py cases/checks.json --only newer
+
 ## What is here
 
 | File | Purpose |
