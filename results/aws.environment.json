@@ -1,0 +1,88 @@
+{
+ "machine": "m7g.large",
+ "started": "2026-12-22T13:08:14-0800",
+ "code": "696244a",
+ "kafka": "4.3.2",
+ "copies": 3,
+ "runs_at_a_time_per_client": 1,
+ "machines": [
+  {
+   "name": "broker-1",
+   "zone": "us-west-2a",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "broker-2",
+   "zone": "us-west-2b",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "broker-3",
+   "zone": "us-west-2c",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-1",
+   "zone": "us-west-2a",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-2",
+   "zone": "us-west-2b",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-3",
+   "zone": "us-west-2c",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-4",
+   "zone": "us-west-2a",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-5",
+   "zone": "us-west-2b",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-6",
+   "zone": "us-west-2c",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-7",
+   "zone": "us-west-2a",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-8",
+   "zone": "us-west-2b",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-9",
+   "zone": "us-west-2c",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  {
+   "name": "client-10",
+   "zone": "us-west-2a",
+   "kernel": "6.18.65-135.196.amzn2023.aarch64",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  }
+ ]
+}
