@@ -11,7 +11,7 @@
     {"id": "uneven-older-cv0.5-batch90-load50", "max_poll_records": 135, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "repeats": 3},
     {"id": "uneven-older-cv0.5-batch90-load80", "max_poll_records": 135, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "repeats": 3},
     {"id": "uneven-older-cv0.5-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "repeats": 3},
-    {"id": "uneven-older-cv0.5-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "repeats": 3},
+    {"id": "uneven-older-cv0.5-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "repeats": 30},
     {"id": "uneven-older-cv1-batch70-load50", "max_poll_records": 105, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "repeats": 3},
     {"id": "uneven-older-cv1-batch70-load80", "max_poll_records": 105, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "repeats": 3},
     {"id": "uneven-older-cv1-batch80-load50", "max_poll_records": 120, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "repeats": 3},
@@ -23,14 +23,14 @@
     {"id": "uneven-older-cv2-batch70-load50", "max_poll_records": 105, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
     {"id": "uneven-older-cv2-batch70-load80", "max_poll_records": 105, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
     {"id": "uneven-older-cv2-batch80-load50", "max_poll_records": 120, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
-    {"id": "uneven-older-cv2-batch80-load80", "max_poll_records": 120, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 30},
+    {"id": "uneven-older-cv2-batch80-load80", "max_poll_records": 120, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
     {"id": "uneven-older-cv2-batch90-load50", "max_poll_records": 135, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
     {"id": "uneven-older-cv2-batch90-load80", "max_poll_records": 135, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 30},
     {"id": "uneven-older-cv2-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 30},
     {"id": "uneven-older-cv2-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
     {"id": "uneven-newer-cv2-batch90-load80", "max_poll_records": 135, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "protocol": "consumer", "repeats": 3},
-    {"id": "uneven-newer-cv2-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "protocol": "consumer", "repeats": 3},
-    {"id": "uneven-newer-cv1-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "protocol": "consumer", "repeats": 3},
-    {"id": "uneven-newer-cv2-batch80-load80", "max_poll_records": 120, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "protocol": "consumer", "repeats": 3}
+    {"id": "uneven-newer-cv2-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "protocol": "consumer", "repeats": 30},
+    {"id": "uneven-newer-cv1-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "protocol": "consumer", "repeats": 30},
+    {"id": "uneven-newer-cv0.5-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "protocol": "consumer", "repeats": 3}
   ]
 }

@@ -71,10 +71,11 @@ def main():
           {"observe_s": 95, "max_poll_records": 225, "disturbance": {"type": "pause", "seconds": 8}, "repeats": 3},
           [control(p) for p in NAMES] + [{"id": f"size-{p}-{kb}kb", "protocol": p, "record_bytes": kb * 1000} for p in NAMES for kb in (1, 20, 100)])
 
-    write("saving", "Block E. Ways of saving progress, in one case that should stay stuck. 'notalone' has another member in the group.",
-          {"observe_s": 95, "max_poll_records": 225, "disturbance": {"type": "pause", "seconds": 8}, "repeats": 5},
-          [control(p) for p in NAMES] + [{"id": f"save-{p}-{s}" + ("-notalone" if by else ""), "protocol": p, "save": s, "bystander": by}
-           for p in NAMES for s in ("sync", "sync_offsets", "async", "auto") for by in ((False,) if p == "classic" else (False, True))])
+    ways = [{"id": f"save-classic-{s}", "save": s} for s in ("sync", "sync_offsets", "async", "auto")]
+    ways += [{"id": f"save-consumer-{s}" + ("-listener" if listener else "") + ("-notalone" if by else ""), "protocol": "consumer", "save": s,
+              "listener": listener, "bystander": by} for s in ("sync", "sync_offsets", "async", "auto") for listener in (False, True) for by in (False, True)]
+    write("saving", "Block E. Ways of saving progress after an 8 s pause. 'notalone' has another member in the group.",
+          {"observe_s": 95, "max_poll_records": 225, "disturbance": {"type": "pause", "seconds": 8}, "repeats": 3}, [control(p) for p in NAMES] + ways)
 
     write("fiveminutes", "Block F. The real five-minute limit, Kafka's default heartbeats, one second per record, 50% load.",
           {"poll_limit_ms": 300000, "heartbeat_ms": 3000, "session_timeout_ms": 45000, "auto_commit_interval_ms": 5000, "max_poll_records": 450,

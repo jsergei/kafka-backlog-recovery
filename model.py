@@ -77,7 +77,7 @@ def largest_safe_batch(s, c, rho, limit):
     return n
 
 
-def simulate(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, guard=0.0, missed_resets=False, trace=None):
+def simulate(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, guard=0.0, missed_resets=False, late_save_holds=False, trace=None):
     """One run. slack(rng, rejoined) draws the detection slack; rejoined is true for the first batch after a removal.
     Returns seconds to recover, or None if stuck.
 
@@ -87,6 +87,9 @@ def simulate(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, guard=0.0,
     missed_resets models KAFKA-21808 (newer protocol, Kafka 4.2.0 to 4.4.0): a poll() that starts on a fetch which
     arrived in advance does not reset the poll timer, unless the poll() before it also failed to. The batch then
     shares one poll limit with the batch before it.
+
+    late_save_holds: the consumer is still removed, but its save afterwards is accepted. That happens on the newer
+    protocol to a consumer alone in its group, if it names the offsets or has a rebalance listener.
     """
     waiting, t, rejoined = int(backlog), 0.0, False
     arrived = float(int(backlog))      # all records ever sent
@@ -113,15 +116,16 @@ def simulate(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, guard=0.0,
         if held == 0:  # the next fetch leaves now and brings what is there, or the first record to arrive
             held, ahead = max(1, int(arrived) - done - size), True
         reset = not (missed_resets and starts_fetch and last_reset)
-        saved = (0.0 if reset else last_work) + work <= limit + slack(rng, rejoined)
+        in_time = (0.0 if reset else last_work) + work <= limit + slack(rng, rejoined)
+        saved = in_time or late_save_holds
         if trace is not None:
             trace.append((round(t, 2), size, round(work, 2), saved))
-        t += work + (0 if saved else r)
-        arrived += lam * (work + (0 if saved else r))
-        last_work, last_reset, rejoined = work, reset, not saved
+        t += work + (0 if in_time else r)
+        arrived += lam * (work + (0 if in_time else r))
+        last_work, last_reset, rejoined = work, reset, not in_time
         if saved:
             done += handled
-        if not saved or handled < size:
+        if not in_time or handled < size:
             held = None  # rejoined, or rewound by the guard: fetch again from the saved position
         waiting = int(arrived) - done
         if waiting < max(lam, 1):

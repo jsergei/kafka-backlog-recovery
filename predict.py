@@ -27,8 +27,15 @@ def predict(case, runs=1500):
     if d["type"] == "none":
         return {**out, "outcome": "control"}
     k = dict(n=n, s=s, c=c, lam=lam, limit=limit, r=q["rejoin_s"], backlog=waiting, observe=case["observe_s"], guard=case["guard_share"], missed_resets=q["missed_resets"])
+    alone, names_offsets = case["consumers"] == 1 and not case["bystander"], case["save"] == "sync_offsets" or case["guard_share"] > 0
+    if case["protocol"] == "consumer" and alone:
+        if case["save"] == "auto" and case["listener"]:
+            return {**out, "outcome": "not predicted"}  # the checks gave both outcomes; it depends on the auto-commit timer
+        k["late_save_holds"] = names_offsets or case["listener"]
     rate = model.recovery_rate(runs, slack=slack, **k)
-    ends = [model.recovery_rate(runs, seed=2, slack=lambda rng, rejoined, x=x: x, **k) for x in (low, high)] if c else [rate]
+    # The heartbeat clock starts at the join, so every repeat of a case may see about the same slack. The range
+    # therefore runs from "always the shortest" to "always the longest" slack for batches that follow a saved one.
+    ends = [model.recovery_rate(runs, seed=2, slack=lambda rng, rejoined, x=x: slack(rng, True) if rejoined else x, **k) for x in (low, high)]
     out.update(recovery_rate=round(rate, 3), rate_range=[round(min(ends + [rate]), 3), round(max(ends + [rate]), 3)])
     if not c:
         out["first_batch_s"] = round(min(n, waiting) * s, 3)

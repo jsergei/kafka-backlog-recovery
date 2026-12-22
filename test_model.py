@@ -49,6 +49,11 @@ class Model(unittest.TestCase):
         self.assertAlmostEqual(model.newer_slack(3.0, 5.0)(rng, True), 2.0)
         self.assertAlmostEqual(model.newer_slack(300, 5.0)(rng, True), 0)
 
+    def test_late_saves_end_the_loop(self):
+        k = dict(n=225, s=0.02, c=0, lam=25, limit=3.0, slack=lambda rng, rejoined: 0, r=0.1, backlog=200, observe=95)
+        self.assertEqual(model.recovery_rate(1, **k), 0)
+        self.assertEqual(model.recovery_rate(1, late_save_holds=True, **k), 1)
+
     def test_safe_batch(self):
         self.assertEqual(model.largest_safe_batch(0.02, 0, 0.8, 3.0), 149)
         self.assertLess(model.largest_safe_batch(0.02, 2, 0.8, 3.0), 149)
