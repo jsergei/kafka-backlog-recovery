@@ -231,7 +231,7 @@ def simulate_records(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, fi
     return {"recovered": None, "saved_while_slow": saved_while_slow}
 
 
-def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe, heartbeat, newer=False, missed_resets=False, guard=0.0, step=0.005, as_seen=False):
+def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe, heartbeat, newer=False, missed_resets=False, guard=0.0, step=0.005, as_seen=False, stops=None):
     """Steady times, one partition per member. Member 0 stops polling at time 0 for `freeze` seconds; the others take
     over its partition once it is removed. Every member follows the rule of simulate(). lam is per partition.
     Returns seconds from the end of the freeze to recovery, or None.
@@ -244,12 +244,14 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
     two things their logs showed. (1) Any member can be the one that stops, so its partition can also go to a member that
     then holds only that one. The first version always gave it to a member with two. (2) Newer protocol: a member gives a
     partition up at its next poll(), after its batch is saved. The first version took it away in the middle of the batch.
+    stops: with as_seen, the partition of the member that stops (None: drawn). Under the older protocol's range assignor
+    it is also that member's place in the order of member ids.
     """
     M = range(members)
     done = [0.0] * members                          # saved records per partition
     owner = {p: p for p in M}                       # partition -> member that may use it
     if as_seen:
-        stops = rng.randrange(members)              # the partition of the member that stops
+        stops = rng.randrange(members) if stops is None else stops  # the partition of the member that stops
         owner[0], owner[stops] = owner[stops], owner[0]
     usable = {p: 0.0 for p in M}                    # from this time on
     taking = {}                                     # newer protocol: partition -> (new member, time the old one lets go)

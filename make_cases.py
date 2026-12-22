@@ -4,6 +4,8 @@
 ./make_cases.py         blocks A to F
 ./make_cases.py added   blocks G to J
 ./make_cases.py aws     the cases repeated on separate machines, copied from the blocks above
+./make_cases.py fixed   the last round, newer protocol on the client with the KAFKA-21808 fix (set KAFKA_CLIENT)
+./make_cases.py last    the last round, the rest that needs no new application
 """
 import json, pathlib, sys
 import model, predict
@@ -102,13 +104,49 @@ def aws():
         "retry": [(f"retry-{times}-cv{cv}-batches{full}", repeats) for times, repeats in (("fixed", 30), ("fresh", 3)) for cv in (1, 2) for full in (5, 20, 60)],
         "remedies": [(f"remedy-slow-records-{name}", 10) for name in ("smaller-batch", "longer-limit", "keep-polling", "guard")],
     }
-    out = [{**control("classic"), "repeats": 10}]  # one for each client machine
+    out = [{**control("classic"), "id": "aws-control-classic", "repeats": 10}]  # one for each client machine
+    write("aws", "Cases from blocks A, B, C, G and H, repeated on AWS: three brokers, three copies of the data, one run at a time on each client machine.", {}, out + copies("aws", picks))
+
+
+def copies(prefix, picks):
+    """Cases of earlier blocks under new ids, which give every run a new seed. picks: block -> [(id, repeats)]"""
+    from run_cases import load
+    out = []
     for block, wanted in picks.items():
         cases = {c["id"]: c for c in load(ROOT / "cases" / f"{block}.json")}
-        out += [{**{k: v for k, v in cases[i].items() if v != DEFAULTS.get(k)}, "id": i, "repeats": n} for i, n in wanted]
-    for c in out:
-        c["id"] = "aws-" + c["id"]
-    write("aws", "Cases from blocks A, B, C, G and H, repeated on AWS: three brokers, three copies of the data, one run at a time on each client machine.", {}, out)
+        out += [{**{k: v for k, v in cases[i].items() if v != DEFAULTS.get(k)}, "id": f"{prefix}-{i}", "repeats": n} for i, n in wanted]
+    return out
+
+
+def chance_repeats(case, other):
+    """30 runs where the prediction is a chance, otherwise the given number."""
+    return 30 if 0.05 <= predict.predict({**DEFAULTS, **case})["recovery_rate"] <= 0.95 else other
+
+
+def fixed():
+    """Last round, part 3. The run counts were fixed in the plan before any run."""
+    b = copies("fixed", {"uneven": [(f"uneven-newer-{x}", 0) for x in ("cv2-batch90-load80", "cv2-batch100-load50", "cv0.5-batch100-load80", "cv1-batch100-load50")]})
+    for c in b:
+        c["repeats"] = chance_repeats(c, 5)
+    out = [control("consumer")] + copies("fixed", {
+        "remedies": [(f"remedy-newer-x{k}-{name}", n) for name, n in (("longer-limit", 10), ("keep-polling", 5)) for k in (2, 3)],
+        "steady": [(f"steady-newer-load{load}-at{share}-pause", 5) for load in (25, 50, 80) for share in (95, 105)],
+        "saving": [(f"save-newer-{x}", 5) for x in ("sync", "sync-notalone", "async", "async-notalone", "sync_offsets", "sync-listener")],
+        "slowdown": [(f"slow-newer-{x}", 5) for x in ("x2-guard", "x3-guard", "x3-normal-batch")],
+        "three": [("three-newer-load80-at150-guard", 5)]}) + b
+    write("fixed", "Last round, part 3. Newer protocol, with the 4.3.2 client that has only the KAFKA-21808 fix added.", {"corrected_model": True}, out)
+
+
+def last():
+    """Last round, parts 4 and 2, and the part of 5 that is a repeat. Released 4.3.2 unless said otherwise."""
+    three = copies("again", {"three": [("three-older-load80-at150", 30), ("three-newer-load80-at150", 30)]})
+    three.append({**three[0], "id": "again-three-older-load80-pause7s", "disturbance": {"type": "freeze", "seconds": 7}})
+    write("again", "Last round, part 4. Three members with the corrected model: both cases missed before, and one never run.",
+          {"corrected_model": True}, [control(p) for p in NAMES] + three)
+    write("more", "Last round, part 2. More repeats of cases in blocks D and H.", {}, [control(p) for p in NAMES] + copies("more", {
+        "remedies": [(f"remedy-older-x{k}-longer-limit", 7) for k in (2, 3)] + [(f"remedy-older-x{k}-keep-polling", 3) for k in (2, 3)]
+                    + [(f"remedy-hang-{x}", 4) for x in ("smaller-batch", "longer-limit", "keep-polling", "guard")],
+        "size": [(f"size-{p}-{kb}kb", 2) for p in NAMES.values() for kb in (1, 20, 100)]}))
 
 
 def main():
@@ -174,4 +212,4 @@ def main():
 
 
 if __name__ == "__main__":
-    aws() if "aws" in sys.argv else added() if "added" in sys.argv else main()
+    {"aws": aws, "added": added, "fixed": fixed, "last": last}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()

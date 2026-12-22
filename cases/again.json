@@ -1,0 +1,11 @@
+{
+  "about": "Last round, part 4. Three members with the corrected model: both cases missed before, and one never run.",
+  "defaults": {"corrected_model": true},
+  "cases": [
+    {"id": "control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"max_poll_records": 225, "consumers": 3, "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 9.15}, "observe_s": 95, "repeats": 30, "id": "again-three-older-load80-at150"},
+    {"protocol": "consumer", "max_poll_records": 225, "consumers": 3, "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 5.4}, "observe_s": 95, "repeats": 30, "id": "again-three-newer-load80-at150"},
+    {"max_poll_records": 225, "consumers": 3, "rate_per_consumer": 40.0, "disturbance": {"type": "freeze", "seconds": 7}, "observe_s": 95, "repeats": 30, "id": "again-three-older-load80-pause7s"}
+  ]
+}

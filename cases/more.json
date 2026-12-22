@@ -1,0 +1,22 @@
+{
+  "about": "Last round, part 2. More repeats of cases in blocks D and H.",
+  "defaults": {},
+  "cases": [
+    {"id": "control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"max_poll_records": 135, "poll_limit_ms": 6000, "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "disturbance": {"type": "backlog", "records": 300}, "stall_s": 80, "observe_s": 125, "repeats": 7, "id": "more-remedy-older-x2-longer-limit"},
+    {"max_poll_records": 135, "poll_limit_ms": 6000, "rate_per_consumer": 12.5, "slowdown": {"factor": 3}, "disturbance": {"type": "backlog", "records": 300}, "stall_s": 80, "observe_s": 125, "repeats": 7, "id": "more-remedy-older-x3-longer-limit"},
+    {"max_poll_records": 135, "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "disturbance": {"type": "backlog", "records": 300}, "pause_poll": true, "stall_s": 80, "observe_s": 125, "repeats": 3, "id": "more-remedy-older-x2-keep-polling"},
+    {"max_poll_records": 135, "rate_per_consumer": 12.5, "slowdown": {"factor": 3}, "disturbance": {"type": "backlog", "records": 300}, "pause_poll": true, "stall_s": 80, "observe_s": 125, "repeats": 3, "id": "more-remedy-older-x3-keep-polling"},
+    {"max_poll_records": 75, "disturbance": {"type": "hang"}, "stall_s": 80, "id": "more-remedy-hang-smaller-batch", "repeats": 4},
+    {"poll_limit_ms": 6000, "disturbance": {"type": "hang"}, "stall_s": 80, "id": "more-remedy-hang-longer-limit", "repeats": 4},
+    {"disturbance": {"type": "hang"}, "pause_poll": true, "stall_s": 80, "id": "more-remedy-hang-keep-polling", "repeats": 4},
+    {"disturbance": {"type": "hang"}, "stall_s": 80, "guard_share": 0.7, "id": "more-remedy-hang-guard", "repeats": 4},
+    {"max_poll_records": 225, "record_bytes": 1000, "disturbance": {"type": "pause", "seconds": 8}, "observe_s": 95, "repeats": 2, "id": "more-size-older-1kb"},
+    {"max_poll_records": 225, "record_bytes": 20000, "disturbance": {"type": "pause", "seconds": 8}, "observe_s": 95, "repeats": 2, "id": "more-size-older-20kb"},
+    {"max_poll_records": 225, "record_bytes": 100000, "disturbance": {"type": "pause", "seconds": 8}, "observe_s": 95, "repeats": 2, "id": "more-size-older-100kb"},
+    {"protocol": "consumer", "max_poll_records": 225, "record_bytes": 1000, "disturbance": {"type": "pause", "seconds": 8}, "observe_s": 95, "repeats": 2, "id": "more-size-newer-1kb"},
+    {"protocol": "consumer", "max_poll_records": 225, "record_bytes": 20000, "disturbance": {"type": "pause", "seconds": 8}, "observe_s": 95, "repeats": 2, "id": "more-size-newer-20kb"},
+    {"protocol": "consumer", "max_poll_records": 225, "record_bytes": 100000, "disturbance": {"type": "pause", "seconds": 8}, "observe_s": 95, "repeats": 2, "id": "more-size-newer-100kb"}
+  ]
+}

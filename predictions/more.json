@@ -1,0 +1,276 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version. service_call_s is what one call to the stub service adds to its delay.",
+  "service_call_s": 0.0006,
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "control-newer": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "more-remedy-older-x2-longer-limit": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 309.0,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 1.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    46.5,
+    46.5,
+    46.5
+   ],
+   "repeats": 7,
+   "expected_count": [
+    7,
+    7
+   ]
+  },
+  "more-remedy-older-x3-longer-limit": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 306.0,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "recovery_s": null,
+   "repeats": 7,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "more-remedy-older-x2-keep-polling": {
+   "n": 135,
+   "load": 0.375,
+   "waiting": 309.0,
+   "full_batch_s": 5.4,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    47.7,
+    47.7,
+    47.7
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "more-remedy-older-x3-keep-polling": {
+   "n": 135,
+   "load": 0.25,
+   "waiting": 306.0,
+   "full_batch_s": 8.1,
+   "chance_full_batch_fits": 0.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "recovery_s": [
+    71.5,
+    71.5,
+    71.5
+   ],
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "more-remedy-hang-smaller-batch": {
+   "n": 75,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    3.0,
+    3.11
+   ]
+  },
+  "more-remedy-hang-longer-limit": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    6.0,
+    6.11
+   ]
+  },
+  "more-remedy-hang-keep-polling": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "unnoticed"
+  },
+  "more-remedy-hang-guard": {
+   "n": 500,
+   "load": 0.5,
+   "outcome": "noticed",
+   "hang_noticed_s": [
+    3.0,
+    3.11
+   ]
+  },
+  "more-size-older-1kb": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 2,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "more-size-older-20kb": {
+   "n": 52,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 1.04,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.04,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 2,
+   "expected_count": [
+    2,
+    2
+   ]
+  },
+  "more-size-older-100kb": {
+   "n": 10,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 0.2,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 0.2,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 2,
+   "expected_count": [
+    2,
+    2
+   ]
+  },
+  "more-size-newer-1kb": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 2,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "more-size-newer-20kb": {
+   "n": 52,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 1.04,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.04,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 2,
+   "expected_count": [
+    2,
+    2
+   ]
+  },
+  "more-size-newer-100kb": {
+   "n": 10,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 0.2,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 0.2,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 2,
+   "expected_count": [
+    2,
+    2
+   ]
+  }
+ }
+}

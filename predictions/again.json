@@ -1,0 +1,107 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version. service_call_s is what one call to the stub service adds to its delay.",
+  "service_call_s": 0.0006,
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "control-newer": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "again-three-older-load80-at150": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.296,
+   "rate_range": [
+    0.296,
+    0.317
+   ],
+   "outcome": "mixed",
+   "rate_by_stopped_place": [
+    0.0,
+    0.0,
+    0.897
+   ],
+   "each_run": [
+    "stuck",
+    "stuck",
+    "recovered"
+   ],
+   "repeats": 30,
+   "expected_count": [
+    4,
+    15
+   ]
+  },
+  "again-three-newer-load80-at150": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.931,
+   "rate_range": [
+    0.717,
+    1.0
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    17,
+    30
+   ]
+  },
+  "again-three-older-load80-pause7s": {
+   "n": 225,
+   "load": 0.8,
+   "recovery_rate": 0.326,
+   "rate_range": [
+    0.326,
+    0.35
+   ],
+   "outcome": "mixed",
+   "rate_by_stopped_place": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "each_run": [
+    "stuck",
+    "stuck",
+    "recovered"
+   ],
+   "repeats": 30,
+   "expected_count": [
+    5,
+    16
+   ]
+  }
+ }
+}

@@ -41,6 +41,10 @@ def main():
         note = "" if whole else f" ({len(done)} of {p['repeats']} runs done)"
         low, high = interval(got, len(done))
         print(f"{cid:46s}{p['recovery_rate']:12.0%}{f'{lo}-{hi}':>10s}{f'{got}/{len(done)}':>11s}  {f'{low:.0%} to {high:.0%}':14s}{'yes' if ok else 'NO' if ok is False else '?'}{' (within 5% of the limit)' if p.get('near_limit') else ''}{note}")
+        if "each_run" in p and all("stopped_place" in r for r in done):
+            fit = sum(r["outcome"] == p["each_run"][r["stopped_place"]] for r in done)
+            places = ", ".join(f"place {i}: {sum(r['outcome'] == 'recovered' for r in done if r['stopped_place'] == i)} of {sum(r['stopped_place'] == i for r in done)} recovered, predicted {x}" for i, x in enumerate(p["rate_by_stopped_place"]))
+            print(f"      run by run, from the stopped member's place in the id order: {fit} of {len(done)} as predicted ({places})")
         ended = [r.get("recovered_after_slow_s", r["recovered_after_s"]) for r in done]
         extra = measured("seconds to recover", p.get("recovery_s"), ended) + measured("saved while slow", p.get("saved_while_slow"), [r.get("saved_while_slow") for r in done])
         if extra:

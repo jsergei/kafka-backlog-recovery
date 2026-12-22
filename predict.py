@@ -4,12 +4,15 @@
 Writes predictions/<name>.json. Commit it before the runs. Measured inputs (detection slack, rejoin time,
 start-up time) come from params.json. A rate comes with the range of counts to expect, which covers both
 chance and the uncertainty in the slack.
+
+With KAFKA_CLIENT set to another client than the released 4.3.2, its own inputs are read from params-<client>.json.
 """
-import json, pathlib, random, statistics, sys
+import json, os, pathlib, random, statistics, sys
 import model
 
 ROOT = pathlib.Path(__file__).resolve().parent
-PARAMS = json.loads((ROOT / "params.json").read_text())
+CLIENT = os.environ.get("KAFKA_CLIENT", "4.3.2")
+PARAMS = json.loads((ROOT / ("params.json" if CLIENT == "4.3.2" else f"params-{CLIENT}.json")).read_text())
 
 
 def spread(values, digits=1):
@@ -37,12 +40,16 @@ def predict_group(case, runs=200, as_seen=False):
     draw, low, high, fixed_at = slack_for(case, q)
     k = dict(members=case["consumers"], n=case["max_poll_records"], s=case["work"]["mean_ms"] / 1000, lam=case["rate_per_consumer"], limit=case["poll_limit_ms"] / 1000,
              r=q["rejoin_s"], observe=case["observe_s"], heartbeat=case["heartbeat_ms"] / 1000, newer=case["protocol"] == "consumer", missed_resets=q["missed_resets"], guard=case["guard_share"], as_seen=as_seen)
-    rate = lambda freeze, slack=draw, runs=runs: sum(model.simulate_group(random.Random(i), freeze=freeze, slack=slack, **k) is not None for i in range(runs)) / runs
+    rate = lambda freeze, slack=draw, runs=runs, **more: sum(model.simulate_group(random.Random(i), freeze=freeze, slack=slack, **k, **more) is not None for i in range(runs)) / runs
     if d["type"] == "none":
         return rate
     got = rate(d["seconds"])
     ends = [got] + [rate(d["seconds"], fixed_at(x), 60) for x in (low, high)]
-    return {"n": k["n"], "load": round(k["lam"] * k["s"], 3), "recovery_rate": round(got, 3), "rate_range": [round(min(ends), 3), round(max(ends), 3)], "outcome": outcome(got)}
+    out = {"n": k["n"], "load": round(k["lam"] * k["s"], 3), "recovery_rate": round(got, 3), "rate_range": [round(min(ends), 3), round(max(ends), 3)], "outcome": outcome(got)}
+    if as_seen and not k["newer"]:  # one rate for each place the stopped member can have in the order of member ids
+        out["rate_by_stopped_place"] = [round(rate(d["seconds"], runs=300, stops=i), 3) for i in range(k["members"])]
+        out["each_run"] = ["recovered" if x > 0.5 else "stuck" for x in out["rate_by_stopped_place"]]  # what to expect of a run, by that place
+    return out
 
 
 def predict_records(case, runs=1000):
@@ -83,7 +90,7 @@ def predict_records(case, runs=1000):
 def predict(case, runs=1500):
     if case["disturbance"]["type"] != "none":
         if case["consumers"] > 1:
-            return predict_group(case)
+            return predict_group(case, 1000, True) if case.get("corrected_model") else predict_group(case)
         if case["work"]["times"] == "fixed" or case["service"] or case["pause_poll"] or case["stall_s"] or case["disturbance"]["type"] in ("slowdown", "hang"):
             return predict_records(case)
     q = PARAMS[case["protocol"]]
