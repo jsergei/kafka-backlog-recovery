@@ -1,0 +1,14 @@
+{
+  "about": "Block D. Record size limits the batch through max.partition.fetch.bytes.",
+  "defaults": {"observe_s": 95, "max_poll_records": 225, "disturbance": {"type": "pause", "seconds": 8}, "repeats": 3},
+  "cases": [
+    {"id": "control-older", "protocol": "classic", "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "observe_s": 10, "repeats": 1},
+    {"id": "size-older-1kb", "protocol": "classic", "record_bytes": 1000},
+    {"id": "size-older-20kb", "protocol": "classic", "record_bytes": 20000},
+    {"id": "size-older-100kb", "protocol": "classic", "record_bytes": 100000},
+    {"id": "size-newer-1kb", "protocol": "consumer", "record_bytes": 1000},
+    {"id": "size-newer-20kb", "protocol": "consumer", "record_bytes": 20000},
+    {"id": "size-newer-100kb", "protocol": "consumer", "record_bytes": 100000}
+  ]
+}

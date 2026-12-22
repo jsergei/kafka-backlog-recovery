@@ -12,9 +12,10 @@ import argparse, datetime, fcntl, hashlib, json, os, pathlib, platform, shutil, 
 
 ROOT = pathlib.Path(__file__).resolve().parent
 JAVA = pathlib.Path(os.environ.get("PILOT_JAVA_HOME", "/opt/homebrew/opt/openjdk@21")) / "bin"
-IMAGE, BOOTSTRAP, CONTAINER = "apache/kafka:4.3.2", "localhost:49092", "mdpi-pilot-kafka-1"
-LIBS, BUILD = ROOT / ".build/libs", ROOT / ".build/classes"
-ENV = {**os.environ, "DOCKER_CONTEXT": "colima", "BOOTSTRAP": BOOTSTRAP}
+VERSION = os.environ.get("KAFKA_VERSION", "4.3.2")  # broker and client; the image must already be on this machine
+IMAGE, BOOTSTRAP, CONTAINER = f"apache/kafka:{VERSION}", "localhost:49092", "mdpi-pilot-kafka-1"
+LIBS, BUILD = ROOT / f".build/libs-{VERSION}", ROOT / f".build/classes-{VERSION}"
+ENV = {**os.environ, "DOCKER_CONTEXT": "colima", "BOOTSTRAP": BOOTSTRAP, "KAFKA_VERSION": VERSION}
 
 
 def sh(*cmd, check=True):
@@ -38,7 +39,7 @@ def up():
 
 def build():
     if not LIBS.exists():  # client libraries come from the broker image, so versions always match
-        tmp = LIBS.with_name("libs.tmp")
+        tmp = LIBS.with_name(LIBS.name + ".tmp")
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.parent.mkdir(exist_ok=True)
         cid = sh("docker", "create", "--pull", "never", IMAGE)

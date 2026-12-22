@@ -1,0 +1,12 @@
+{
+  "about": "Block F. The real five-minute limit, Kafka's default heartbeats, one second per record, 50% load.",
+  "defaults": {"poll_limit_ms": 300000, "heartbeat_ms": 3000, "session_timeout_ms": 45000, "auto_commit_interval_ms": 5000, "max_poll_records": 450, "work": {"times": "steady", "mean_ms": 1000}, "rate_per_consumer": 0.5, "warmup_s": 10, "observe_s": 2000, "repeats": 1},
+  "cases": [
+    {"id": "five-min-at85", "disturbance": {"type": "pause", "seconds": 510.0}},
+    {"id": "five-min-at92", "disturbance": {"type": "pause", "seconds": 552.0}},
+    {"id": "five-min-at97", "disturbance": {"type": "pause", "seconds": 582.0}},
+    {"id": "five-min-at103", "disturbance": {"type": "pause", "seconds": 618.0}},
+    {"id": "five-min-at108", "disturbance": {"type": "pause", "seconds": 648.0}},
+    {"id": "five-min-at115", "disturbance": {"type": "pause", "seconds": 690.0}}
+  ]
+}

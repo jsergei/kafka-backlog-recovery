@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Predict every case in a case file, before it is run.   ./predict.py cases/steady.json
+
+Writes predictions/<name>.json. Commit it before the runs. Measured inputs (detection slack, rejoin time,
+start-up time) come from params.json. A rate comes with the range of counts to expect, which covers both
+chance and the uncertainty in the slack.
+"""
+import json, pathlib, sys
+import model
+
+ROOT = pathlib.Path(__file__).resolve().parent
+PARAMS = json.loads((ROOT / "params.json").read_text())
+
+
+def predict(case, runs=1500):
+    q = PARAMS[case["protocol"]]
+    limit, w = case["poll_limit_ms"] / 1000, case["work"]
+    s, c = w["mean_ms"] / 1000 * case["slowdown"]["factor"], w.get("cv", 0) if w["times"] != "steady" else 0
+    lam, d = case["rate_per_consumer"] / case["partitions_per_consumer"], case["disturbance"]
+    n = min(case["max_poll_records"], case["partitions_per_consumer"] * model.most_records(10**9, case["record_bytes"], case["max_partition_fetch_bytes"]))
+    lam *= case["partitions_per_consumer"]
+    low, high = q["slack_s"]
+    high = max(high, case["heartbeat_ms"] / 1000) if q.get("slack_follows_heartbeat") else high
+    waiting = d.get("records", 0) + lam * (d.get("seconds", 0) + (0 if d["type"] == "pause" else q["startup_s"]))
+    out = {"n": n, "load": round(lam * s, 3), "waiting": round(waiting, 1), "full_batch_s": round(n * s, 3)}
+    if d["type"] == "none":
+        return {**out, "outcome": "control"}
+    k = dict(n=n, s=s, c=c, lam=lam, limit=limit, r=q["rejoin_s"], backlog=waiting, observe=case["observe_s"], guard=case["guard_share"], missed_resets=q["missed_resets"])
+    rate = model.recovery_rate(runs, slack=model.uniform(low, high), **k)
+    ends = [model.recovery_rate(runs, seed=2, slack=lambda rng, x=x: x, **k) for x in (low, high)] if c else [rate]
+    out.update(recovery_rate=round(rate, 3), rate_range=[round(min(ends + [rate]), 3), round(max(ends + [rate]), 3)])
+    if not c:
+        out["first_batch_s"] = round(min(n, waiting) * s, 3)
+        out["near_limit"] = abs(min(n, waiting) * s / (limit + (low + high) / 2) - 1) < 0.05
+    out["outcome"] = "recovered" if rate > 0.95 else "stuck" if rate < 0.05 else "mixed"
+    return out
+
+
+def main():
+    from run_cases import load
+    path = pathlib.Path(sys.argv[1])
+    rows = {}
+    for case in load(path):
+        p = predict(case)
+        if "recovery_rate" in p:
+            lo, hi = p["rate_range"]
+            p["repeats"] = case["repeats"]
+            p["expected_count"] = [model.binomial_range(lo, case["repeats"])[0], model.binomial_range(hi, case["repeats"])[1]]
+        rows[case["id"]] = p
+        print(f"{case['id']:45s} {p['outcome']:10s} rate={p.get('recovery_rate')} range={p.get('rate_range')} expect={p.get('expected_count')}")
+    f = ROOT / "predictions" / f"{path.stem}.json"
+    f.parent.mkdir(exist_ok=True)
+    f.write_text(json.dumps({"params": PARAMS, "cases": rows}, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

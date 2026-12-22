@@ -3,7 +3,7 @@
 name: mdpi-pilot
 services:
   kafka:
-    image: apache/kafka:4.3.2
+    image: apache/kafka:${KAFKA_VERSION:-4.3.2}
     pull_policy: never
     cpus: 4
     mem_limit: 4g
@@ -22,6 +22,9 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      # Let the newer group protocol use short heartbeats when a case scales the poll limit down
+      KAFKA_GROUP_CONSUMER_MIN_HEARTBEAT_INTERVAL_MS: 100
+      KAFKA_GROUP_CONSUMER_MIN_SESSION_TIMEOUT_MS: 1000
       KAFKA_HEAP_OPTS: "-Xms1g -Xmx1g"
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092 >/dev/null 2>&1"]

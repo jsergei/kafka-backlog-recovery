@@ -1,0 +1,5 @@
+{
+  "about": "Measured inputs for the model. PLACEHOLDERS until the slack block has run.",
+  "classic":  {"slack_s": [0.0, 0.1], "slack_follows_heartbeat": false, "rejoin_s": 0.1, "startup_s": 0.45, "missed_resets": false},
+  "consumer": {"slack_s": [0.0, 0.5], "slack_follows_heartbeat": true, "rejoin_s": 0.1, "startup_s": 0.45, "missed_resets": true}
+}

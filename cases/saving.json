@@ -1,0 +1,20 @@
+{
+  "about": "Block E. Ways of saving progress, in one case that should stay stuck. 'notalone' has another member in the group.",
+  "defaults": {"observe_s": 95, "max_poll_records": 225, "disturbance": {"type": "pause", "seconds": 8}, "repeats": 5},
+  "cases": [
+    {"id": "control-older", "protocol": "classic", "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "observe_s": 10, "repeats": 1},
+    {"id": "save-older-sync", "protocol": "classic", "save": "sync", "bystander": false},
+    {"id": "save-older-sync_offsets", "protocol": "classic", "save": "sync_offsets", "bystander": false},
+    {"id": "save-older-async", "protocol": "classic", "save": "async", "bystander": false},
+    {"id": "save-older-auto", "protocol": "classic", "save": "auto", "bystander": false},
+    {"id": "save-newer-sync", "protocol": "consumer", "save": "sync", "bystander": false},
+    {"id": "save-newer-sync-notalone", "protocol": "consumer", "save": "sync", "bystander": true},
+    {"id": "save-newer-sync_offsets", "protocol": "consumer", "save": "sync_offsets", "bystander": false},
+    {"id": "save-newer-sync_offsets-notalone", "protocol": "consumer", "save": "sync_offsets", "bystander": true},
+    {"id": "save-newer-async", "protocol": "consumer", "save": "async", "bystander": false},
+    {"id": "save-newer-async-notalone", "protocol": "consumer", "save": "async", "bystander": true},
+    {"id": "save-newer-auto", "protocol": "consumer", "save": "auto", "bystander": false},
+    {"id": "save-newer-auto-notalone", "protocol": "consumer", "save": "auto", "bystander": true}
+  ]
+}

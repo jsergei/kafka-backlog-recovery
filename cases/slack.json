@@ -1,0 +1,10 @@
+{
+  "about": "Step 3: when does removal take effect? One record per batch, wait drawn around the poll limit.",
+  "defaults": {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": true, "log_all": true, "observe_s": 120, "settle_s": -1, "repeats": 2},
+  "cases": [
+    {"id": "slack-older-hb500", "protocol": "classic", "heartbeat_ms": 500, "session_timeout_ms": 6000, "work": {"times": "range", "from_ms": 2900, "to_ms": 3300}},
+    {"id": "slack-older-hb3000", "protocol": "classic", "heartbeat_ms": 3000, "session_timeout_ms": 10000, "work": {"times": "range", "from_ms": 2900, "to_ms": 3300}},
+    {"id": "slack-newer-hb500", "protocol": "consumer", "heartbeat_ms": 500, "session_timeout_ms": 6000, "work": {"times": "range", "from_ms": 2900, "to_ms": 3700}},
+    {"id": "slack-newer-hb5000", "protocol": "consumer", "heartbeat_ms": 5000, "session_timeout_ms": 45000, "work": {"times": "range", "from_ms": 2900, "to_ms": 8200}}
+  ]
+}
