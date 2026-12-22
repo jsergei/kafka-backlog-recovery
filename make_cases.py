@@ -24,7 +24,7 @@ def control(protocol):
 
 def main():
     params = predict.PARAMS
-    slack = {p: sum(params[p]["slack_s"]) / 2 for p in NAMES}
+    slack = {"classic": sum(params["classic"]["slack_s"]) / 2, "consumer": 0.25}  # half a 500 ms heartbeat
 
     write("slack", "Step 3: when does removal take effect? One record per batch, wait drawn around the poll limit.",
           {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": True, "log_all": True, "observe_s": 120, "settle_s": -1, "repeats": 2},

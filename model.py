@@ -77,30 +77,53 @@ def largest_safe_batch(s, c, rho, limit):
     return n
 
 
-def simulate(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, guard=0.0, missed_resets=False):
-    """One run. slack is a function that draws the detection slack. Returns seconds to recover, or None if stuck.
+def simulate(rng, *, n, s, c, lam, limit, slack, r, backlog, observe, guard=0.0, missed_resets=False, trace=None):
+    """One run. slack(rng, rejoined) draws the detection slack; rejoined is true for the first batch after a removal.
+    Returns seconds to recover, or None if stuck.
 
-    missed_resets models KAFKA-21808 (newer protocol, Kafka 4.2.0 to 4.4.0): when records are still buffered from
-    the last fetch, every second poll() fails to reset the poll timer, so two batches share one poll limit.
+    The consumer holds one fetch at a time and asks for the next when it hands out the last record of the current
+    one. Batches never span two fetches, so the last batch of a fetch is often smaller than n.
+
+    missed_resets models KAFKA-21808 (newer protocol, Kafka 4.2.0 to 4.4.0): a poll() that starts on a fetch which
+    arrived in advance does not reset the poll timer, unless the poll() before it also failed to. The batch then
+    shares one poll limit with the batch before it.
     """
-    waiting, t, carried = float(backlog), 0.0, 0.0
+    waiting, t, rejoined = int(backlog), 0.0, False
+    arrived = float(int(backlog))      # all records ever sent
+    done = 0                           # saved records
+    held, ahead = None, False          # records left in the current fetch (None: must fetch); whether it came in advance
+    last_work, last_reset = 0.0, True
     while t < observe:
-        size = int(min(n, waiting))
+        if held is None:
+            held, ahead = waiting, False
+        starts_fetch = ahead
+        size = min(n, held)
         if size < 1:
             return t
         if guard:
-            work = done = 0
-            while done < size and work < guard * limit:
+            work = handled = 0
+            while handled < size and work < guard * limit:
                 work += s if c == 0 else rng.gammavariate(1 / c**2, s * c**2)
-                done += 1
-            size = done
+                handled += 1
         else:
+            handled = size
             work = size * s if c == 0 else rng.gammavariate(size / c**2, s * c**2)
-        saved = carried + work <= limit + slack(rng)
-        carried = work if missed_resets and saved and not carried and waiting > size else 0.0
-        spent = work + (0 if saved else r)
-        t += spent
-        waiting += lam * spent - (size if saved else 0)
+        held -= size
+        ahead = False
+        if held == 0:  # the next fetch leaves now and brings what is there, or the first record to arrive
+            held, ahead = max(1, int(arrived) - done - size), True
+        reset = not (missed_resets and starts_fetch and last_reset)
+        saved = (0.0 if reset else last_work) + work <= limit + slack(rng, rejoined)
+        if trace is not None:
+            trace.append((round(t, 2), size, round(work, 2), saved))
+        t += work + (0 if saved else r)
+        arrived += lam * (work + (0 if saved else r))
+        last_work, last_reset, rejoined = work, reset, not saved
+        if saved:
+            done += handled
+        if not saved or handled < size:
+            held = None  # rejoined, or rewound by the guard: fetch again from the saved position
+        waiting = int(arrived) - done
         if waiting < max(lam, 1):
             return t
     return None
@@ -111,8 +134,16 @@ def recovery_rate(runs=2000, seed=1, **k):
     return sum(simulate(rng, **k) is not None for _ in range(runs)) / runs
 
 
-def uniform(low, high):
-    return lambda rng: rng.uniform(low, high)
+def classic_slack(low, high):
+    """Older protocol: a background thread looks at the poll timer about every retry.backoff.ms (100 ms)."""
+    return lambda rng, rejoined: rng.uniform(low, high)
+
+
+def newer_slack(limit, heartbeat):
+    """Newer protocol: the poll timer is looked at when a heartbeat is due. Heartbeats count from the moment of
+    joining, so the first batch after a rejoin is caught at the first whole number of heartbeats past the limit."""
+    grid = math.ceil(limit / heartbeat - 1e-9) * heartbeat - limit
+    return lambda rng, rejoined: grid if rejoined else rng.uniform(0, heartbeat)
 
 
 def binomial_range(p, n, level=0.95):

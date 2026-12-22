@@ -83,14 +83,14 @@ def summarise(case, folder):
         batches += mine
         changes += [[round((e["t"] - start) / 1000, 3), m, e["e"], e["count"] if e["e"] == "holds" else len(e["partitions"])]
                     for e in ev if e["e"] in ("assigned", "revoked", "lost", "holds")]
-        polls = [e["polled_at"] for e in ev if e["e"] == "batch"]
+        polls = [(e["polled_at"], e["save_to"]) for e in ev if e["e"] == "batch"]
         log = folder / f"app-{m}.log"
         for line in log.read_text().splitlines():
             hit = re.match(r"(\d{13}) \w+ .*poll timeout has expired", line)
             if hit:
-                before = [p for p in polls if p <= int(hit[1])]
-                if before:
-                    noticed.append(round(int(hit[1]) - before[-1] - limit))
+                during = [p for p, end in polls if p <= int(hit[1]) <= end + 100]  # the batch cut off by the end of the run is left out
+                if during:
+                    noticed.append(round(int(hit[1]) - during[-1] - limit))
     batches.sort(key=lambda e: e["got_at"])
     # A batch is lost if its records came back later, to any consumer. For the last batches, go by the broker's saved progress.
     soonest = {}  # partition -> lowest offset delivered after this point

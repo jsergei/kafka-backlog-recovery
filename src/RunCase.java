@@ -134,7 +134,8 @@ public class RunCase {
       for (int m = 0; m < consumers; m++) start(m);
       if (!kind.equals("backlog")) {
         for (long limit = System.nanoTime() + 40_000_000_000L; !allAssigned(admin, partitions); Thread.sleep(100))
-          if (System.nanoTime() > limit) throw new IllegalStateException("not all partitions were assigned within 40 s");
+          if (apps.values().stream().anyMatch(a -> !a.isAlive())) throw new IllegalStateException("a consumer ended early, see its app log");
+          else if (System.nanoTime() > limit) throw new IllegalStateException("not all partitions were assigned within 40 s");
       }
       if (rate > 0) sender.start();
       if (!kind.equals("backlog")) Thread.sleep((long) (cfg.get("warmup_s").asDouble() * 1000));

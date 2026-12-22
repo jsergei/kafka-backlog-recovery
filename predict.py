@@ -19,15 +19,16 @@ def predict(case, runs=1500):
     lam, d = case["rate_per_consumer"] / case["partitions_per_consumer"], case["disturbance"]
     n = min(case["max_poll_records"], case["partitions_per_consumer"] * model.most_records(10**9, case["record_bytes"], case["max_partition_fetch_bytes"]))
     lam *= case["partitions_per_consumer"]
-    low, high = q["slack_s"]
-    high = max(high, case["heartbeat_ms"] / 1000) if q.get("slack_follows_heartbeat") else high
+    heartbeat = case["heartbeat_ms"] / 1000
+    low, high = (0.0, heartbeat) if case["protocol"] == "consumer" else q["slack_s"]
+    slack = model.newer_slack(limit, heartbeat) if case["protocol"] == "consumer" else model.classic_slack(low, high)
     waiting = d.get("records", 0) + lam * (d.get("seconds", 0) + (0 if d["type"] == "pause" else q["startup_s"]))
     out = {"n": n, "load": round(lam * s, 3), "waiting": round(waiting, 1), "full_batch_s": round(n * s, 3)}
     if d["type"] == "none":
         return {**out, "outcome": "control"}
     k = dict(n=n, s=s, c=c, lam=lam, limit=limit, r=q["rejoin_s"], backlog=waiting, observe=case["observe_s"], guard=case["guard_share"], missed_resets=q["missed_resets"])
-    rate = model.recovery_rate(runs, slack=model.uniform(low, high), **k)
-    ends = [model.recovery_rate(runs, seed=2, slack=lambda rng, x=x: x, **k) for x in (low, high)] if c else [rate]
+    rate = model.recovery_rate(runs, slack=slack, **k)
+    ends = [model.recovery_rate(runs, seed=2, slack=lambda rng, rejoined, x=x: x, **k) for x in (low, high)] if c else [rate]
     out.update(recovery_rate=round(rate, 3), rate_range=[round(min(ends + [rate]), 3), round(max(ends + [rate]), 3)])
     if not c:
         out["first_batch_s"] = round(min(n, waiting) * s, 3)

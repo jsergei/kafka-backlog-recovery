@@ -49,7 +49,7 @@ public class App {
 
   /** Processing time of one record in ms, before any slowdown. */
   static double workMs(JsonNode work, Random fresh, long seed, ConsumerRecord<?, ?> r) {
-    double mean = work.get("mean_ms").asDouble(), cv = work.path("cv").asDouble(0);
+    double mean = work.path("mean_ms").asDouble(), cv = work.path("cv").asDouble(0);
     switch (work.get("times").asText()) {
       case "steady": return mean;
       case "fresh": return cv == 0 ? mean : gamma(fresh, 1 / (cv * cv)) * mean * cv * cv; // new draw on every attempt
@@ -159,6 +159,7 @@ public class App {
         if (batch.isEmpty()) continue;
         double got = now();
         long no = batchNo++;
+        write(event("got").put("batch", no).put("polled_at", polledAt).put("size", batch.count()));
 
         Map<TopicPartition, Long> first = new HashMap<>(), next = new HashMap<>();
         double[] planned = {0};
