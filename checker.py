@@ -5,15 +5,19 @@
   ./checker.py --poll-limit-s 300 --max-poll-records 500 --times times.txt --rate 12
 
 Give the settings of one consumer and either its mean time per record (and spread) or a file with one measured
-time in milliseconds per line. --rate is records arriving per second for that consumer. Times are assumed to be drawn
-again on each retry. If slow records are slow every time, give the largest backlog to survive with --backlog.
+time in milliseconds per line. --rate is records arriving per second for that consumer. When times vary, the answer
+depends on whether a slow record is slow again on the next try. SAFE then covers only times that change on each retry.
+Give the largest backlog to survive with --backlog to get the answer for records that stay slow.
 """
 import argparse, json, math, statistics
 import model
 
 
-def check(limit, n, s, c, lam, record_bytes=100, fetch_bytes=1048576, partitions=1, rejoin=3.0, startup=5.0, missed_resets=False):
-    """All times in seconds. Returns a dict of findings; survives_* are None if there is no limit."""
+def check(limit, n, s, c, lam, record_bytes=100, fetch_bytes=1048576, partitions=1, rejoin=3.0, startup=5.0, missed_resets=False, backlog=None):
+    """All times in seconds. Returns a dict of findings; survives_* are None if there is no limit.
+
+    verdict: "safe" and "at risk" assume that times are drawn again on each retry. With a backlog it also needs records
+    that stay slow to clear it with a 99% chance; if only that fails, the verdict is "depends"."""
     rho, real_n = lam * s, min(n, partitions * model.most_records(10**9, record_bytes, fetch_bytes))
     usable = limit / 2 if missed_resets else limit  # KAFKA-21808: two batches can share one poll limit
     p = model.fits(real_n, s, c, usable)
@@ -26,6 +30,11 @@ def check(limit, n, s, c, lam, record_bytes=100, fetch_bytes=1048576, partitions
     else:
         out["verdict"] = "at risk"
         out["survives_pause_s"] = max(0.0, model.longest_pause(usable, s, lam, startup))
+    if backlog and rho < 1:
+        out["batch_for_backlog"] = model.batch_for_backlog(backlog, s, c, rho, usable)
+        out["chance_to_clear_if_slow_stays_slow"] = p ** model.full_batches(backlog, real_n, rho)
+        if out["verdict"] == "safe" and out["chance_to_clear_if_slow_stays_slow"] < 0.99:
+            out["verdict"] = "depends"
     return out
 
 
@@ -53,23 +62,26 @@ def main():
         mean, spread = o.mean_ms / 1000, o.spread
     else:
         a.error("give --mean-ms or --times")
-    r = check(o.poll_limit_s, o.max_poll_records, mean, spread, o.rate, o.record_bytes, o.max_partition_fetch_bytes, o.partitions, o.rejoin_s, o.startup_s, o.kafka_21808)
-    if o.backlog and r["load"] < 1:
-        r["batch_for_backlog"] = model.batch_for_backlog(o.backlog, mean, spread, r["load"], r["usable_limit_s"])
+    r = check(o.poll_limit_s, o.max_poll_records, mean, spread, o.rate, o.record_bytes, o.max_partition_fetch_bytes, o.partitions, o.rejoin_s, o.startup_s, o.kafka_21808, o.backlog)
     if o.json:
         return print(json.dumps(r, indent=2))
-    print(f"Load {r['load']:.0%}. A full batch is {r['batch_limit']} records and takes {r['full_batch_s']:.0f} s on average; {r['usable_limit_s']:.0f} s is allowed.")
+    print(f"Load {r['load']:.0%}. A full batch is {r['batch_limit']} records and takes {r['full_batch_s']:.3g} s on average; {r['usable_limit_s']:.3g} s is allowed.")
     if r["verdict"] == "overloaded":
         print("OVERLOADED: records arrive faster than they are processed, so a backlog grows whatever the batch size.")
-    elif r["verdict"] == "safe":
-        print("SAFE: a backlog of any size shrinks on average.")
+    elif r["verdict"] in ("safe", "depends"):
+        if r["verdict"] == "depends":
+            print("DEPENDS: safe only if a slow record can be fast on the next try. Then a backlog of any size shrinks on average.")
+        elif spread and not o.backlog:
+            print("SAFE if a slow record can be fast on the next try: a backlog of any size then shrinks on average. If slow records stay slow, check again with --backlog.")
+        else:
+            print("SAFE: a backlog of any size shrinks on average." if not o.backlog or not spread else "SAFE: a backlog of any size shrinks on average, and this one clears even if slow records stay slow.")
         print(f"That stops being true once processing slows by a factor of about {r['survives_slowdown']:.1f}.")
     else:
         print(f"AT RISK: a full batch finishes in time {r['chance_full_batch_fits']:.0%} of the time, too rarely to clear a backlog.")
         print(f"Longest pause it survives: about {r['survives_pause_s']:.0f} s (not counting {o.startup_s:.0f} s of start-up).")
         print(f"Set max.poll.records to {r['largest_safe_batch']} or less, or end batches by time (BatchGuard).")
     if "batch_for_backlog" in r:
-        print(f"If slow records are slow on every retry, {o.backlog} waiting records need max.poll.records of {r['batch_for_backlog']} or less for a 99% chance of clearing.")
+        print(f"If slow records are slow on every retry, {o.backlog} waiting records clear with a chance of about {r['chance_to_clear_if_slow_stays_slow']:.0%}. For 99%, set max.poll.records to {r['batch_for_backlog']} or less.")
 
 
 if __name__ == "__main__":

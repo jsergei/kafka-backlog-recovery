@@ -119,6 +119,13 @@ class Checker(unittest.TestCase):
         self.assertEqual(checker.check(300, 500, 0.61, 0, 0.5 / 0.61)["verdict"], "at risk")
         self.assertEqual(checker.check(300, 500, 1, 0, 2)["verdict"], "overloaded")
 
+    def test_slow_records_that_stay_slow(self):
+        """Block H: 112 records shrink a backlog on average, but can hold a batch that never fits."""
+        k = dict(limit=3.0, s=0.02, c=2, lam=40, rejoin=0.015, startup=0.48)
+        self.assertEqual(checker.check(n=112, **k)["verdict"], "safe")
+        self.assertEqual(checker.check(n=112, backlog=538, **k)["verdict"], "depends")
+        self.assertEqual(checker.check(n=75, backlog=538, **k)["verdict"], "safe")
+
 
 if __name__ == "__main__":
     unittest.main()
