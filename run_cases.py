@@ -21,8 +21,9 @@ DEFAULTS = {
     "work": {"times": "steady", "mean_ms": 20},
     "slowdown": {"factor": 1},        # and "seconds", if it ends
     # none | pause (stop fetching), restart, freeze (member 0 stops polling), each with "seconds" | backlog ("records" already waiting)
-    # | slowdown (the slow work itself makes the backlog) | hang (a record that never finishes)
+    # | kill (the process dies, a new one starts "seconds" later) | lock (a table is locked for "seconds") | slowdown (the slow work itself makes the backlog) | hang (a record that never finishes)
     "disturbance": {"type": "none"},
+    # "work" can also name an "app", one of the real applications in src/RealWork.java; "database": the case needs one
     "service": False,                 # work is a blocking call to a local stub service, not a timed wait
     "pause_poll": False,              # Kafka's documented pattern: pause, work on a second thread, keep polling
     "stall_s": 0,                     # stop once nothing was saved for this long; 0 = observe to the end
@@ -94,6 +95,9 @@ def summarise(case, folder):
         if case["disturbance"]["type"] == "pause":
             resumed = [e["t"] for e in ev if e["e"] == "resumed"]
             mine = [e for e in mine if resumed and e["polled_at"] >= resumed[0] - 1]
+        elif case["disturbance"]["type"] == "kill":  # only what the new process did
+            again = [e["t"] for e in ev if e["e"] == "start" and e["start_no"] == 2]
+            mine = [e for e in mine if again and e["polled_at"] >= again[0]]
         elif case["disturbance"]["type"] == "freeze":  # the other members' troubles start while one is frozen
             mine = [e for e in mine if e["polled_at"] >= res["disturbed_at"] - 1500]
         else:

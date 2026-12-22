@@ -4,10 +4,17 @@ Test code for a paper on one failure: a consumer group runs fine until a pause l
 too large to finish within `max.poll.interval.ms`, is removed before its progress is saved, and repeats the same
 records for ever. The code predicts which disturbances a setup survives and tests the predictions on real Kafka.
 
-**Laptop runs are a pilot.** Whether a group recovers or stays stuck can be tested on one machine, because the work is
-a timed wait. Speeds and timings from a laptop are not evidence.
+**Only the AWS runs support the paper's conclusions.** They are the blocks `aws`, `aws2` and `apps`, with their rules in
+`predictions/aws-rules.md`. The laptop runs came first and are exploratory: the hypotheses and the model were formed on them.
 
-## Run it
+## Check the results
+
+With the archived raw logs, one command rebuilds every result and every table from them. It needs only Python 3.
+`DATA.md` explains the files and every field.
+
+    ./raw_data.py rebuild FOLDER_WITH_THE_RAW_LOGS
+
+## Run it on one machine
 
     ./pilot.py up                        # start one Kafka 4.3.2 broker in Docker (Colima)
     ./run_cases.py cases/checks.json     # run a case file: one case at a time, in random order
@@ -28,6 +35,28 @@ the released 4.3.2 broker. Kafka's source and build tools stay in `.build/`.
     ./kafka/build_fixed_client.sh --tests
     KAFKA_CLIENT=4.3.2-kafka21808 ./run_cases.py cases/remedies.json --only remedy-newer
 
+## Run it on AWS
+
+`aws/run_aws.py` starts the machines, runs a case file, copies the raw logs back after each run and removes everything.
+It costs money: the last round took about 36 machines for some hours. Every machine also removes itself, at a set time and
+once it has heard nothing for 45 minutes. It needs the AWS command line tool, signed in, and the client with the fix (above).
+
+    ./aws/run_aws.py test-removal                  # shows that machines remove themselves, about 15 minutes
+    ./aws/run_aws.py up --until 19:20
+    ./aws/run_aws.py run cases/aws-inputs.json     # the inputs of the model, measured first
+    ./aws_params.py > params-aws.json
+    ./make_cases.py aws-round && ./predict.py cases/aws2.json      # commit these before the next line
+    ./aws/run_aws.py run cases/aws2.json
+    ./aws/run_aws.py down
+
+The three real applications need a PostgreSQL machine for each client:
+
+    ./aws/run_aws.py up --clusters 1 --clients 10 --x86 0 --databases 10
+    ./apps.py cases && ./aws/run_aws.py run cases/apps-calibration.json
+    ./apps.py times && ./apps.py plan              # settings and predictions by fixed rules; commit them before the next line
+    ./aws/run_aws.py run cases/apps.json
+    ./aws/run_aws.py down
+
 ## What is here
 
 | File | Purpose |
@@ -35,9 +64,12 @@ the released 4.3.2 broker. Kafka's source and build tools stay in `.build/`.
 | `src/App.java` | the consumer under test, in its own process, so a restart is a real one |
 | `src/RunCase.java` | runs one case: sends records, applies the disturbance, logs records waiting once a second |
 | `src/BatchGuard.java` | reusable guard: ends a batch at a share of the poll limit and saves what was done |
+| `src/RealWork.java`, `apps.py` | the three real applications, and their calibration, settings and predictions |
+| `aws_tables.py`, `aws_params.py` | tables from the AWS runs alone, each round by itself and pooled; the inputs measured on AWS |
+| `raw_data.py`, `DATA.md` | from raw logs to every table, and what every field means |
 | `run_cases.py` | runs a case file and writes one line per run to `results/` |
 | `make_cases.py` | writes the test matrix into `cases/`: blocks A to F, or G to J with `added` |
-| `aws/run_aws.py` | repeats `cases/aws.json` on separate machines: starts them, runs, fetches the logs and removes everything |
+| `aws/run_aws.py` | runs a case file on separate machines: starts them, runs, fetches the logs and removes everything |
 | `same.py` | checks that runs side by side end like runs one at a time |
 | `results/dropped_blocks.md` | blocks dropped because their control run was off |
 | `model.py`, `predict.py`, `params.json` | the model, its predictions, and the measured inputs it needs |
@@ -72,12 +104,11 @@ Raw logs stay in `runs/`, which is not in git.
 
 `cases/checks.json`, `cases/slack.json` and `cases/startup.json` are the first checks and the measurements behind `params.json`.
 
-## Rerun on a release with the KAFKA-21808 fix
+## The bug KAFKA-21808
 
-Kafka 4.2.0 to 4.4.0 can remove a consumer on the newer protocol early, because two batches can share one poll limit.
-Every newer-protocol case here ran on 4.3.2 and is reported as such. The model says the bug decides the outcome of
-`remedy-newer-x2-longer-limit`, `uneven-newer-cv2-batch90-load80` and `uneven-newer-cv0.5-batch100-load80`, and lowers the
-rate of `uneven-newer-cv1-batch100-load50`. Rerun these first, with the guarded newer-protocol cases of blocks C and J.
+Kafka clients 4.2.0 to 4.4.0 can remove a consumer on the newer protocol early, because two batches can share one poll limit.
+The last AWS round therefore runs every newer-protocol case on 4.3.2 with only that fix added, and runs released 4.3.2 beside
+it where the bug changed the outcome on the laptop. The two are never added up.
 
 ## Definitions
 
