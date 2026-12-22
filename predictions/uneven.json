@@ -1,0 +1,517 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version.",
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "control-newer": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "uneven-older-cv0.5-batch70-load50": {
+   "n": 105,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv0.5-batch70-load80": {
+   "n": 105,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv0.5-batch80-load50": {
+   "n": 120,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv0.5-batch80-load80": {
+   "n": 120,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv0.5-batch90-load50": {
+   "n": 135,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.7,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv0.5-batch90-load80": {
+   "n": 135,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.7,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv0.5-batch100-load50": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.989,
+   "rate_range": [
+    0.869,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    1,
+    3
+   ]
+  },
+  "uneven-older-cv0.5-batch100-load80": {
+   "n": 150,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.145,
+   "rate_range": [
+    0.011,
+    0.553
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    0,
+    22
+   ]
+  },
+  "uneven-older-cv1-batch70-load50": {
+   "n": 105,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv1-batch70-load80": {
+   "n": 105,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv1-batch80-load50": {
+   "n": 120,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv1-batch80-load80": {
+   "n": 120,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv1-batch90-load50": {
+   "n": 135,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.7,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv1-batch90-load80": {
+   "n": 135,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.7,
+   "recovery_rate": 0.987,
+   "rate_range": [
+    0.954,
+    0.999
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    2,
+    3
+   ]
+  },
+  "uneven-older-cv1-batch100-load50": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.907,
+   "rate_range": [
+    0.763,
+    0.971
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    18,
+    30
+   ]
+  },
+  "uneven-older-cv1-batch100-load80": {
+   "n": 150,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.055,
+   "rate_range": [
+    0.015,
+    0.126
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    0,
+    8
+   ]
+  },
+  "uneven-older-cv2-batch70-load50": {
+   "n": 105,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv2-batch70-load80": {
+   "n": 105,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.1,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv2-batch80-load50": {
+   "n": 120,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.4,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv2-batch80-load80": {
+   "n": 120,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.4,
+   "recovery_rate": 0.972,
+   "rate_range": [
+    0.94,
+    0.981
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    2,
+    3
+   ]
+  },
+  "uneven-older-cv2-batch90-load50": {
+   "n": 135,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 2.7,
+   "recovery_rate": 0.999,
+   "rate_range": [
+    0.999,
+    1.0
+   ],
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "uneven-older-cv2-batch90-load80": {
+   "n": 135,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.7,
+   "recovery_rate": 0.485,
+   "rate_range": [
+    0.386,
+    0.604
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    7,
+    23
+   ]
+  },
+  "uneven-older-cv2-batch100-load50": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.821,
+   "rate_range": [
+    0.743,
+    0.883
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    17,
+    29
+   ]
+  },
+  "uneven-older-cv2-batch100-load80": {
+   "n": 150,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.051,
+   "rate_range": [
+    0.027,
+    0.063
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    0,
+    5
+   ]
+  },
+  "uneven-newer-cv2-batch90-load80": {
+   "n": 135,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 2.7,
+   "recovery_rate": 0.021,
+   "rate_range": [
+    0.003,
+    0.083
+   ],
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    1
+   ]
+  },
+  "uneven-newer-cv2-batch100-load50": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.807,
+   "rate_range": [
+    0.474,
+    0.946
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    9,
+    30
+   ]
+  },
+  "uneven-newer-cv0.5-batch100-load80": {
+   "n": 150,
+   "load": 0.8,
+   "waiting": 519.2,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "uneven-newer-cv1-batch100-load50": {
+   "n": 150,
+   "load": 0.5,
+   "waiting": 512.0,
+   "full_batch_s": 3.0,
+   "recovery_rate": 0.868,
+   "rate_range": [
+    0.384,
+    0.982
+   ],
+   "outcome": "mixed",
+   "repeats": 30,
+   "expected_count": [
+    6,
+    30
+   ]
+  }
+ }
+}

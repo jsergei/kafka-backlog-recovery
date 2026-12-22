@@ -2,8 +2,8 @@
   "about": "Block C. Work slows by a factor while 300 records wait; 75% load once slowed.",
   "defaults": {"observe_s": 125, "disturbance": {"type": "backlog", "records": 300}, "repeats": 3},
   "cases": [
-    {"id": "control-older", "protocol": "classic", "observe_s": 10, "repeats": 1},
-    {"id": "control-newer", "protocol": "consumer", "observe_s": 10, "repeats": 1},
+    {"id": "control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
     {"id": "slow-older-x2-normal-batch", "protocol": "classic", "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "max_poll_records": 135},
     {"id": "slow-older-x2-slow-batch", "protocol": "classic", "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "max_poll_records": 45},
     {"id": "slow-older-x2-guard", "protocol": "classic", "rate_per_consumer": 18.75, "slowdown": {"factor": 2}, "max_poll_records": 500, "guard_share": 0.7},

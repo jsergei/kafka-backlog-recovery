@@ -19,12 +19,13 @@ def write(name, about, defaults, cases):
 
 
 def control(protocol):
-    return {"id": f"control-{protocol}", "protocol": protocol, "observe_s": 10, "repeats": 1}
+    return {"id": f"control-{protocol}", "protocol": protocol, "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1}
 
 
 def main():
     params = predict.PARAMS
-    slack = {"classic": sum(params["classic"]["slack_s"]) / 2, "consumer": 0.25}  # half a 500 ms heartbeat
+    # The limit is a band, from no slack to the longest one. Cases inside are placed from its lower edge, cases outside from its upper edge.
+    edges = {"classic": (I, I + params["classic"]["slack_s"][1]), "consumer": (I, I + DEFAULTS["heartbeat_ms"] / 1000)}
 
     write("slack", "Step 3: when does removal take effect? One record per batch, wait drawn around the poll limit.",
           {"max_poll_records": 1, "rate_per_consumer": 0, "self_feed": True, "log_all": True, "observe_s": 120, "settle_s": -1, "repeats": 2},
@@ -36,11 +37,11 @@ def main():
     for p in NAMES:
         for load in (0.25, 0.5, 0.8):
             for share in (0.8, 0.95, 1.05, 1.2):
-                pause = share * (I + slack[p]) / load
+                pause = share * edges[p][share > 1] / load
                 for kind in ("pause", "restart"):
                     a.append({"id": f"steady-{p}-load{load:.0%}-at{share:.0%}-{kind}".replace("%", ""), "protocol": p, "rate_per_consumer": load / S,
                               "disturbance": {"type": kind, "seconds": round(pause - (params[p]["startup_s"] if kind == "restart" else 0), 3)}})
-    write("steady", "Block A. Steady times, disturbance at a share of the predicted limit.",
+    write("steady", "Block A. Steady times. The first batch takes 80% or 95% of the shortest predicted limit, or 105% or 120% of the longest.",
           {"max_poll_records": 225, "observe_s": 95, "repeats": 3}, a)
 
     b = []

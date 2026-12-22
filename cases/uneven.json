@@ -2,8 +2,8 @@
   "about": "Block B. Uneven times, drawn afresh on each attempt, from 500 waiting records.",
   "defaults": {"observe_s": 150, "disturbance": {"type": "backlog", "records": 500}},
   "cases": [
-    {"id": "control-older", "protocol": "classic", "observe_s": 10, "repeats": 1},
-    {"id": "control-newer", "protocol": "consumer", "observe_s": 10, "repeats": 1},
+    {"id": "control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
     {"id": "uneven-older-cv0.5-batch70-load50", "max_poll_records": 105, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "repeats": 3},
     {"id": "uneven-older-cv0.5-batch70-load80", "max_poll_records": 105, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "repeats": 3},
     {"id": "uneven-older-cv0.5-batch80-load50", "max_poll_records": 120, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "repeats": 3},
@@ -19,7 +19,7 @@
     {"id": "uneven-older-cv1-batch90-load50", "max_poll_records": 135, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "repeats": 3},
     {"id": "uneven-older-cv1-batch90-load80", "max_poll_records": 135, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "repeats": 3},
     {"id": "uneven-older-cv1-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "repeats": 30},
-    {"id": "uneven-older-cv1-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "repeats": 3},
+    {"id": "uneven-older-cv1-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "repeats": 30},
     {"id": "uneven-older-cv2-batch70-load50", "max_poll_records": 105, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
     {"id": "uneven-older-cv2-batch70-load80", "max_poll_records": 105, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
     {"id": "uneven-older-cv2-batch80-load50", "max_poll_records": 120, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
@@ -27,10 +27,10 @@
     {"id": "uneven-older-cv2-batch90-load50", "max_poll_records": 135, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
     {"id": "uneven-older-cv2-batch90-load80", "max_poll_records": 135, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 30},
     {"id": "uneven-older-cv2-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 30},
-    {"id": "uneven-older-cv2-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 3},
+    {"id": "uneven-older-cv2-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "repeats": 30},
     {"id": "uneven-newer-cv2-batch90-load80", "max_poll_records": 135, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "protocol": "consumer", "repeats": 3},
     {"id": "uneven-newer-cv2-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 2}, "protocol": "consumer", "repeats": 30},
-    {"id": "uneven-newer-cv1-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "protocol": "consumer", "repeats": 30},
-    {"id": "uneven-newer-cv0.5-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "protocol": "consumer", "repeats": 3}
+    {"id": "uneven-newer-cv0.5-batch100-load80", "max_poll_records": 150, "rate_per_consumer": 40.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 0.5}, "protocol": "consumer", "repeats": 3},
+    {"id": "uneven-newer-cv1-batch100-load50", "max_poll_records": 150, "rate_per_consumer": 25.0, "work": {"times": "fresh", "mean_ms": 20, "cv": 1}, "protocol": "consumer", "repeats": 30}
   ]
 }

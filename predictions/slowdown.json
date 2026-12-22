@@ -1,0 +1,269 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version.",
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "control-newer": {
+   "n": 500,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 10.0,
+   "outcome": "control"
+  },
+  "slow-older-x2-normal-batch": {
+   "n": 135,
+   "load": 0.75,
+   "waiting": 309.0,
+   "full_batch_s": 5.4,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 5.4,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "slow-older-x2-slow-batch": {
+   "n": 45,
+   "load": 0.75,
+   "waiting": 309.0,
+   "full_batch_s": 1.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.8,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "slow-older-x2-guard": {
+   "n": 500,
+   "load": 0.75,
+   "waiting": 309.0,
+   "full_batch_s": 20.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 12.36,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "slow-older-x3-normal-batch": {
+   "n": 135,
+   "load": 0.75,
+   "waiting": 306.0,
+   "full_batch_s": 8.1,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 8.1,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "slow-older-x3-slow-batch": {
+   "n": 30,
+   "load": 0.75,
+   "waiting": 306.0,
+   "full_batch_s": 1.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.8,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "slow-older-x3-guard": {
+   "n": 500,
+   "load": 0.75,
+   "waiting": 306.0,
+   "full_batch_s": 30.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 18.36,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "slow-newer-x2-normal-batch": {
+   "n": 135,
+   "load": 0.75,
+   "waiting": 309.0,
+   "full_batch_s": 5.4,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 5.4,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "slow-newer-x2-slow-batch": {
+   "n": 45,
+   "load": 0.75,
+   "waiting": 309.0,
+   "full_batch_s": 1.8,
+   "recovery_rate": 0.989,
+   "rate_range": [
+    0.989,
+    1.0
+   ],
+   "first_batch_s": 1.8,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    2,
+    3
+   ]
+  },
+  "slow-newer-x2-guard": {
+   "n": 500,
+   "load": 0.75,
+   "waiting": 309.0,
+   "full_batch_s": 20.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 12.36,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "slow-newer-x3-normal-batch": {
+   "n": 135,
+   "load": 0.75,
+   "waiting": 306.0,
+   "full_batch_s": 8.1,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 8.1,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "slow-newer-x3-slow-batch": {
+   "n": 30,
+   "load": 0.75,
+   "waiting": 306.0,
+   "full_batch_s": 1.8,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.8,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "slow-newer-x3-guard": {
+   "n": 500,
+   "load": 0.75,
+   "waiting": 306.0,
+   "full_batch_s": 30.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 18.36,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  }
+ }
+}

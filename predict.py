@@ -39,7 +39,7 @@ def predict(case, runs=1500):
     out.update(recovery_rate=round(rate, 3), rate_range=[round(min(ends + [rate]), 3), round(max(ends + [rate]), 3)])
     if not c:
         out["first_batch_s"] = round(min(n, waiting) * s, 3)
-        out["near_limit"] = abs(min(n, waiting) * s / (limit + (low + high) / 2) - 1) < 0.05
+        out["near_limit"] = 0.955 * (limit + low) < min(n, waiting) * s < 1.045 * (limit + high)  # the 5% band, less rounding to whole records
     out["outcome"] = "recovered" if rate > 0.95 else "stuck" if rate < 0.05 else "mixed"
     return out
 

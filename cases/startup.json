@@ -1,0 +1,8 @@
+{
+  "about": "Start-up time after a restart, both protocols: how long from the restart to the first batch.",
+  "defaults": {"observe_s": 15, "repeats": 4, "disturbance": {"type": "restart", "seconds": 3}},
+  "cases": [
+    {"id": "startup-older", "protocol": "classic"},
+    {"id": "startup-newer", "protocol": "consumer"}
+  ]
+}

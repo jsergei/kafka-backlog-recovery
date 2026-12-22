@@ -1,0 +1,155 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version.",
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "control-older": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 4.5,
+   "outcome": "control"
+  },
+  "control-newer": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 12.0,
+   "full_batch_s": 4.5,
+   "outcome": "control"
+  },
+  "size-older-1kb": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "size-older-20kb": {
+   "n": 52,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 1.04,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.04,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "size-older-100kb": {
+   "n": 10,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 0.2,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 0.2,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "size-newer-1kb": {
+   "n": 225,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 4.5,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 4.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 3,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "size-newer-20kb": {
+   "n": 52,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 1.04,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 1.04,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  },
+  "size-newer-100kb": {
+   "n": 10,
+   "load": 0.5,
+   "waiting": 200.0,
+   "full_batch_s": 0.2,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 0.2,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 3,
+   "expected_count": [
+    3,
+    3
+   ]
+  }
+ }
+}

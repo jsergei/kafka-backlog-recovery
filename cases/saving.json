@@ -2,8 +2,8 @@
   "about": "Block E. Ways of saving progress after an 8 s pause. 'notalone' has another member in the group.",
   "defaults": {"observe_s": 95, "max_poll_records": 225, "disturbance": {"type": "pause", "seconds": 8}, "repeats": 3},
   "cases": [
-    {"id": "control-older", "protocol": "classic", "observe_s": 10, "repeats": 1},
-    {"id": "control-newer", "protocol": "consumer", "observe_s": 10, "repeats": 1},
+    {"id": "control-older", "protocol": "classic", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
+    {"id": "control-newer", "protocol": "consumer", "disturbance": {"type": "none"}, "observe_s": 10, "repeats": 1},
     {"id": "save-older-sync", "save": "sync"},
     {"id": "save-older-sync_offsets", "save": "sync_offsets"},
     {"id": "save-older-async", "save": "async"},

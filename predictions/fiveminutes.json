@@ -1,0 +1,141 @@
+{
+ "params": {
+  "about": "Measured inputs for the model, from results/slack.jsonl (slack, rejoin) and results/startup.jsonl (start-up), Kafka 4.3.2 on a laptop, 21 December 2026. missed_resets is KAFKA-21808, which affects the newer protocol in this version.",
+  "classic": {
+   "slack_s": [
+    0.0,
+    0.11
+   ],
+   "slack_follows_heartbeat": false,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": false
+  },
+  "consumer": {
+   "slack_s": [
+    0.0,
+    0.5
+   ],
+   "slack_follows_heartbeat": true,
+   "rejoin_s": 0.015,
+   "startup_s": 0.48,
+   "missed_resets": true
+  }
+ },
+ "cases": {
+  "five-min-at85": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 255.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 255.0,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 1,
+   "expected_count": [
+    1,
+    1
+   ]
+  },
+  "five-min-at92": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 276.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 276.0,
+   "near_limit": false,
+   "outcome": "recovered",
+   "repeats": 1,
+   "expected_count": [
+    1,
+    1
+   ]
+  },
+  "five-min-at97": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 291.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 1.0,
+   "rate_range": [
+    1.0,
+    1.0
+   ],
+   "first_batch_s": 291.0,
+   "near_limit": true,
+   "outcome": "recovered",
+   "repeats": 1,
+   "expected_count": [
+    1,
+    1
+   ]
+  },
+  "five-min-at103": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 309.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 309.0,
+   "near_limit": true,
+   "outcome": "stuck",
+   "repeats": 1,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "five-min-at108": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 324.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 324.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 1,
+   "expected_count": [
+    0,
+    0
+   ]
+  },
+  "five-min-at115": {
+   "n": 450,
+   "load": 0.5,
+   "waiting": 345.0,
+   "full_batch_s": 450.0,
+   "recovery_rate": 0.0,
+   "rate_range": [
+    0.0,
+    0.0
+   ],
+   "first_batch_s": 345.0,
+   "near_limit": false,
+   "outcome": "stuck",
+   "repeats": 1,
+   "expected_count": [
+    0,
+    0
+   ]
+  }
+ }
+}
