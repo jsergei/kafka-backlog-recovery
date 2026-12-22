@@ -26,7 +26,7 @@ To test the newer group protocol without the bug KAFKA-21808, build the 4.3.2 cl
 the released 4.3.2 broker. Kafka's source and build tools stay in `.build/`.
 
     ./kafka/build_fixed_client.sh --tests
-    KAFKA_CLIENT=4.3.2-kafka21808 ./run_cases.py cases/checks.json --only newer
+    KAFKA_CLIENT=4.3.2-kafka21808 ./run_cases.py cases/remedies.json --only remedy-newer
 
 ## What is here
 
