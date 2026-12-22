@@ -1,0 +1,11 @@
+{
+  "name": "smoke",
+  "workload": "Probe",
+  "partitions": 2,
+  "consumers": 2,
+  "records_per_second": 200,
+  "duration_s": 10,
+  "record_bytes": 200,
+  "producer": {"acks": "all", "linger.ms": "0"},
+  "consumer": {"group.protocol": "classic", "max.poll.records": "500"}
+}
