@@ -1,0 +1,191 @@
+{
+ "inputs": "results/apps-times.json and params-aws.json",
+ "cases": {
+  "orders-lock-half": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "client-2": 1.0,
+    "client-1": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ]
+  },
+  "orders-lock-twice": {
+   "outcome": "stuck",
+   "recovery_rate": 0.0,
+   "rate_by_machine": {
+    "client-2": 0.0,
+    "client-1": 0.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    0,
+    1
+   ]
+  },
+  "orders-lock-twice-smaller-batch": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "client-2": 1.0,
+    "client-1": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ]
+  },
+  "orders-lock-twice-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "client-2": 1.0,
+    "client-1": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ]
+  },
+  "notify-down-half": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "all": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "call_ms": 0.953,
+   "trapping_length_s": 0.84
+  },
+  "notify-down-twice": {
+   "outcome": "stuck",
+   "recovery_rate": 0.0,
+   "rate_by_machine": {
+    "all": 0.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    0,
+    1
+   ],
+   "call_ms": 0.953,
+   "trapping_length_s": 0.84
+  },
+  "notify-down-twice-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "all": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "call_ms": 0.953,
+   "trapping_length_s": 0.84
+  },
+  "items-batches2": {
+   "outcome": "recovered",
+   "recovery_rate": 0.98,
+   "rate_by_machine": {
+    "client-2": 0.988,
+    "client-1": 0.972
+   },
+   "repeats": 30,
+   "expected_count": [
+    28,
+    30
+   ],
+   "calibration": {
+    "client-2": {
+     "mean_ms": 5.873,
+     "batch": 474,
+     "by_connection": [
+      [
+       1.916,
+       0.0995
+      ],
+      [
+       1.959,
+       0.0937
+      ],
+      [
+       1.948,
+       0.0943
+      ]
+     ],
+     "chance_full_batch_fits": 0.969
+    },
+    "client-1": {
+     "mean_ms": 13.064,
+     "batch": 194,
+     "by_connection": [
+      [
+       2.652,
+       0.264
+      ],
+      [
+       2.885,
+       0.2603
+      ],
+      [
+       2.512,
+       0.2373
+      ]
+     ],
+     "chance_full_batch_fits": 0.975
+    }
+   }
+  },
+  "items-batches15": {
+   "outcome": "mixed",
+   "recovery_rate": 0.732,
+   "rate_by_machine": {
+    "client-2": 0.792,
+    "client-1": 0.672
+   },
+   "repeats": 30,
+   "expected_count": [
+    17,
+    26
+   ]
+  },
+  "items-batches50": {
+   "outcome": "mixed",
+   "recovery_rate": 0.392,
+   "rate_by_machine": {
+    "client-2": 0.412,
+    "client-1": 0.372
+   },
+   "repeats": 30,
+   "expected_count": [
+    7,
+    17
+   ]
+  },
+  "items-batches50-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "client-2": 1.0,
+    "client-1": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ]
+  }
+ }
+}

@@ -1,0 +1,427 @@
+{
+ "about": "The three real applications on AWS. Settings follow from each machine's own calibration by the rules in apps.py.",
+ "defaults": {
+  "protocol": "classic",
+  "record_bytes": 200,
+  "database": true,
+  "warmup_s": 10
+ },
+ "cases": [
+  {
+   "id": "apps-control-orders",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 1500
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 120,
+   "settle_s": 0,
+   "repeats": 2,
+   "by_machine": {
+    "client-2": {
+     "expect_ms": 2.8024,
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "expect_ms": 3.3156,
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "apps-control-notify",
+   "consumers": 1,
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 1500
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 120,
+   "settle_s": 0,
+   "repeats": 2,
+   "by_machine": {
+    "client-1": {
+     "expect_ms": 7.1173,
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-2": {
+     "expect_ms": 7.1193,
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "apps-control-items",
+   "consumers": 1,
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 2000
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 120,
+   "settle_s": 0,
+   "repeats": 2,
+   "by_machine": {
+    "client-2": {
+     "expect_ms": 5.7839,
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "expect_ms": 12.9636,
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "orders-lock-half",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "repeats": 3,
+   "guard_share": 0,
+   "by_machine": {
+    "client-2": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.1,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 0.98
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "poll_limit_ms": 1382,
+     "rate_per_consumer": 180.96,
+     "observe_s": 83,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 1.16
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "orders-lock-twice",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "repeats": 3,
+   "guard_share": 0,
+   "by_machine": {
+    "client-2": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.1,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "poll_limit_ms": 1382,
+     "rate_per_consumer": 180.96,
+     "observe_s": 83,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.64
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "orders-lock-twice-smaller-batch",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "repeats": 3,
+   "guard_share": 0,
+   "by_machine": {
+    "client-2": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.1,
+     "observe_s": 70,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "poll_limit_ms": 1382,
+     "rate_per_consumer": 180.96,
+     "observe_s": 83,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.64
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "orders-lock-twice-guard",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "repeats": 3,
+   "guard_share": 0.7,
+   "by_machine": {
+    "client-2": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.1,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "poll_limit_ms": 1382,
+     "rate_per_consumer": 180.96,
+     "observe_s": 83,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.64
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "notify-down-half",
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "poll_limit_ms": 3000,
+   "rate_per_consumer": 84.0,
+   "observe_s": 100,
+   "repeats": 3,
+   "guard_share": 0,
+   "disturbance": {
+    "type": "kill",
+    "seconds": 0.42
+   }
+  },
+  {
+   "id": "notify-down-twice",
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "poll_limit_ms": 3000,
+   "rate_per_consumer": 84.0,
+   "observe_s": 100,
+   "repeats": 3,
+   "guard_share": 0,
+   "disturbance": {
+    "type": "kill",
+    "seconds": 1.68
+   }
+  },
+  {
+   "id": "notify-down-twice-guard",
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "poll_limit_ms": 3000,
+   "rate_per_consumer": 84.0,
+   "observe_s": 100,
+   "repeats": 3,
+   "guard_share": 0.7,
+   "disturbance": {
+    "type": "kill",
+    "seconds": 1.68
+   }
+  },
+  {
+   "id": "items-batches2",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "poll_limit_ms": 3000,
+   "observe_s": 600,
+   "stall_s": 65,
+   "repeats": 3,
+   "guard_share": 0,
+   "by_machine": {
+    "client-2": {
+     "max_poll_records": 474,
+     "rate_per_consumer": 136.217,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 2.19
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "max_poll_records": 194,
+     "rate_per_consumer": 61.238,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 1.5
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "items-batches15",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "poll_limit_ms": 3000,
+   "observe_s": 600,
+   "stall_s": 65,
+   "repeats": 3,
+   "guard_share": 0,
+   "by_machine": {
+    "client-2": {
+     "max_poll_records": 474,
+     "rate_per_consumer": 136.217,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 11.85
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "max_poll_records": 194,
+     "rate_per_consumer": 61.238,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 10.66
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "items-batches50",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "poll_limit_ms": 3000,
+   "observe_s": 600,
+   "stall_s": 65,
+   "repeats": 3,
+   "guard_share": 0,
+   "by_machine": {
+    "client-2": {
+     "max_poll_records": 474,
+     "rate_per_consumer": 136.217,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 36.22
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "max_poll_records": 194,
+     "rate_per_consumer": 61.238,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 32.85
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  },
+  {
+   "id": "items-batches50-guard",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "poll_limit_ms": 3000,
+   "observe_s": 600,
+   "stall_s": 65,
+   "repeats": 3,
+   "guard_share": 0.7,
+   "by_machine": {
+    "client-2": {
+     "max_poll_records": 474,
+     "rate_per_consumer": 136.217,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 36.22
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    },
+    "client-1": {
+     "max_poll_records": 194,
+     "rate_per_consumer": 61.238,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 32.85
+     },
+     "calibrated_on": "2026-12-22T16:19-0800"
+    }
+   }
+  }
+ ]
+}

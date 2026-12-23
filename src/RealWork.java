@@ -20,14 +20,22 @@ class RealWork implements AutoCloseable {
   private HttpClient http;
   private URI service;
   long refused; // answers 429 so far
+  private final int reconnect; // calibration only: a new database connection after this many records; 0: never
+  private long handled;
 
   RealWork(JsonNode work, String serviceUrl) throws Exception {
     kind = work.get("app").asText();
+    reconnect = work.path("reconnect_every").asInt(0);
     if (kind.equals("notify")) {
       http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
       service = URI.create(serviceUrl + "/send");
       return;
     }
+    open();
+  }
+
+  private void open() throws SQLException {
+    if (db != null) db.close();
     db = connect();
     db.setAutoCommit(false);
     order = db.prepareStatement("insert into orders (part, pos, customer, body) values (?, ?, ?, ?) on conflict (part, pos) do update set body = excluded.body, tries = orders.tries + 1");
@@ -59,6 +67,8 @@ class RealWork implements AutoCloseable {
 
   void handle(ConsumerRecord<String, byte[]> r) throws Exception {
     if (kind.equals("notify")) { send(r); return; }
+    if (reconnect > 0 && handled > 0 && handled % reconnect == 0) open();
+    handled++;
     order.setInt(1, r.partition());
     order.setLong(2, r.offset());
     order.setInt(3, (int) (r.offset() % 1000));

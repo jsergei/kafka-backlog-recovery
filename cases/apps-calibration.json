@@ -12,7 +12,8 @@
    "consumers": 3,
    "work": {
     "app": "orders",
-    "times": "measured"
+    "times": "measured",
+    "reconnect_every": 500
    },
    "disturbance": {
     "type": "backlog",
@@ -51,7 +52,8 @@
     "times": "measured",
     "items_median": 20,
     "items_sigma": 1.2,
-    "items_most": 1200
+    "items_most": 1200,
+    "reconnect_every": 300
    },
    "disturbance": {
     "type": "backlog",

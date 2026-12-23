@@ -22,7 +22,7 @@ import argparse, base64, concurrent.futures, io, json, os, pathlib, queue, rando
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import pilot, run_cases
+import apps, pilot, run_cases
 
 NAME = os.environ.get("AWS_SET", "kafka-backlog-recovery")  # another name gives a second set of machines that knows nothing of the first
 MAX_HOURS, MAX_USD, IDLE_MINUTES = 5, 40, 45
@@ -325,11 +325,11 @@ def run(path):
                 row = one(m, case, repeat)
                 keep(f, row)
                 problem = f"control work off by {row['work_over_plan_share']:+.1%}" if abs(row["work_over_plan_share"]) > 0.05 else None
-                if "expect_ms" in case.get("by_machine", {}).get(m["name"], {}):  # applications: time per record against this machine's own calibration, first batch left out
-                    b = row["batch_log"][case["consumers"]:]
-                    off = sum(x[4] for x in b) / sum(x[2] for x in b) / case["by_machine"][m["name"]]["expect_ms"] - 1
-                    say(f"{m['name']} {case['id']}: {off:+.1%} from its calibration")
-                    problem = f"{case['id']}: time per record off by {off:+.1%} from the calibration" if abs(off) > 0.1 else None
+                if "expect_ms" in case.get("by_machine", {}).get(m["name"], {}):  # applications: time per record against the connections measured on this machine
+                    want = case["by_machine"][m["name"]]["expect_ms"]
+                    took, planned = apps.against(raw / f"{case['id']}-{repeat}", case["consumers"], want["fixed"], want["per_item"])
+                    say(f"{m['name']} {case['id']}: {took / planned:.3f} of the calibrated time for the same records, connections were {want['low']} to {want['high']}")
+                    problem = None if want["low"] * 0.95 <= took / planned <= want["high"] * 1.05 else f"{case['id']}: {took / planned:.3f} of the calibrated time, more than 5% outside {want['low']} to {want['high']}"
             except Exception as e:  # noqa: BLE001
                 problem = f"control failed: {str(e)[:200]}"
             if problem:
