@@ -374,7 +374,7 @@ def table(name="reports"):
             continue
         for q, f in questions(cases[i]):
             yes, (low, high) = sum(f({**r, "removed": removed(r)}) for r in done), p["questions"][q]["runs_that_agree"]
-            print(f"    {q}: {yes} of {len(done)}; simulated share {p['questions'][q]['share']:.1%}, so {low} to {high} of {p['runs']} expected: {'agrees' if low <= yes <= high else 'DOES NOT AGREE'}")
+            print(f"    {q}: {yes} of {len(done)}; simulated share {p['questions'][q]['share']:.1%}, so {low} to {high} of {p['runs']} expected: {'agrees' if low <= yes <= high else 'DOES NOT AGREE' if len(done) == p['runs'] or yes > high else 'not all runs are done'}")
         ends = sorted((r["recovered_after_s"] or r["gave_up_after_s"] or 0) / 60 for r in done)
         if not i.startswith("p3"):
             print(f"    minutes to the end: {ends[0]:.1f} to {ends[-1]:.1f}, middle {statistics.median(ends):.1f}; simulated {p['minutes'][0]} to {p['minutes'][2]}, middle {p['minutes'][1]}")
