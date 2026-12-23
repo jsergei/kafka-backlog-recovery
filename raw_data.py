@@ -129,8 +129,8 @@ def rebuild(folder):
                     differ.append(f"{r['id']} #{r['repeat']}: {', '.join(wrong)}")
                 new.append({**r, **{k: got[k] for k in r if k in got}})
             (work / "results" / f"{block}.jsonl").write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in new))
-            if block == "apps-calibration":
-                (work / "runs").mkdir()
+            if block in ("apps-calibration", "apps"):                     # apps.py and apps_after.py read the raw logs themselves
+                (work / "runs").mkdir(exist_ok=True)
                 shutil.move(pathlib.Path(tmp) / "runs" / block, work / "runs" / block)
             else:
                 shutil.rmtree(pathlib.Path(tmp) / "runs" / block)
