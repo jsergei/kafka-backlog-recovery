@@ -22,7 +22,7 @@
    "rate_per_consumer": 0.2,
    "observe_s": 240,
    "settle_s": 0,
-   "repeats": 10
+   "repeats": 30
   },
   {
    "id": "apps-control-times-notify",
@@ -41,7 +41,7 @@
    "rate_per_consumer": 0.2,
    "observe_s": 240,
    "settle_s": 0,
-   "repeats": 10
+   "repeats": 30
   },
   {
    "id": "apps-control-times-items",
@@ -49,9 +49,9 @@
    "work": {
     "app": "items",
     "times": "measured",
-    "items_median": 6,
+    "items_median": 20,
     "items_sigma": 1.2,
-    "items_most": 400
+    "items_most": 1200
    },
    "disturbance": {
     "type": "backlog",
@@ -61,7 +61,7 @@
    "rate_per_consumer": 0.2,
    "observe_s": 240,
    "settle_s": 0,
-   "repeats": 10
+   "repeats": 30
   },
   {
    "id": "startup-down0.5",

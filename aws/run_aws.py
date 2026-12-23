@@ -10,7 +10,8 @@ Needs the AWS command line tool, signed in, with AWS_PROFILE and AWS_REGION set,
 Costs money. What limits the cost: nothing starts when the machines could cost more than MAX_USD in MAX_HOURS, every machine
 removes itself after MAX_HOURS or at the time given with --until, and also once it has heard nothing from this computer for IDLE_MINUTES.
 
-Database machine i serves client i alone, from the next zone, so every call crosses a real network. Cases with "database" run only on clients that have one.
+Database machine i serves client i alone, in the same zone, and has a standby
+in the next zone that confirms every commit, the usual setup for high availability. Cases with "database" run only on clients that have one.
 
 A case can name its machine type ("x86", otherwise ARM), its broker version ("kafka") and its client ("client"). Runs of all
 cases are mixed in random order, the longest ones first. After each run its raw logs are copied here and checked, and only
@@ -155,7 +156,8 @@ def up(databases, until, n_clients=CLIENTS, n_x86=X86, clusters=CLUSTERS):
         if not (ROOT / f".build/libs-{client}").exists():
             sys.exit(f"No libraries for {client}. Run ./pilot.py up and ./kafka/build_fixed_client.sh first")
     wanted = [(f"broker-{i + 1}", "broker", "arm", i) for i in range(clusters * BROKERS)] + [(f"client-{i + 1}", "client", "arm", i) for i in range(n_clients)]
-    wanted += [(f"x86-{i + 1}", "client", "x86", i) for i in range(n_x86)] + [(f"database-{i + 1}", "database", "arm", i + 1) for i in range(databases)]
+    wanted += [(f"x86-{i + 1}", "client", "x86", i) for i in range(n_x86)] + [(f"database-{i + 1}", "database", "arm", i) for i in range(databases)]
+    wanted += [(f"standby-{i + 1}", "database", "arm", i + 1) for i in range(databases)]
     most = sum(TYPES[w[2]][1] + EXTRA for w in wanted) * hours
     say(f"{len(wanted)} machines, at most ${most:.2f} in {hours:.1f} hours, gone by {time.strftime('%H:%M', time.localtime(ends))}")
     if most > MAX_USD:
@@ -193,19 +195,31 @@ def install(machines):
 
 def databases_up(machines):
     """PostgreSQL from Amazon Linux's own packages with its default settings, one per client. Only machines of this test can reach it."""
-    pairs = [(d, next(c for c in machines if c["name"] == d["name"].replace("database", "client"))) for d in machines if d["role"] == "database"]
+    named = {m["name"]: m for m in machines}
+    pairs = [(d, named[d["name"].replace("database", "client")], named[d["name"].replace("database", "standby")]) for d in machines if d["name"].startswith("database")]
     if not pairs:
         return
 
     def one(pair):
-        d, c = pair
-        on(d, "sudo dnf install -y -q postgresql17-server && sudo postgresql-setup --initdb && "
+        d, c, standby = pair
+        data = "/var/lib/pgsql/data"
+        everywhere([d, standby], lambda m: on(m, "sudo dnf install -y -q postgresql17-server"))
+        on(d, "sudo postgresql-setup --initdb && "
               "echo \"listen_addresses = '*'\" | sudo tee -a /var/lib/pgsql/data/postgresql.conf >/dev/null && "
               f"echo 'host all all {c['private']}/32 trust' | sudo tee -a /var/lib/pgsql/data/pg_hba.conf >/dev/null && "
-              "sudo systemctl start postgresql && sudo -u postgres createuser app && sudo -u postgres createdb -O app app")
+              f"echo 'host replication standby {standby['private']}/32 trust' | sudo tee -a {data}/pg_hba.conf >/dev/null && "
+              "sudo systemctl start postgresql && sudo -u postgres createuser app && sudo -u postgres createdb -O app app && sudo -u postgres createuser --replication standby")
+        on(standby, f"sudo -u postgres pg_basebackup -h {d['private']} -U standby -D {data} -R -X stream && sudo systemctl start postgresql")
+        on(d, "sudo -u postgres psql -c \"alter system set synchronous_standby_names = '*'\" -c 'select pg_reload_conf()'")
+        for _ in range(20):
+            if on(d, "sudo -u postgres psql -Atc 'select sync_state from pg_stat_replication'").strip() == "sync":
+                break
+            time.sleep(1)
+        else:
+            raise RuntimeError(f"{standby['name']} does not confirm commits")
         on(c, f"curl -sf -o driver.jar {DRIVER[0]} && echo '{DRIVER[1]}  driver.jar' | sha1sum -c && for l in app/.build/libs-*; do cp driver.jar $l/postgresql.jar; done")
     everywhere(pairs, one)
-    say("databases are up:", on(pairs[0][0], "sudo -u postgres psql -Atc 'select version()'").strip()[:60])
+    say("databases are up, every commit confirmed by a standby:", on(pairs[0][0], "sudo -u postgres psql -Atc 'select version()'").strip()[:60])
 
 
 def brokers_up(brokers, version, shift):
@@ -242,10 +256,13 @@ def run(path):
     todo = [(c, r) for c in run_cases.load(path) for r in range(c["repeats"]) if (c["id"], r) not in done]
     random.Random(block).shuffle(todo)
     todo.sort(key=lambda x: x[0]["observe_s"] < 1000)  # the long ones first
+    session = time.strftime("%Y-%m-%dT%H:%M%z", time.localtime(state["started"]))  # one set of machines; a file can take more than one
+    for c, _ in todo:  # settings from a machine's own calibration are worth nothing on another machine
+        if "by_machine" in c and {m: x["calibrated_on"] for m, x in c["by_machine"].items()} != {m["name"]: session for m in clients}:
+            sys.exit(f"{c['id']}: its settings come from other machines. Calibrate these first")
     everywhere(machines, lambda m: on(m, "touch alive"))
     facts = everywhere(machines, lambda m: {k: m[k] for k in ("name", "role", "type", "image", "zone")} | {"kernel": on(m, "uname -r").strip(), "java": on(m, "java -version 2>&1 | head -1").strip()})
     libraries = {v: on(clients[0], f"sha256sum app/.build/libs-{v}/kafka-clients-*.jar").split()[0] for v in (BASE, FIXED, OLD)}
-    session = time.strftime("%Y-%m-%dT%H:%M%z", time.localtime(state["started"]))  # one set of machines; a file can take more than one
     env = ROOT / "results" / f"{block}.environment.json"
     sessions = json.loads(env.read_text())["sessions"] if env.exists() else []
     sessions.append({"machines_started": session, "runs_started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "code": code, "copies": 3, "runs_at_a_time_per_client": 1, "client_library_sha256": libraries, "machines": facts})
@@ -253,7 +270,7 @@ def run(path):
     kind = lambda case: "database" if case.get("database") else case.get("machine", "arm")
     for m in clients:
         m["serves"] = [m["kind"]] + ["database"] * any(d["name"] == m["name"].replace("client", "database") for d in machines if d["role"] == "database")
-    controls = [x for x in todo if "-control-" in x[0]["id"]]  # repeat i runs on client i of its kind
+    controls = [x for x in todo if "-control-" in x[0]["id"]]  # repeat i runs on client i of its kind, then round again
     jobs, lock, t0, finished, dropped, late, over = {k: queue.Queue() for k in (*TYPES, "database")}, threading.Lock(), time.time(), [0], [], [], threading.Event()
     for x in todo:
         if x not in controls:
@@ -270,8 +287,12 @@ def run(path):
                 say("heartbeat", str(e)[:200])
     threading.Thread(target=heartbeat, daemon=True).start()
 
+    def own(case, m):
+        return {k: v for k, v in case.items() if k != "by_machine"} | case.get("by_machine", {}).get(m["name"], {})
+
     def one(m, case, repeat):
-        """One run. Its raw logs are copied here before its result counts."""
+        """One run. Its raw logs are copied here before its result counts. by_machine: settings from this machine's own calibration."""
+        case = own(case, m)
         v = case.get("kafka", BASE)
         bootstrap = state["bootstrap"][v]
         bootstrap = bootstrap[(int(m["name"].split("-")[1]) - 1) % len(bootstrap)]
@@ -299,14 +320,14 @@ def run(path):
 
     def client(m, f):
         place = [x["name"] for x in clients if x["kind"] == m["kind"]].index(m["name"])
-        for case, repeat in [x for x in controls if kind(x[0]) in m["serves"] and x[1] == place]:
+        for case, repeat in [x for x in controls if kind(x[0]) in m["serves"] and x[1] % sum(kind(x[0]) in c["serves"] for c in clients) == place]:
             try:
                 row = one(m, case, repeat)
                 keep(f, row)
                 problem = f"control work off by {row['work_over_plan_share']:+.1%}" if abs(row["work_over_plan_share"]) > 0.05 else None
-                if case.get("expect_ms"):  # applications: time per record against this machine's own calibration, first batch left out
+                if "expect_ms" in case.get("by_machine", {}).get(m["name"], {}):  # applications: time per record against this machine's own calibration, first batch left out
                     b = row["batch_log"][case["consumers"]:]
-                    off = sum(x[4] for x in b) / sum(x[2] for x in b) / case["expect_ms"][m["name"]] - 1
+                    off = sum(x[4] for x in b) / sum(x[2] for x in b) / case["by_machine"][m["name"]]["expect_ms"] - 1
                     say(f"{m['name']} {case['id']}: {off:+.1%} from its calibration")
                     problem = f"{case['id']}: time per record off by {off:+.1%} from the calibration" if abs(off) > 0.1 else None
             except Exception as e:  # noqa: BLE001
@@ -324,7 +345,7 @@ def run(path):
                     pass
             else:
                 return
-            if time.time() + case["observe_s"] + case["disturbance"].get("seconds", 0) + 60 > state["ends"] - 600:  # no logins in the last 5 minutes
+            if time.time() + own(case, m)["observe_s"] + own(case, m)["disturbance"].get("seconds", 0) + 60 > state["ends"] - 600:  # no logins in the last 5 minutes
                 with lock:
                     late.append((case["id"], repeat))
                 continue

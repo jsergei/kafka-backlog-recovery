@@ -247,7 +247,7 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
     stops: with as_seen, the partition of the member that stops (None: drawn). Under the older protocol's range assignor
     it is also that member's place in the order of member ids.
     lock: instead of one member stopping, all work stands still from time 0 for this many seconds, as when a table is
-    locked. Use it with freeze=0. noise(rng) then draws the time of a whole batch as a multiple of its mean.
+    locked. Use it with freeze=0. noise(rng, member) then draws the time of a whole batch as a multiple of its mean.
     """
     M = range(members)
     done = [0.0] * members                          # saved records per partition
@@ -364,7 +364,7 @@ def simulate_group(rng, *, members, n, s, lam, limit, slack, r, freeze, observe,
                     reset = not (missed_resets and first and last_reset[i])
                     if reset:
                         deadline_from[i] = t
-                    last_reset[i], state[i], ends[i], slacks[i] = reset, "busy", max(t, lock) + size * s * (noise(rng) if noise else 1), slack(rng, False)
+                    last_reset[i], state[i], ends[i], slacks[i] = reset, "busy", max(t, lock) + size * s * (noise(rng, i) if noise else 1), slack(rng, False)
         if stopping and restart_at is None and any(inside) and all(state[i] == "joining" for i in M if inside[i]):
             restart_at = t + r
         if stopping and restart_at is not None and t >= restart_at:
