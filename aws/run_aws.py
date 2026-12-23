@@ -180,7 +180,7 @@ def up(databases, until, n_clients=CLIENTS, n_x86=X86, clusters=CLUSTERS):
 
 
 def up_reports(big, small, big_hours, small_hours, max_usd):
-    """One cluster, and pairs of a client and its database. Small pairs may live shorter, because their work is done earlier."""
+    """One cluster, whose brokers wait 3 s for more members of a new group (Kafka's default; the earlier rounds set it to 0), and pairs of a client and its database. Small pairs may live shorter, because their work is done earlier."""
     if machines_now():
         sys.exit("Machines from an earlier run still exist. Run: ./aws/run_aws.py down")
     pairs = [("big", "arm8", "arm32")] * big + [("small", "arm", "arm4")] * small
@@ -203,7 +203,7 @@ def up_reports(big, small, big_hours, small_hours, max_usd):
     install([m for m in machines if m["role"] != "database"], [])
     databases_up(machines)
     state = json.loads(STATE.read_text())
-    state.update(machines=machines, ends=began + longest * 3600, bootstrap={BASE: [brokers_up([m for m in machines if m["role"] == "broker"], BASE, 0)]})
+    state.update(machines=machines, ends=began + longest * 3600, bootstrap={BASE: [brokers_up([m for m in machines if m["role"] == "broker"], BASE, 0, 3000)]})
     STATE.write_text(json.dumps(state, indent=1))
 
 
@@ -265,11 +265,11 @@ def databases_up(machines):
     say("databases are up," + (" every commit confirmed by a standby:" if pairs[0][2] else ""), on(pairs[0][0], "sudo -u postgres psql -Atc 'select version()'").strip()[:60])
 
 
-def brokers_up(brokers, version, shift):
+def brokers_up(brokers, version, shift, new_group_wait_ms=0):
     """Three brokers of one version, on ports 9092 and 9093 plus the shift. Returns their addresses."""
     lib, config = f"app/.build/libs-{version}", f"broker-{version}.properties"
     voters, cluster = ",".join(f"{i + 1}@{b['private']}:{9093 + shift}" for i, b in enumerate(brokers)), base64.urlsafe_b64encode(uuid.uuid4().bytes).decode().rstrip("=")
-    text = (ROOT / "aws/broker.properties").read_text().replace("9092", str(9092 + shift)).replace("9093", str(9093 + shift)).replace("ec2-user/data", f"ec2-user/data-{version}")
+    text = (ROOT / "aws/broker.properties").read_text().replace("rebalance.delay.ms=0", f"rebalance.delay.ms={new_group_wait_ms}").replace("9092", str(9092 + shift)).replace("9093", str(9093 + shift)).replace("ec2-user/data", f"ec2-user/data-{version}")
     java = f"java -Xms2g -Xmx2g -Dlog4j2.configurationFile={APP}/src/log4j2.properties -cp '/home/ec2-user/{lib}/*'"
 
     def broker(b):

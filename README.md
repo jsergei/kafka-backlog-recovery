@@ -4,8 +4,8 @@ Test code for a paper on one failure: a consumer group runs fine until a pause l
 too large to finish within `max.poll.interval.ms`, is removed before its progress is saved, and repeats the same
 records for ever. The code predicts which disturbances a setup survives and tests the predictions on real Kafka.
 
-**Only the AWS runs support the paper's conclusions.** They are the blocks `aws`, `aws2` and `apps`, with their rules in
-`predictions/aws-rules.md` and `predictions/apps-rules.md`. The laptop runs came first and are exploratory: the hypotheses and the model were formed on them.
+**Only the AWS runs support the paper's conclusions.** They are the blocks `aws`, `aws2`, `apps` and `reports`, with their rules in
+`predictions/aws-rules.md`, `predictions/apps-rules.md` and `predictions/reports-rules.md`. The laptop runs came first and are exploratory: the hypotheses and the model were formed on them.
 
 ## Check the results
 
@@ -57,6 +57,16 @@ The three real applications need a PostgreSQL machine for each client:
     ./aws/run_aws.py run cases/apps.json
     ./aws/run_aws.py down
 
+The round built from public reports needs larger machines and about 9 hours. The two numbers of rows are a first guess that the first run corrects:
+
+    ./aws/run_aws.py up-reports --big 5 --small 8 --big-hours 8.6 --small-hours 6 --max-usd 78
+    ./reports.py sizing 5 8 473000 886000 && ./aws/run_aws.py run cases/reports-sizing.json
+    ./reports.py calibration && ./aws/run_aws.py run cases/reports-calibration.json
+    ./reports.py plan                              # settings and predictions; commit them before the next line
+    ./aws/run_aws.py run cases/reports.json --release
+    ./aws/run_aws.py down
+    ./reports.py table
+
 ## What is here
 
 | File | Purpose |
@@ -65,6 +75,7 @@ The three real applications need a PostgreSQL machine for each client:
 | `src/RunCase.java` | runs one case: sends records, applies the disturbance, logs records waiting once a second |
 | `src/BatchGuard.java` | reusable guard: ends a batch at a share of the poll limit and saves what was done |
 | `src/RealWork.java`, `apps.py` | the three real applications, and their calibration, settings and predictions |
+| `src/RunReport.java`, `reports.py`, `groupsim.py` | the round built from public reports: one run of a whole group, its calibration, settings and predictions, and the simulation of a group |
 | `apps_after.py` | tables of the applications, and the reason for two missed cases; added after the runs, changes no prediction |
 | `aws_tables.py`, `aws_params.py` | tables from the AWS runs alone, each round by itself and pooled; the inputs measured on AWS |
 | `raw_data.py`, `DATA.md` | from raw logs to every table, and what every field means |

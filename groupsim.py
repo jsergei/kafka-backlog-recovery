@@ -4,6 +4,7 @@ Any number of members and partitions, steady or drawn record times that may depe
 a spike on one partition, a rolling restart, new members, and new settings on the way. Same rules as model.simulate_group:
 - a member that has not polled for the limit plus the detection slack is removed, and the batch it works on is lost;
 - any change of the group stops everybody: members hear of it at a heartbeat, save what they have finished, and join at their next poll();
+- after a new assignment it is chance which partition a member reads first, afterwards it takes them in turn;
 - work starts again when the last one has joined; a killed member is noticed when its session times out.
 """
 import collections, math
@@ -131,7 +132,7 @@ class Group:
                 each, more = divmod(self.P, len(order)); p = 0
                 for rank, i in enumerate(order):
                     k = each + (rank < more)
-                    self.members[i].update(owns=list(range(p, p + k)), state="idle", wakes=self.t, hears=math.inf, held={}); p += k
+                    self.members[i].update(owns=list(range(p, p + k)), turn=self.rng.randrange(1000), state="idle", wakes=self.t, hears=math.inf, held={}); p += k
                 self.stopping, self.restart_at = False, None
                 self.rebalances.append(round(self.t, 1))
             if self.t >= next_look:

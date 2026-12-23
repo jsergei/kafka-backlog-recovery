@@ -1,6 +1,6 @@
 """python3 -m unittest"""
 import math, random, unittest
-import checker, model, paper_numbers
+import checker, groupsim, model, paper_numbers, reports
 
 
 class Model(unittest.TestCase):
@@ -125,6 +125,41 @@ class Checker(unittest.TestCase):
         self.assertEqual(checker.check(n=112, **k)["verdict"], "safe")
         self.assertEqual(checker.check(n=112, backlog=538, **k)["verdict"], "depends")
         self.assertEqual(checker.check(n=75, backlog=538, **k)["verdict"], "safe")
+
+
+class WholeGroup(unittest.TestCase):
+    CASE = {**reports.DEFAULTS, "id": "test", "machine": "small", "consumers": 3, "partitions": 3, "rate_per_partition": 0.5 / 0.75, "start_gap_s": 0, "observe_s": 5400}
+
+    def run_down(self, seconds, s=0.75, **more):
+        case = {**self.CASE, **more, "disturbance": {"type": "down", "seconds": seconds}}
+        return [reports.simulate(case, i, {"m": {"p1": s}}, {"small": [1.0]})["outcome"] for i in range(20)]
+
+    def test_full_batch_over_the_limit_never_recovers(self):
+        self.assertEqual(set(self.run_down(900)), {"stuck"})
+
+    def test_full_batch_under_the_limit_recovers(self):
+        self.assertEqual(set(self.run_down(900, s=0.55)), {"recovered"})
+        self.assertEqual(set(self.run_down(900, poll_limit_ms=480000)), {"recovered"})
+        self.assertEqual(set(self.run_down(900, guard_share=0.7)), {"recovered"})
+
+    def test_first_consumer_alone_gets_every_partition(self):
+        self.assertEqual(set(self.run_down(300)), {"recovered"})
+        self.assertEqual(set(self.run_down(300, start_gap_s=10)), {"stuck"})
+
+    def test_nothing_is_saved_twice_or_before_it_arrives(self):
+        g = groupsim.Group(random.Random(1), partitions=6, lam=1.0, limit=300, session=10, slack=lambda r, x: 0, rejoin=0.1, heartbeat=3, n=500, time_of=lambda r, g, i: 0.4)
+        first = [g.start() for _ in range(3)]
+        g.at(200, lambda: g.kill(first[0]))
+        g.at(400, lambda: g.start())
+        g.run(1500)
+        self.assertEqual(sum(g.saved), sum(b[2] for b in g.batches if b[4]))
+        self.assertTrue(all(0 <= x for x in g.lag()))
+        self.assertLess(sum(g.lag()), 100)
+
+    def test_range_of_runs_that_agree(self):
+        self.assertEqual(reports.expected(1.0, 10), [9, 10])
+        self.assertEqual(reports.expected(0.02, 10), [0, 1])
+        self.assertEqual(reports.expected(0.5, 10), [2, 8])
 
 
 if __name__ == "__main__":

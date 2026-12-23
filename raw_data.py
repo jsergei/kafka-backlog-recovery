@@ -10,9 +10,9 @@ result line or a repeated prediction differs from the saved one. The tables go t
 import argparse, collections, gzip, hashlib, io, ipaddress, json, pathlib, re, shutil, subprocess, sys, tarfile, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
-AWS = ["aws", "aws-inputs", "aws2", "apps-calibration", "apps"]        # everything else ran on a laptop and is exploratory
+AWS = ["aws", "aws-inputs", "aws2", "apps-calibration", "apps", "reports-sizing", "reports-calibration", "reports"]  # everything else ran on a laptop and is exploratory
 FROM_RUNNER = {"machine", "machine_type", "zone", "machines_started", "load_before", "kafka", "client", "code", "id", "repeat", "seed"}  # not worked out from the logs
-TABLES = [["aws_tables.py"], ["compare.py", "aws"], ["compare.py", "aws2"], ["compare.py", "apps"], ["apps_after.py"]]
+TABLES = [["aws_tables.py"], ["compare.py", "aws"], ["compare.py", "aws2"], ["compare.py", "apps"], ["apps_after.py"], ["reports.py", "table"]]
 EXPLORATORY = [["paper_numbers.py"], ["checker_results.py"], ["retries.py"], ["slack.py"]] + [["compare.py", b] for b in ("steady", "uneven", "slowdown", "size", "saving", "fiveminutes", "retry", "remedies", "service", "three")]
 PREDICTED = ["aws", "aws2"]                                            # repeated from their case files; the simulation uses fixed seeds
 PRIVATE = [r"/Users/", r"/home/(?!ec2-user)", r"\barn:aws", r"\bAKIA[0-9A-Z]{16}", r"\bi-[0-9a-f]{17}\b", r"[\w.+-]+@[\w-]+\.(com|org|net)\b", r"BEGIN [A-Z ]*PRIVATE KEY"]
@@ -129,7 +129,7 @@ def rebuild(folder):
                     differ.append(f"{r['id']} #{r['repeat']}: {', '.join(wrong)}")
                 new.append({**r, **{k: got[k] for k in r if k in got}})
             (work / "results" / f"{block}.jsonl").write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in new))
-            if block in ("apps-calibration", "apps"):                     # apps.py and apps_after.py read the raw logs themselves
+            if block in ("apps-calibration", "apps", "reports-calibration"):  # apps.py, apps_after.py and reports.py read the raw logs themselves
                 (work / "runs").mkdir(exist_ok=True)
                 shutil.move(pathlib.Path(tmp) / "runs" / block, work / "runs" / block)
             else:
@@ -151,6 +151,12 @@ def rebuild(folder):
             steps = [run("apps.py", x).returncode for x in ("times", "plan")]
             same = not any(steps) and all(json.loads((work / f).read_text()) == x for f, x in saved.items())
             print("apps: settings and predictions repeated from the calibration,", "the same" if same else "DIFFERENT")
+            bad += not same
+        if (work / "predictions/reports.json").exists():              # the same for the round from public reports
+            saved = {f: json.loads((ROOT / f).read_text()) for f in ("cases/reports-calibration.json", "cases/reports.json", "predictions/reports.json")}
+            steps = [run("reports.py", x).returncode for x in ("calibration", "plan")]
+            same = not any(steps) and all(json.loads((work / f).read_text()) == x for f, x in saved.items())
+            print("reports: settings and predictions repeated from the calibration,", "the same" if same else "DIFFERENT")
             bad += not same
         for kind, scripts in (("aws", TABLES), ("exploratory", EXPLORATORY)):
             for s in scripts:

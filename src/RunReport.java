@@ -101,7 +101,7 @@ public class RunReport {
     String kind = dist.get("type").asText();
     int giveUp = cfg.path("give_up").asInt(0);
     grace = cfg.path("grace_s").asDouble(30);
-    double enough = cfg.path("recovered_lag_s").asDouble(0) * rate;
+    double enough = kind.equals("deploy") ? 0 : cfg.path("recovered_lag_s").asDouble(0) * rate; // a deployment is watched to the end
     if (cfg.get("work").has("app")) RealWork.prepare(cfg);
 
     ObjectNode res = JSON.createObjectNode().put("topic", topic).put("started", RunCase.now());

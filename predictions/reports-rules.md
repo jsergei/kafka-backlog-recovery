@@ -27,8 +27,9 @@ The two times of p3 were chosen from the model, because it gives opposite outcom
 
 - **Stuck, p1 and p2:** three full batches in a row of one partition fail to save. The run ends there.
 - **Recovered, p1 and p2:** the lag is back under 10 s of arrivals. A run that does neither within 90 minutes is open.
-- **Stuck, p3:** between 15 and 45 minutes after the alert fewer than one full batch in ten is saved, and the lag at 45 is above the lag at 15.
-- **Stable, p3 after the mitigation:** no change of the group in the last 15 minutes before minute 90, and falling lag or a lag under 20 s of arrivals.
+- **Stuck, p3:** between 15 and 45 minutes after the alert fewer than one full batch in ten is saved, and the lag has grown: its mean over minutes 40 to 45 is above its mean over minutes 15 to 20.
+- **Stable, p3 after the mitigation:** no change of the group in the last 15 minutes before minute 90, and falling lag: its mean over minutes 85 to 90 is below its mean over minutes 75 to 80, or it is under 20 s of arrivals.
+- **The guard, p3:** no consumer is removed at any time, and the mean lag of minutes 40 to 45 is below that of minutes 15 to 20. Means are used because 40 consumers save their progress in large jumps.
 - With automatic saving a batch counts as saved if the broker holds its position 3 s after the batch ended.
 
 ## What counts as agreement
@@ -42,4 +43,4 @@ The two times of p3 were chosen from the model, because it gives opposite outcom
 
 ## Machines
 
-One cluster of three brokers. Each run has a client machine and a PostgreSQL 17 machine of its own in the same zone: 2 cores (m7g.large) and 4 cores (c7g.xlarge) for p1 and p2, 8 cores (c7g.2xlarge) and 32 cores (c7g.8xlarge) for p3. PostgreSQL has its default settings and a quarter of the memory as its cache. A lookup uses one core, and there is no standby.
+One cluster of three brokers, which wait 3 s for more members before a new group starts (`group.initial.rebalance.delay.ms`, Kafka's default). All earlier rounds had set this to 0. Each run has a client machine and a PostgreSQL 17 machine of its own in the same zone: 2 cores (m7g.large) and 4 cores (c7g.xlarge) for p1 and p2, 8 cores (c7g.2xlarge) and 32 cores (c7g.8xlarge) for p3. PostgreSQL has its default settings and a quarter of the memory as its cache. A lookup uses one core, and there is no standby.

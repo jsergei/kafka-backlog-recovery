@@ -14,10 +14,11 @@ every table into `tables/`. It needs only Python 3 and stops with an error if an
 | `aws` | first AWS round, 22 December 2026 | evidence |
 | `aws2` | last AWS round, parts 2 to 5 | evidence |
 | `apps` | last AWS round, the three applications | evidence |
-| `aws-inputs`, `apps-calibration` | measurements that the predictions need | inputs, not outcomes |
+| `reports` | round built from public reports: whole groups at Kafka's default five minutes | evidence |
+| `aws-inputs`, `apps-calibration`, `reports-sizing`, `reports-calibration` | measurements that the predictions need | inputs, not outcomes |
 | all others | one laptop | exploratory: the hypotheses and the model were formed on these |
 
-The rules of the last round, with its run counts, pooling and changes from the plan, are in `predictions/aws-rules.md`.
+The rules of the last round, with its run counts, pooling and changes from the plan, are in `predictions/aws-rules.md`. Those of the round from public reports are in `predictions/reports-rules.md`.
 
 ## Files
 
@@ -30,6 +31,7 @@ The rules of the last round, with its run counts, pooling and changes from the p
 | `code/results/BLOCK.jsonl` | one line per run |
 | `code/results/BLOCK.environment.json` | machines, software versions, checksums of the Kafka client libraries, code version |
 | `code/results/apps-trials.md` | the trials of the applications (blocks `apps-trial...`), which are not evidence, and what changed after them |
+| `code/results/reports-trials.md` | the same for the round from public reports (blocks `reports-trial...`) |
 | `code/results/dropped_blocks.md` | what was left out by the control-run rule |
 | `SHA256SUMS` | checksum of every file |
 
@@ -87,6 +89,14 @@ Every event has `e` (its kind) and `t` (its time).
 | `assignor`, `members` | groups only: members in the order of their ids with their partitions, just before the disturbance |
 | `locked_at`, `unlocked_at` | applications only: the table lock |
 
+In the round from public reports the lag counts as recovered when it is under `recovered_lag_s` seconds of arrivals, and `result.json` also has:
+
+| Field | Meaning |
+|---|---|
+| `actions` | every `kill`, `stop`, `stopped`, `killed` (after the 30 s grace period), `start`, `spike`, `deployed`, `fix` and `fixed`, with its time `t` and the consumer |
+| `group_empty_after_s`, `sent_at_once` | seconds until the brokers had noticed the kill, and the records of the downtime sent then |
+| `gave_up_after_s` | when one partition had failed to save three full batches in a row |
+
 ## One result line: `results/BLOCK.jsonl`
 
 | Field | Meaning |
@@ -107,3 +117,17 @@ Every event has `e` (its kind) and `t` (its time).
 | `batch_log` | seconds, records, records handled, ms from poll to save, ms of work, save result, saved or not, partitions held; the first 400 batches of 5 records or more, and every lost one |
 
 The settings in `case` are explained beside their defaults in `code/run_cases.py`.
+
+Result lines of the round from public reports have these fields besides the first four above, `recovered_after_s`, and the ones named for its `result.json`:
+
+| Field | Meaning |
+|---|---|
+| `outcome` | `recovered`, `stuck`, `open` (neither within the time), `not stuck` (p3), or `control` |
+| `removed_at_s` | seconds at which a consumer noticed that it had passed the poll limit |
+| `holds_changed_at_s` | seconds at which a consumer's partitions changed |
+| `record_ms_mean`, `records` | mean measured time per record, and how many records it covers |
+| `full_batches`, `full_batches_saved` | p3: full batches that ended between 15 and 45 minutes after the alert, and those saved |
+| `lag_15`, `lag_45`, `lag_75`, `lag_90` | p3: mean records waiting over minutes 15 to 20, 40 to 45, 75 to 80 and 85 to 90 after the alert |
+| `rebalances_last_15`, `stable` | p3 strong case: changes of the group after minute 75, and the verdict |
+| `others_most_waiting`, `others_behind_s` | p2: the most records waiting on one of the other partitions, and seconds in which one of them had more than 60 s of arrivals waiting |
+| `batch_log` | seconds at the end, consumer, records, records handled, seconds of work, saved or not, partitions; batches of 50 records or more and every lost one, the first 1,500 |
