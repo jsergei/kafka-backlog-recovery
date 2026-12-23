@@ -1,0 +1,129 @@
+{
+ "about": "A trial of the machinery on AWS with short limits. Not evidence.",
+ "defaults": {
+  "protocol": "classic",
+  "save": "sync",
+  "poll_limit_ms": 300000,
+  "heartbeat_ms": 3000,
+  "session_timeout_ms": 45000,
+  "max_poll_records": 500,
+  "auto_commit_interval_ms": 5000,
+  "record_bytes": 200,
+  "warmup_s": 120,
+  "settle_s": 5,
+  "recovered_lag_s": 10,
+  "give_up": 3,
+  "database": true
+ },
+ "cases": [
+  {
+   "id": "trial-down",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0.6667,
+   "start_gap_s": 10,
+   "observe_s": 900,
+   "warmup_s": 20,
+   "poll_limit_ms": 60000,
+   "max_poll_records": 100,
+   "disturbance": {
+    "type": "down",
+    "seconds": 180
+   },
+   "repeats": 2,
+   "by_machine": {
+    "client-3": {
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885888,
+       885888
+      ]
+     },
+     "calibrated_on": "2026-12-22T19:34-0800"
+    },
+    "client-2": {
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884049,
+       884049
+      ]
+     },
+     "calibrated_on": "2026-12-22T19:34-0800"
+    }
+   }
+  },
+  {
+   "id": "trial-deploy",
+   "machine": "big",
+   "consumers": 20,
+   "partitions": 40,
+   "rate_per_partition": 0.75,
+   "session_timeout_ms": 10000,
+   "save": "auto",
+   "warmup_s": 20,
+   "observe_s": 660,
+   "poll_limit_ms": 30000,
+   "max_poll_records": 50,
+   "disturbance": {
+    "type": "deploy",
+    "every_s": 4,
+    "down_s": 2,
+    "alert_s": 60,
+    "scale_at_s": 120,
+    "scale_to": 40,
+    "fix_at_s": 330,
+    "fix": {
+     "max_poll_records": 10,
+     "poll_limit_ms": 1800000,
+     "fixed_ids": true,
+     "assignor": "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+    }
+   },
+   "repeats": 1,
+   "by_machine": {
+    "client-1": {
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472678,
+       472678
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 4,
+      "down_s": 2,
+      "alert_s": 60,
+      "scale_at_s": 120,
+      "scale_to": 40,
+      "fix_at_s": 330,
+      "fix": {
+       "max_poll_records": 10,
+       "poll_limit_ms": 1800000,
+       "fixed_ids": true,
+       "assignor": "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+      },
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         472678,
+         472678,
+         1418034
+        ]
+       }
+      }
+     },
+     "calibrated_on": "2026-12-22T19:34-0800"
+    }
+   }
+  }
+ ]
+}
