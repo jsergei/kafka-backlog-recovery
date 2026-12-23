@@ -36,6 +36,6 @@ Each client has its own PostgreSQL 17 machine in its own zone, with default sett
 
 ## Where this differs from the plan of 22 December
 
-1. Two trials on a small set of AWS machines came before these rules, to find faults in the code and the setup. They ran from calibration to outcome with a few runs per case. They are not evidence and are not counted.
-2. The first trial had the database in another zone than its client. The time of a call then changed by up to a fifth from one connection to the next, so a calibration did not hold for later runs. The database now sits in the client's zone, each machine is calibrated by itself, and the simulation draws the speed of a connection from the three measured ones.
+1. Trials on a small set of AWS machines came before these rules, to find faults in the code and the setup. They are not evidence and are not counted. All their runs are kept, and `results/apps-trials.md` lists them, what was changed after each one, why, and what they cost.
+2. The setup was changed after a trial. In that trial the database was in another zone than its client. The time per line item then differed by about a third between connections (0.38 against 0.52 ms), so a calibration did not hold for later runs. The database now sits in the client's zone, each machine is calibrated by itself, and the simulation draws the speed of a connection from the three measured ones.
 3. An order in the third application now has a median of 20 line items instead of 6, and at most 1,200 instead of 400, so that writing the rows, and not the network, makes up most of its time.

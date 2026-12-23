@@ -1,0 +1,58 @@
+{
+ "about": "Trial of the applications on AWS, not counted.",
+ "defaults": {
+  "protocol": "classic",
+  "record_bytes": 200,
+  "database": true
+ },
+ "cases": [
+  {
+   "id": "trial-times-orders",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 3000
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 1,
+   "observe_s": 120,
+   "settle_s": 0,
+   "repeats": 2
+  },
+  {
+   "id": "trial-times-items",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 6,
+    "items_sigma": 1.2,
+    "items_most": 400
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 3000
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 1,
+   "observe_s": 120,
+   "settle_s": 0,
+   "repeats": 2
+  },
+  {
+   "id": "trial-startup",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 4
+   },
+   "observe_s": 15
+  }
+ ]
+}

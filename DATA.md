@@ -29,6 +29,7 @@ The rules of the last round, with its run counts, pooling and changes from the p
 | `code/params*.json` | the measured inputs of the model |
 | `code/results/BLOCK.jsonl` | one line per run |
 | `code/results/BLOCK.environment.json` | machines, software versions, checksums of the Kafka client libraries, code version |
+| `code/results/apps-trials.md` | the trials of the applications (blocks `apps-trial...`), which are not evidence, and what changed after them |
 | `code/results/dropped_blocks.md` | what was left out by the control-run rule |
 | `SHA256SUMS` | checksum of every file |
 

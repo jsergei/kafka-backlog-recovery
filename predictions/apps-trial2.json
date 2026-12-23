@@ -1,0 +1,138 @@
+{
+ "inputs": "results/apps-times.json and params-aws.json",
+ "cases": {
+  "orders-lock-half": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "mean_ms": 2.783,
+   "trapping_length_s": 1.96
+  },
+  "orders-lock-twice": {
+   "outcome": "stuck",
+   "recovery_rate": 0.0,
+   "repeats": 10,
+   "expected_count": [
+    0,
+    1
+   ],
+   "mean_ms": 2.783,
+   "trapping_length_s": 1.96
+  },
+  "orders-lock-twice-smaller-batch": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "mean_ms": 2.783,
+   "trapping_length_s": 1.96
+  },
+  "orders-lock-twice-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "mean_ms": 2.783,
+   "trapping_length_s": 1.96
+  },
+  "notify-down-half": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "call_ms": 1.32,
+   "trapping_length_s": 0.8
+  },
+  "notify-down-twice": {
+   "outcome": "stuck",
+   "recovery_rate": 0.0,
+   "repeats": 10,
+   "expected_count": [
+    0,
+    1
+   ],
+   "call_ms": 1.32,
+   "trapping_length_s": 0.8
+  },
+  "notify-down-twice-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "call_ms": 1.32,
+   "trapping_length_s": 0.8
+  },
+  "items-batches2": {
+   "outcome": "recovered",
+   "recovery_rate": 0.974,
+   "repeats": 30,
+   "expected_count": [
+    27,
+    30
+   ],
+   "mean_ms": 8.046,
+   "base_ms": 1.933,
+   "per_item_ms": 0.4977,
+   "batch": 337,
+   "chance_full_batch_fits": 0.971
+  },
+  "items-batches15": {
+   "outcome": "mixed",
+   "recovery_rate": 0.731,
+   "repeats": 30,
+   "expected_count": [
+    17,
+    26
+   ],
+   "mean_ms": 8.046,
+   "base_ms": 1.933,
+   "per_item_ms": 0.4977,
+   "batch": 337,
+   "chance_full_batch_fits": 0.971
+  },
+  "items-batches50": {
+   "outcome": "mixed",
+   "recovery_rate": 0.26,
+   "repeats": 30,
+   "expected_count": [
+    3,
+    13
+   ],
+   "mean_ms": 8.046,
+   "base_ms": 1.933,
+   "per_item_ms": 0.4977,
+   "batch": 337,
+   "chance_full_batch_fits": 0.971
+  },
+  "items-batches50-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "mean_ms": 8.046,
+   "base_ms": 1.933,
+   "per_item_ms": 0.4977,
+   "batch": 337,
+   "chance_full_batch_fits": 0.971
+  }
+ }
+}
