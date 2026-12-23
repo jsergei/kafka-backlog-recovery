@@ -1,0 +1,437 @@
+{
+ "inputs": "results/apps-times.json and params-aws.json",
+ "cases": {
+  "orders-lock-half": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "client-3": 1.0,
+    "client-1": 1.0,
+    "client-4": 1.0,
+    "client-2": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ]
+  },
+  "orders-lock-twice": {
+   "outcome": "stuck",
+   "recovery_rate": 0.0,
+   "rate_by_machine": {
+    "client-3": 0.0,
+    "client-1": 0.0,
+    "client-4": 0.0,
+    "client-2": 0.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    0,
+    1
+   ]
+  },
+  "orders-lock-twice-smaller-batch": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "client-3": 1.0,
+    "client-1": 1.0,
+    "client-4": 1.0,
+    "client-2": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ]
+  },
+  "orders-lock-twice-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "client-3": 1.0,
+    "client-1": 1.0,
+    "client-4": 1.0,
+    "client-2": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ]
+  },
+  "notify-down-half": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "all": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "call_ms": 1.294,
+   "trapping_length_s": 0.96
+  },
+  "notify-down-twice": {
+   "outcome": "stuck",
+   "recovery_rate": 0.0,
+   "rate_by_machine": {
+    "all": 0.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    0,
+    1
+   ],
+   "call_ms": 1.294,
+   "trapping_length_s": 0.96
+  },
+  "notify-down-twice-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 1.0,
+   "rate_by_machine": {
+    "all": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ],
+   "call_ms": 1.294,
+   "trapping_length_s": 0.96
+  },
+  "items-batches2": {
+   "outcome": "recovered",
+   "recovery_rate": 0.961,
+   "rate_by_machine": {
+    "client-4": 0.984,
+    "client-3": 0.956,
+    "client-2": 0.956,
+    "client-1": 0.948
+   },
+   "repeats": 30,
+   "expected_count": [
+    26,
+    30
+   ],
+   "calibration": {
+    "client-4": {
+     "mean_ms": 5.05,
+     "batch": 500,
+     "fixed_ms": 2.407,
+     "per_item_ms": 0.0666,
+     "connections": 57,
+     "speeds": [
+      0.848,
+      0.851,
+      0.859,
+      0.872,
+      0.875,
+      0.883,
+      0.886,
+      0.887,
+      0.888,
+      0.903,
+      0.908,
+      0.908,
+      0.937,
+      0.937,
+      0.944,
+      0.946,
+      0.948,
+      0.955,
+      0.969,
+      0.971,
+      0.976,
+      0.977,
+      0.986,
+      0.993,
+      0.994,
+      0.997,
+      0.998,
+      1.004,
+      1.006,
+      1.016,
+      1.02,
+      1.022,
+      1.029,
+      1.03,
+      1.032,
+      1.033,
+      1.038,
+      1.039,
+      1.039,
+      1.045,
+      1.046,
+      1.047,
+      1.049,
+      1.05,
+      1.059,
+      1.068,
+      1.074,
+      1.077,
+      1.077,
+      1.103,
+      1.115,
+      1.118,
+      1.127,
+      1.137,
+      1.159,
+      1.165,
+      1.176
+     ],
+     "chance_full_batch_fits": 0.994
+    },
+    "client-3": {
+     "mean_ms": 11.795,
+     "batch": 223,
+     "fixed_ms": 2.861,
+     "per_item_ms": 0.2211,
+     "connections": 57,
+     "speeds": [
+      0.939,
+      0.942,
+      0.962,
+      0.962,
+      0.966,
+      0.971,
+      0.973,
+      0.974,
+      0.975,
+      0.977,
+      0.977,
+      0.978,
+      0.979,
+      0.98,
+      0.981,
+      0.981,
+      0.983,
+      0.985,
+      0.987,
+      0.989,
+      0.989,
+      0.99,
+      0.992,
+      0.993,
+      0.993,
+      0.995,
+      0.997,
+      1.0,
+      1.001,
+      1.006,
+      1.006,
+      1.006,
+      1.009,
+      1.01,
+      1.01,
+      1.01,
+      1.011,
+      1.012,
+      1.013,
+      1.014,
+      1.014,
+      1.014,
+      1.019,
+      1.02,
+      1.021,
+      1.021,
+      1.026,
+      1.026,
+      1.026,
+      1.031,
+      1.031,
+      1.033,
+      1.034,
+      1.037,
+      1.037,
+      1.04,
+      1.04
+     ],
+     "chance_full_batch_fits": 0.969
+    },
+    "client-2": {
+     "mean_ms": 5.855,
+     "batch": 466,
+     "fixed_ms": 2.308,
+     "per_item_ms": 0.088,
+     "connections": 57,
+     "speeds": [
+      0.891,
+      0.893,
+      0.914,
+      0.916,
+      0.922,
+      0.925,
+      0.933,
+      0.939,
+      0.94,
+      0.94,
+      0.94,
+      0.942,
+      0.942,
+      0.958,
+      0.96,
+      0.963,
+      0.972,
+      0.973,
+      0.975,
+      0.975,
+      0.979,
+      0.981,
+      0.981,
+      0.981,
+      0.986,
+      0.986,
+      0.987,
+      0.999,
+      1.002,
+      1.002,
+      1.004,
+      1.005,
+      1.005,
+      1.006,
+      1.024,
+      1.025,
+      1.031,
+      1.034,
+      1.035,
+      1.039,
+      1.042,
+      1.042,
+      1.043,
+      1.052,
+      1.054,
+      1.055,
+      1.057,
+      1.058,
+      1.064,
+      1.067,
+      1.069,
+      1.074,
+      1.078,
+      1.078,
+      1.084,
+      1.09,
+      1.095
+     ],
+     "chance_full_batch_fits": 0.966
+    },
+    "client-1": {
+     "mean_ms": 5.831,
+     "batch": 467,
+     "fixed_ms": 2.652,
+     "per_item_ms": 0.0796,
+     "connections": 57,
+     "speeds": [
+      0.885,
+      0.886,
+      0.905,
+      0.924,
+      0.924,
+      0.931,
+      0.939,
+      0.942,
+      0.946,
+      0.948,
+      0.949,
+      0.952,
+      0.952,
+      0.954,
+      0.957,
+      0.957,
+      0.962,
+      0.963,
+      0.965,
+      0.967,
+      0.969,
+      0.969,
+      0.973,
+      0.977,
+      0.986,
+      0.987,
+      0.989,
+      0.993,
+      1.001,
+      1.003,
+      1.014,
+      1.014,
+      1.016,
+      1.02,
+      1.021,
+      1.024,
+      1.026,
+      1.026,
+      1.031,
+      1.031,
+      1.034,
+      1.037,
+      1.04,
+      1.046,
+      1.048,
+      1.049,
+      1.055,
+      1.055,
+      1.076,
+      1.077,
+      1.08,
+      1.082,
+      1.086,
+      1.092,
+      1.094,
+      1.095,
+      1.137
+     ],
+     "chance_full_batch_fits": 0.972
+    }
+   }
+  },
+  "items-batches15": {
+   "outcome": "mixed",
+   "recovery_rate": 0.75,
+   "rate_by_machine": {
+    "client-4": 0.888,
+    "client-3": 0.62,
+    "client-2": 0.748,
+    "client-1": 0.744
+   },
+   "repeats": 30,
+   "expected_count": [
+    18,
+    27
+   ]
+  },
+  "items-batches50": {
+   "outcome": "mixed",
+   "recovery_rate": 0.592,
+   "rate_by_machine": {
+    "client-4": 0.852,
+    "client-3": 0.28,
+    "client-2": 0.616,
+    "client-1": 0.62
+   },
+   "repeats": 30,
+   "expected_count": [
+    12,
+    23
+   ]
+  },
+  "items-batches50-guard": {
+   "outcome": "recovered",
+   "recovery_rate": 0.999,
+   "rate_by_machine": {
+    "client-4": 0.996,
+    "client-3": 1.0,
+    "client-2": 1.0,
+    "client-1": 1.0
+   },
+   "repeats": 10,
+   "expected_count": [
+    9,
+    10
+   ]
+  }
+ }
+}

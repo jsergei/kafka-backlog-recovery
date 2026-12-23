@@ -1,0 +1,199 @@
+{
+ "about": "Calibration of the three applications on AWS. Inputs of the model, not outcomes.",
+ "defaults": {
+  "protocol": "classic",
+  "record_bytes": 200,
+  "database": true,
+  "warmup_s": 10
+ },
+ "cases": [
+  {
+   "id": "apps-control-times-orders",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured",
+    "reconnect_every": 500
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 5000
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 240,
+   "settle_s": 0,
+   "repeats": 12
+  },
+  {
+   "id": "apps-control-times-notify",
+   "consumers": 1,
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 5000
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 240,
+   "settle_s": 0,
+   "repeats": 12
+  },
+  {
+   "id": "apps-control-times-items",
+   "consumers": 1,
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200,
+    "reconnect_every": 300
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 6000
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 240,
+   "settle_s": 0,
+   "repeats": 12
+  },
+  {
+   "id": "startup-down0.5",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 0.5
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down1",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 1
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down1.5",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 1.5
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down2",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 2
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down3",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 3
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down4",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 4
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down5",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 5
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down6",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 6
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down8",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 8
+   },
+   "observe_s": 15,
+   "repeats": 1
+  },
+  {
+   "id": "startup-down20",
+   "work": {
+    "times": "steady",
+    "mean_ms": 1
+   },
+   "disturbance": {
+    "type": "kill",
+    "seconds": 20
+   },
+   "observe_s": 15,
+   "repeats": 1
+  }
+ ]
+}
