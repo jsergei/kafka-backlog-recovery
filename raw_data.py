@@ -129,7 +129,11 @@ def rebuild(folder):
                     differ.append(f"{r['id']} #{r['repeat']}: {', '.join(wrong)}")
                 new.append({**r, **{k: got[k] for k in r if k in got}})
             (work / "results" / f"{block}.jsonl").write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in new))
-            shutil.rmtree(pathlib.Path(tmp) / "runs" / block)
+            if block == "apps-calibration":
+                (work / "runs").mkdir()
+                shutil.move(pathlib.Path(tmp) / "runs" / block, work / "runs" / block)
+            else:
+                shutil.rmtree(pathlib.Path(tmp) / "runs" / block)
             print(f"{block}: {len(saved)} result lines rebuilt from the raw logs, {len(differ)} differ from the saved ones")
             print("\n".join("  " + x for x in differ[:5]), end="\n" if differ else "")
             bad += len(differ)
@@ -142,6 +146,12 @@ def rebuild(folder):
                 same = json.loads(f.read_text())["cases"] == before
                 print(f"{block}: predictions repeated,", "the same" if same else "DIFFERENT")
                 bad += not same
+        if (work / "predictions/apps.json").exists():                 # settings and predictions of the applications, from the raw calibration
+            saved = {f: json.loads((ROOT / f).read_text()) for f in ("results/apps-times.json", "cases/apps.json", "predictions/apps.json")}
+            steps = [run("apps.py", x).returncode for x in ("times", "plan")]
+            same = not any(steps) and all(json.loads((work / f).read_text()) == x for f, x in saved.items())
+            print("apps: settings and predictions repeated from the calibration,", "the same" if same else "DIFFERENT")
+            bad += not same
         for kind, scripts in (("aws", TABLES), ("exploratory", EXPLORATORY)):
             for s in scripts:
                 if s[0] == "compare.py" and not (work / "results" / f"{s[1]}.jsonl").exists():
