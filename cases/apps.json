@@ -1,0 +1,1343 @@
+{
+ "about": "The three real applications on AWS. Settings follow from each machine's own calibration by the rules in apps.py.",
+ "defaults": {
+  "protocol": "classic",
+  "record_bytes": 200,
+  "database": true,
+  "warmup_s": 10
+ },
+ "cases": [
+  {
+   "id": "apps-control-orders",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 1500
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 120,
+   "settle_s": 0,
+   "repeats": 10,
+   "by_machine": {
+    "client-10": {
+     "expect_ms": {
+      "fixed": 2.84195,
+      "per_item": 0.0,
+      "low": 0.899,
+      "high": 1.051,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "expect_ms": {
+      "fixed": 2.80321,
+      "per_item": 0.0,
+      "low": 0.917,
+      "high": 1.019,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "expect_ms": {
+      "fixed": 3.33789,
+      "per_item": 0.0,
+      "low": 0.905,
+      "high": 1.054,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-8": {
+     "expect_ms": {
+      "fixed": 2.75029,
+      "per_item": 0.0,
+      "low": 0.739,
+      "high": 1.068,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "expect_ms": {
+      "fixed": 3.40373,
+      "per_item": 0.0,
+      "low": 0.948,
+      "high": 1.049,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "expect_ms": {
+      "fixed": 2.89541,
+      "per_item": 0.0,
+      "low": 0.966,
+      "high": 1.042,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "expect_ms": {
+      "fixed": 2.95057,
+      "per_item": 0.0,
+      "low": 0.949,
+      "high": 1.049,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "expect_ms": {
+      "fixed": 2.80287,
+      "per_item": 0.0,
+      "low": 0.806,
+      "high": 1.028,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "expect_ms": {
+      "fixed": 3.3625,
+      "per_item": 0.0,
+      "low": 0.957,
+      "high": 1.055,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "expect_ms": {
+      "fixed": 3.53519,
+      "per_item": 0.0,
+      "low": 0.944,
+      "high": 1.035,
+      "connections": 81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "apps-control-notify",
+   "consumers": 1,
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 1500
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 120,
+   "settle_s": 0,
+   "repeats": 10,
+   "by_machine": {
+    "client-3": {
+     "expect_ms": {
+      "fixed": 7.1193,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "expect_ms": {
+      "fixed": 7.12268,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "expect_ms": {
+      "fixed": 7.12187,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-8": {
+     "expect_ms": {
+      "fixed": 7.12142,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "expect_ms": {
+      "fixed": 7.12129,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "expect_ms": {
+      "fixed": 7.11929,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "expect_ms": {
+      "fixed": 7.12268,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-10": {
+     "expect_ms": {
+      "fixed": 7.11807,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "expect_ms": {
+      "fixed": 7.12251,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "expect_ms": {
+      "fixed": 7.12219,
+      "per_item": 0.0,
+      "low": 1.0,
+      "high": 1.0,
+      "connections": 3
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "apps-control-items",
+   "consumers": 1,
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "disturbance": {
+    "type": "backlog",
+    "records": 2000
+   },
+   "poll_limit_ms": 600000,
+   "rate_per_consumer": 0.2,
+   "observe_s": 120,
+   "settle_s": 0,
+   "repeats": 10,
+   "by_machine": {
+    "client-8": {
+     "expect_ms": {
+      "fixed": 1.97679,
+      "per_item": 0.06949,
+      "low": 0.853,
+      "high": 1.26,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "expect_ms": {
+      "fixed": 2.64337,
+      "per_item": 0.070137,
+      "low": 0.86,
+      "high": 1.176,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-10": {
+     "expect_ms": {
+      "fixed": 2.22019,
+      "per_item": 0.090824,
+      "low": 0.844,
+      "high": 1.121,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "expect_ms": {
+      "fixed": 3.12666,
+      "per_item": 0.233932,
+      "low": 0.969,
+      "high": 1.028,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "expect_ms": {
+      "fixed": 2.66603,
+      "per_item": 0.254525,
+      "low": 0.877,
+      "high": 1.436,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "expect_ms": {
+      "fixed": 2.46857,
+      "per_item": 0.07475,
+      "low": 0.756,
+      "high": 1.192,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "expect_ms": {
+      "fixed": 2.83381,
+      "per_item": 0.25852,
+      "low": 0.913,
+      "high": 1.088,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "expect_ms": {
+      "fixed": 2.20201,
+      "per_item": 0.102967,
+      "low": 0.889,
+      "high": 1.069,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "expect_ms": {
+      "fixed": 2.209,
+      "per_item": 0.108137,
+      "low": 0.884,
+      "high": 1.151,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "expect_ms": {
+      "fixed": 2.90902,
+      "per_item": 0.266497,
+      "low": 0.9,
+      "high": 1.086,
+      "connections": 57
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "orders-lock-half",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "repeats": 10,
+   "guard_share": 0,
+   "by_machine": {
+    "client-10": {
+     "poll_limit_ms": 1184,
+     "rate_per_consumer": 211.12,
+     "observe_s": 71,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 1.0
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.04,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 0.98
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "poll_limit_ms": 1391,
+     "rate_per_consumer": 179.75,
+     "observe_s": 83,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 1.16
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-8": {
+     "poll_limit_ms": 1146,
+     "rate_per_consumer": 218.16,
+     "observe_s": 69,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 0.95
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "poll_limit_ms": 1418,
+     "rate_per_consumer": 176.28,
+     "observe_s": 85,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 1.2
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "poll_limit_ms": 1206,
+     "rate_per_consumer": 207.22,
+     "observe_s": 72,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 1.02
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "poll_limit_ms": 1229,
+     "rate_per_consumer": 203.35,
+     "observe_s": 74,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 1.03
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.07,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 0.98
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "poll_limit_ms": 1401,
+     "rate_per_consumer": 178.44,
+     "observe_s": 84,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 1.18
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "poll_limit_ms": 1473,
+     "rate_per_consumer": 169.72,
+     "observe_s": 88,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 1.24
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "orders-lock-twice",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "repeats": 10,
+   "guard_share": 0,
+   "by_machine": {
+    "client-10": {
+     "poll_limit_ms": 1184,
+     "rate_per_consumer": 211.12,
+     "observe_s": 71,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.0
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.04,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "poll_limit_ms": 1391,
+     "rate_per_consumer": 179.75,
+     "observe_s": 83,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.64
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-8": {
+     "poll_limit_ms": 1146,
+     "rate_per_consumer": 218.16,
+     "observe_s": 69,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.8
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "poll_limit_ms": 1418,
+     "rate_per_consumer": 176.28,
+     "observe_s": 85,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.8
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "poll_limit_ms": 1206,
+     "rate_per_consumer": 207.22,
+     "observe_s": 72,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.08
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "poll_limit_ms": 1229,
+     "rate_per_consumer": 203.35,
+     "observe_s": 74,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.12
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.07,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "poll_limit_ms": 1401,
+     "rate_per_consumer": 178.44,
+     "observe_s": 84,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.72
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "poll_limit_ms": 1473,
+     "rate_per_consumer": 169.72,
+     "observe_s": 88,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.96
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "orders-lock-twice-smaller-batch",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "repeats": 10,
+   "guard_share": 0,
+   "by_machine": {
+    "client-10": {
+     "poll_limit_ms": 1184,
+     "rate_per_consumer": 211.12,
+     "observe_s": 71,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.0
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.04,
+     "observe_s": 70,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "poll_limit_ms": 1391,
+     "rate_per_consumer": 179.75,
+     "observe_s": 83,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.64
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-8": {
+     "poll_limit_ms": 1146,
+     "rate_per_consumer": 218.16,
+     "observe_s": 69,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.8
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "poll_limit_ms": 1418,
+     "rate_per_consumer": 176.28,
+     "observe_s": 85,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.8
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "poll_limit_ms": 1206,
+     "rate_per_consumer": 207.22,
+     "observe_s": 72,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.08
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "poll_limit_ms": 1229,
+     "rate_per_consumer": 203.35,
+     "observe_s": 74,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.12
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.07,
+     "observe_s": 70,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "poll_limit_ms": 1401,
+     "rate_per_consumer": 178.44,
+     "observe_s": 84,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.72
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "poll_limit_ms": 1473,
+     "rate_per_consumer": 169.72,
+     "observe_s": 88,
+     "max_poll_records": 333,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.96
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "orders-lock-twice-guard",
+   "consumers": 3,
+   "work": {
+    "app": "orders",
+    "times": "measured"
+   },
+   "repeats": 10,
+   "guard_share": 0.7,
+   "by_machine": {
+    "client-10": {
+     "poll_limit_ms": 1184,
+     "rate_per_consumer": 211.12,
+     "observe_s": 71,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.0
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.04,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "poll_limit_ms": 1391,
+     "rate_per_consumer": 179.75,
+     "observe_s": 83,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.64
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-8": {
+     "poll_limit_ms": 1146,
+     "rate_per_consumer": 218.16,
+     "observe_s": 69,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.8
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "poll_limit_ms": 1418,
+     "rate_per_consumer": 176.28,
+     "observe_s": 85,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.8
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "poll_limit_ms": 1206,
+     "rate_per_consumer": 207.22,
+     "observe_s": 72,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.08
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "poll_limit_ms": 1229,
+     "rate_per_consumer": 203.35,
+     "observe_s": 74,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.12
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "poll_limit_ms": 1168,
+     "rate_per_consumer": 214.07,
+     "observe_s": 70,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 3.92
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "poll_limit_ms": 1401,
+     "rate_per_consumer": 178.44,
+     "observe_s": 84,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.72
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "poll_limit_ms": 1473,
+     "rate_per_consumer": 169.72,
+     "observe_s": 88,
+     "max_poll_records": 500,
+     "disturbance": {
+      "type": "lock",
+      "seconds": 4.96
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "notify-down-half",
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "poll_limit_ms": 3000,
+   "rate_per_consumer": 84.0,
+   "observe_s": 100,
+   "repeats": 10,
+   "guard_share": 0,
+   "disturbance": {
+    "type": "kill",
+    "seconds": 0.44
+   }
+  },
+  {
+   "id": "notify-down-twice",
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "poll_limit_ms": 3000,
+   "rate_per_consumer": 84.0,
+   "observe_s": 100,
+   "repeats": 10,
+   "guard_share": 0,
+   "disturbance": {
+    "type": "kill",
+    "seconds": 1.76
+   }
+  },
+  {
+   "id": "notify-down-twice-guard",
+   "work": {
+    "app": "notify",
+    "times": "measured",
+    "calls_per_s": 140,
+    "burst": 10
+   },
+   "poll_limit_ms": 3000,
+   "rate_per_consumer": 84.0,
+   "observe_s": 100,
+   "repeats": 10,
+   "guard_share": 0.7,
+   "disturbance": {
+    "type": "kill",
+    "seconds": 1.76
+   }
+  },
+  {
+   "id": "items-batches2",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "poll_limit_ms": 3000,
+   "observe_s": 600,
+   "stall_s": 65,
+   "repeats": 30,
+   "guard_share": 0,
+   "by_machine": {
+    "client-8": {
+     "max_poll_records": 537,
+     "rate_per_consumer": 166.482,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 1.68
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "max_poll_records": 481,
+     "rate_per_consumer": 146.931,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 1.8
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-10": {
+     "max_poll_records": 458,
+     "rate_per_consumer": 135.833,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 2.02
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "max_poll_records": 208,
+     "rate_per_consumer": 63.641,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 1.79
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "max_poll_records": 177,
+     "rate_per_consumer": 61.546,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 0.82
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "max_poll_records": 474,
+     "rate_per_consumer": 145.718,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 1.75
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "max_poll_records": 190,
+     "rate_per_consumer": 60.053,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 1.53
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "max_poll_records": 432,
+     "rate_per_consumer": 125.758,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 2.15
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "max_poll_records": 407,
+     "rate_per_consumer": 121.903,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 1.96
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "max_poll_records": 184,
+     "rate_per_consumer": 58.546,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 1.48
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "items-batches15",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "poll_limit_ms": 3000,
+   "observe_s": 600,
+   "stall_s": 65,
+   "repeats": 30,
+   "guard_share": 0,
+   "by_machine": {
+    "client-8": {
+     "max_poll_records": 537,
+     "rate_per_consumer": 166.482,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 10.91
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "max_poll_records": 481,
+     "rate_per_consumer": 146.931,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 11.09
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-10": {
+     "max_poll_records": 458,
+     "rate_per_consumer": 135.833,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 11.47
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "max_poll_records": 208,
+     "rate_per_consumer": 63.641,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 11.07
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "max_poll_records": 177,
+     "rate_per_consumer": 61.546,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 9.58
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "max_poll_records": 474,
+     "rate_per_consumer": 145.718,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 11.01
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "max_poll_records": 190,
+     "rate_per_consumer": 60.053,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 10.67
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "max_poll_records": 432,
+     "rate_per_consumer": 125.758,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 11.71
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "max_poll_records": 407,
+     "rate_per_consumer": 121.903,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 11.34
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "max_poll_records": 184,
+     "rate_per_consumer": 58.546,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 10.59
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "items-batches50",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "poll_limit_ms": 3000,
+   "observe_s": 600,
+   "stall_s": 65,
+   "repeats": 30,
+   "guard_share": 0,
+   "by_machine": {
+    "client-8": {
+     "max_poll_records": 537,
+     "rate_per_consumer": 166.482,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 33.48
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "max_poll_records": 481,
+     "rate_per_consumer": 146.931,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 34.0
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-10": {
+     "max_poll_records": 458,
+     "rate_per_consumer": 135.833,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 35.06
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "max_poll_records": 208,
+     "rate_per_consumer": 63.641,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 33.94
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "max_poll_records": 177,
+     "rate_per_consumer": 61.546,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 29.7
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "max_poll_records": 474,
+     "rate_per_consumer": 145.718,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 33.78
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "max_poll_records": 190,
+     "rate_per_consumer": 60.053,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 32.81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "max_poll_records": 432,
+     "rate_per_consumer": 125.758,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 35.74
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "max_poll_records": 407,
+     "rate_per_consumer": 121.903,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 34.7
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "max_poll_records": 184,
+     "rate_per_consumer": 58.546,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 32.59
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  },
+  {
+   "id": "items-batches50-guard",
+   "work": {
+    "app": "items",
+    "times": "measured",
+    "items_median": 20,
+    "items_sigma": 1.2,
+    "items_most": 1200
+   },
+   "poll_limit_ms": 3000,
+   "observe_s": 600,
+   "stall_s": 65,
+   "repeats": 10,
+   "guard_share": 0.7,
+   "by_machine": {
+    "client-8": {
+     "max_poll_records": 537,
+     "rate_per_consumer": 166.482,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 33.48
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-9": {
+     "max_poll_records": 481,
+     "rate_per_consumer": 146.931,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 34.0
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-10": {
+     "max_poll_records": 458,
+     "rate_per_consumer": 135.833,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 35.06
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-6": {
+     "max_poll_records": 208,
+     "rate_per_consumer": 63.641,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 33.94
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-7": {
+     "max_poll_records": 177,
+     "rate_per_consumer": 61.546,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 29.7
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-3": {
+     "max_poll_records": 474,
+     "rate_per_consumer": 145.718,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 33.78
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-4": {
+     "max_poll_records": 190,
+     "rate_per_consumer": 60.053,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 32.81
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-2": {
+     "max_poll_records": 432,
+     "rate_per_consumer": 125.758,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 35.74
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-5": {
+     "max_poll_records": 407,
+     "rate_per_consumer": 121.903,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 34.7
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    },
+    "client-1": {
+     "max_poll_records": 184,
+     "rate_per_consumer": 58.546,
+     "disturbance": {
+      "type": "kill",
+      "seconds": 32.59
+     },
+     "calibrated_on": "2026-12-22T17:29-0800"
+    }
+   }
+  }
+ ]
+}
