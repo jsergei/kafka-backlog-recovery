@@ -5,7 +5,7 @@ too large to finish within `max.poll.interval.ms`, is removed before its progres
 records for ever. The code predicts which disturbances a setup survives and tests the predictions on real Kafka.
 
 **Only the AWS runs support the paper's conclusions.** They are the blocks `aws`, `aws2` and `apps`, with their rules in
-`predictions/aws-rules.md`. The laptop runs came first and are exploratory: the hypotheses and the model were formed on them.
+`predictions/aws-rules.md` and `predictions/apps-rules.md`. The laptop runs came first and are exploratory: the hypotheses and the model were formed on them.
 
 ## Check the results
 
