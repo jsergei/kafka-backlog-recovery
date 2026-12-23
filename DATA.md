@@ -130,4 +130,5 @@ Result lines of the round from public reports have these fields besides the firs
 | `lag_15`, `lag_45`, `lag_75`, `lag_90` | p3: mean records waiting over minutes 15 to 20, 40 to 45, 75 to 80 and 85 to 90 after the alert |
 | `rebalances_last_15`, `stable` | p3 strong case: changes of the group after minute 75, and the verdict |
 | `others_most_waiting`, `others_behind_s` | p2: the most records waiting on one of the other partitions, and seconds in which one of them had more than 60 s of arrivals waiting |
+| `lost` | batches not saved. Not meaningful with automatic saving (p3 without the guard): it saves every 5 s at most, so a small batch often counts as lost here although it is saved a moment later. The verdicts use full batches only |
 | `batch_log` | seconds at the end, consumer, records, records handled, seconds of work, saved or not, partitions; batches of 50 records or more and every lost one, the first 1,500 |
