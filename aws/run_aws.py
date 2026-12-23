@@ -333,7 +333,7 @@ def run(path, release=False):
     sessions = json.loads(env.read_text())["sessions"] if env.exists() else []
     sessions.append({"machines_started": session, "runs_started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "code": code, "copies": 3, "runs_at_a_time_per_client": 1, "client_library_sha256": libraries, "machines": facts})
     env.write_text(json.dumps({"sessions": sessions}, indent=1) + "\n")
-    kind = lambda case: "database" if case.get("database") else case.get("machine", "arm")
+    kind = lambda case: case["machine"] if case.get("machine") in ("big", "small") else "database" if case.get("database") else case.get("machine", "arm")
     for m in clients:
         m["serves"] = [m["slot"]] if "slot" in m else [m["kind"]] + ["database"] * any(d["name"] == m["name"].replace("client", "database") for d in machines if d["role"] == "database")
     controls = [x for x in todo if "-control-" in x[0]["id"]]  # repeat i runs on client i of its kind, then round again
