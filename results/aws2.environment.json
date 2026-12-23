@@ -1,0 +1,342 @@
+{
+ "sessions": [
+  {
+   "machines_started": "2026-12-22T15:17-0800",
+   "runs_started": "2026-12-22T15:24:53-0800",
+   "code": "0785408",
+   "copies": 3,
+   "runs_at_a_time_per_client": 1,
+   "client_library_sha256": {
+    "4.3.2": "f6065b051657ad7553f5ce0c9fd72c6d8898e3e1cdf3a7987622dd66afb4cbec",
+    "4.3.2-kafka21808": "ddcf63bba94087c1ae942c30797b3c9546a79d6d9bb4a9355d6d4d86e3be9686",
+    "4.1.1": "7703c87171ebfd9ed52d77f6a3a5781d6c5410d1f3670c3c9ec856d212c6993d"
+   },
+   "machines": [
+    {
+     "name": "broker-1",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "broker-2",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "broker-3",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "broker-4",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "broker-5",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "broker-6",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-1",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-2",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-3",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-4",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-5",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-6",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-7",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-8",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-9",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-10",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-11",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-12",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-13",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-14",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-15",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-16",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-17",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-18",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-19",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-20",
+     "role": "client",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-1",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-2",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-3",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-4",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-5",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-6",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-7",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-8",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-9",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "x86-10",
+     "role": "client",
+     "type": "m7i.large",
+     "image": "ami-013b861a9a786347f",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.x86_64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    }
+   ]
+  }
+ ]
+}
