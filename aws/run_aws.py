@@ -163,15 +163,16 @@ def up(databases, until, n_clients=CLIENTS, n_x86=X86, clusters=CLUSTERS):
     if most > MAX_USD:
         sys.exit("This could cost more than MAX_USD")
     machines = launch(wanted, start_script(int(hours * 60), IDLE_MINUTES))
-    install([m for m in machines if m["role"] != "database"])
+    old = [] if databases else [OLD]                              # the applications run on 4.3.2 only
+    install([m for m in machines if m["role"] != "database"], old)
     databases_up(machines)
     state = json.loads(STATE.read_text())
     state["ends"] = ends
-    state["bootstrap"] = {v: [brokers_up([m for m in machines if m["role"] == "broker"][BROKERS * c:BROKERS * (c + 1)], v, shift) for c in range(clusters)] for v, shift in ((BASE, 0), (OLD, 100))}
+    state["bootstrap"] = {v: [brokers_up([m for m in machines if m["role"] == "broker"][BROKERS * c:BROKERS * (c + 1)], v, shift) for c in range(clusters)] for v, shift in ((BASE, 0), *((x, 100) for x in old))}
     STATE.write_text(json.dumps(state, indent=1))
 
 
-def install(machines):
+def install(machines, old):
     """Kafka's files from this computer and from Apache's archive, sent to one machine and copied from there. The test program is compiled on each machine, for each client."""
     pack = DIR / "pack.tar"
     jar = f"kafka-clients-{FIXED}.jar"
@@ -182,13 +183,14 @@ def install(machines):
         t.add((ROOT / f".build/libs-{FIXED}/{jar}").resolve(), jar)
     first, rest = machines[0], machines[1:]
     subprocess.run(["scp", *SSH[1:], str(pack), f"ec2-user@{first['public']}:pack.tar"], check=True, capture_output=True)
-    on(first, f"curl -sf -o kafka-{OLD}.tgz https://archive.apache.org/dist/kafka/{OLD}/kafka_2.13-{OLD}.tgz && echo '{RELEASES[OLD]}  kafka-{OLD}.tgz' | sha512sum -c")
+    for _ in old:
+        on(first, f"curl -sf -o kafka-{OLD}.tgz https://archive.apache.org/dist/kafka/{OLD}/kafka_2.13-{OLD}.tgz && echo '{RELEASES[OLD]}  kafka-{OLD}.tgz' | sha512sum -c")
     on(first, "nohup python3 -m http.server 8000 >/dev/null 2>&1 & sleep 1")
-    everywhere(rest, lambda m: on(m, " && ".join(f"curl -sf -o {f} http://{first['private']}:8000/{f}" for f in ("pack.tar", f"kafka-{OLD}.tgz"))))
+    everywhere(rest, lambda m: on(m, " && ".join(f"curl -sf -o {f} http://{first['private']}:8000/{f}" for f in ("pack.tar", *(f"kafka-{x}.tgz" for x in old)))))
     lib = "app/.build/libs-"
-    everywhere(machines, lambda m: on(m, f"mkdir -p {lib}{OLD} && tar xf pack.tar -C app && tar xf kafka-{OLD}.tgz -C {lib}{OLD} --strip-components=2 kafka_2.13-{OLD}/libs"
+    everywhere(machines, lambda m: on(m, "mkdir -p app && tar xf pack.tar -C app" + "".join(f" && mkdir -p {lib}{x} && tar xf kafka-{x}.tgz -C {lib}{x} --strip-components=2 kafka_2.13-{x}/libs" for x in old) +
                                          f" && cp -al {lib}{BASE} {lib}{FIXED} && rm {lib}{FIXED}/kafka-clients-*.jar && mv app/{jar} {lib}{FIXED}/"
-                                         + "".join(f" && mkdir -p app/.build/classes-{v} && javac -cp '{lib}{v}/*' -d app/.build/classes-{v} app/src/*.java" for v in (BASE, FIXED, OLD))))
+                                         + "".join(f" && mkdir -p app/.build/classes-{v} && javac -cp '{lib}{v}/*' -d app/.build/classes-{v} app/src/*.java" for v in (BASE, FIXED, *old))))
     on(first, "pkill -f http.server; true", check=False)
     say("Kafka and the test program are on all machines")
 
@@ -262,7 +264,7 @@ def run(path):
             sys.exit(f"{c['id']}: its settings come from other machines. Calibrate these first")
     everywhere(machines, lambda m: on(m, "touch alive"))
     facts = everywhere(machines, lambda m: {k: m[k] for k in ("name", "role", "type", "image", "zone")} | {"kernel": on(m, "uname -r").strip(), "java": on(m, "java -version 2>&1 | head -1").strip()})
-    libraries = {v: on(clients[0], f"sha256sum app/.build/libs-{v}/kafka-clients-*.jar").split()[0] for v in (BASE, FIXED, OLD)}
+    libraries = {v: on(clients[0], f"sha256sum app/.build/libs-{v}/kafka-clients-*.jar").split()[0] for v in (BASE, FIXED, OLD) if v == FIXED or v in state["bootstrap"]}
     env = ROOT / "results" / f"{block}.environment.json"
     sessions = json.loads(env.read_text())["sessions"] if env.exists() else []
     sessions.append({"machines_started": session, "runs_started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "code": code, "copies": 3, "runs_at_a_time_per_client": 1, "client_library_sha256": libraries, "machines": facts})
