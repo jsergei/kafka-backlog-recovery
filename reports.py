@@ -154,7 +154,7 @@ def trial(sizing_block, name):
     """Two short runs that test the machinery on AWS: a restart of a small group, and a deployment with everything that can happen in it, at a tenth of the real times. Not evidence."""
     unit, session = units(sizing_block)
     small = {"machine": "small", "consumers": 3, "partitions": 3, "rate_per_partition": 0.6667, "start_gap_s": 10, "observe_s": 900, "warmup_s": 20, "poll_limit_ms": 60000, "max_poll_records": 100, "disturbance": {"type": "down", "seconds": 180}}
-    big = {"machine": "big", "consumers": 20, "partitions": 40, "rate_per_partition": 0.75, "session_timeout_ms": 10000, "recovered_lag_s": 0, "save": "auto", "warmup_s": 20, "observe_s": 660, "poll_limit_ms": 30000, "max_poll_records": 50,
+    big = {"machine": "big", "consumers": 20, "partitions": 40, "rate_per_partition": 0.75, "session_timeout_ms": 10000, "recovered_lag_s": 0, "give_up": 0, "save": "auto", "warmup_s": 20, "observe_s": 660, "poll_limit_ms": 30000, "max_poll_records": 50,
            "disturbance": {"type": "deploy", "every_s": 4, "down_s": 2, "alert_s": 60, "scale_at_s": 120, "scale_to": 40, "fix_at_s": 330, "fix": {**FIX, "max_poll_records": 10}}}
     by = lambda kind, f: {m: {**f(works(kind, u)), "calibrated_on": session} for m, (k, u) in unit.items() if k == kind}
     save(name, "A trial of the machinery on AWS with short limits. Not evidence.", [c for c in (
@@ -175,7 +175,7 @@ def outcome_cases(unit, got, session):
     small2 = {**small1, "partitions": p2["partitions"], "rate_per_partition": round(p2["load"] / s, 4)}
     small2.pop("start_gap_s")
     out += [{"id": f"p2-spike{k}{'-guard' if g else ''}", **small2, **({"guard_share": 0.7} if g else {}), "disturbance": {"type": "spike", "records": k}} for k, g in ((300, 0), (800, 0), (800, 1))]
-    big = {"machine": "big", "consumers": p3["consumers"], "partitions": p3["partitions"], "rate_per_partition": p3["rate_per_partition"], "session_timeout_ms": 10000, "recovered_lag_s": 0, "save": "auto", "warmup_s": 60, "repeats": n}
+    big = {"machine": "big", "consumers": p3["consumers"], "partitions": p3["partitions"], "rate_per_partition": p3["rate_per_partition"], "session_timeout_ms": 10000, "recovered_lag_s": 0, "give_up": 0, "save": "auto", "warmup_s": 60, "repeats": n}
     deploy = {"type": "deploy", "every_s": 20, "down_s": 10, "alert_s": 600, "scale_at_s": 1200, "scale_to": p3["scale_to"]}
     versions = [("p3-fast", "fast", {"observe_s": 3300}, {}), ("p3-slow", "slow", {"observe_s": 6000}, {"fix_at_s": 3300, "fix": FIX}), ("p3-slow-guard", "slow", {"observe_s": 3300, "guard_share": 0.7, "save": "sync"}, {})]
     out += [{"id": i, **big, **extra, "disturbance": {**deploy, **more, "version": v}} for i, v, extra, more in versions]

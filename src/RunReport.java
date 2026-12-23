@@ -99,7 +99,7 @@ public class RunReport {
     double rate = cfg.get("rate_per_partition").asDouble() * partitions, observe = cfg.get("observe_s").asDouble();
     JsonNode dist = cfg.get("disturbance");
     String kind = dist.get("type").asText();
-    int giveUp = cfg.path("give_up").asInt(0);
+    int giveUp = kind.equals("deploy") ? 0 : cfg.path("give_up").asInt(0);
     grace = cfg.path("grace_s").asDouble(30);
     double enough = kind.equals("deploy") ? 0 : cfg.path("recovered_lag_s").asDouble(0) * rate; // a deployment is watched to the end
     if (cfg.get("work").has("app")) RealWork.prepare(cfg);

@@ -96,6 +96,16 @@ def machines_now():
     return [i for r in out["Reservations"] for i in r["Instances"]]
 
 
+def let_in(group, known=None):
+    """This computer may log in to the machines. Its address can change during a long round, so this is checked again on the way. Returns the address."""
+    me = urllib.request.urlopen("https://checkip.amazonaws.com", timeout=20).read().decode().strip()
+    if me != known:
+        aws("ec2", "authorize-security-group-ingress", "--group-id", group, "--protocol", "tcp", "--port", 22, "--cidr", f"{me}/32", check=known is None)
+        if known and known != "unknown":
+            say("the address of this computer has changed, the machines were told")
+    return me
+
+
 def network():
     """A key, and a group of machines that this computer reaches by ssh and that reach each other. Returns group and subnets."""
     DIR.mkdir(parents=True, exist_ok=True)
@@ -108,8 +118,7 @@ def network():
     offers = [{o["Location"] for o in aws("ec2", "describe-instance-type-offerings", "--location-type", "availability-zone", "--filters", f"Name=instance-type,Values={t[0]}")["InstanceTypeOfferings"]} for t in TYPES.values()]
     subnets = sorted((s for s in subnets if all(s["AvailabilityZone"] in o for o in offers)), key=lambda s: s["AvailabilityZone"])[:3]
     group = aws("ec2", "create-security-group", "--group-name", NAME, "--description", "backlog recovery test", "--vpc-id", vpc, "--tag-specifications", f"ResourceType=security-group,Tags=[{{{TAG}}}]")["GroupId"]
-    me = urllib.request.urlopen("https://checkip.amazonaws.com", timeout=20).read().decode().strip()
-    aws("ec2", "authorize-security-group-ingress", "--group-id", group, "--protocol", "tcp", "--port", 22, "--cidr", f"{me}/32")
+    let_in(group)
     aws("ec2", "authorize-security-group-ingress", "--group-id", group, "--protocol", "all", "--source-group", group)
     return group, subnets
 
@@ -344,8 +353,10 @@ def run(path, release=False):
     say(f"{len(todo)} runs on {len(clients)} clients, code {code}")
 
     def heartbeat():  # machines that hear nothing for IDLE_MINUTES remove themselves
+        group, address = aws("ec2", "describe-security-groups", "--filters", f"Name=tag:Project,Values={NAME}")["SecurityGroups"][0]["GroupId"], "unknown"
         while not over.wait(240):
             try:
+                address = let_in(group, address)
                 machines = [m for m in state["machines"] if "ended" not in m]
                 loads = everywhere(machines, lambda m: on(m, "touch alive; cat /proc/loadavg", check=False, timeout=60).split()[:2])
                 with open(raw / "machine-load.jsonl", "a") as g:
