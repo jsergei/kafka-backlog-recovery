@@ -1,0 +1,44 @@
+{
+ "about": "Lookup times with a first guess of the table sizes. Inputs, not outcomes.",
+ "defaults": {
+  "protocol": "classic",
+  "save": "sync",
+  "poll_limit_ms": 300000,
+  "heartbeat_ms": 3000,
+  "session_timeout_ms": 45000,
+  "max_poll_records": 500,
+  "auto_commit_interval_ms": 5000,
+  "record_bytes": 200,
+  "warmup_s": 120,
+  "settle_s": 5,
+  "recovered_lag_s": 10,
+  "give_up": 3,
+  "database": true
+ },
+ "cases": [
+  {
+   "id": "size-old-20-control-big",
+   "machine": "big",
+   "consumers": 20,
+   "partitions": 40,
+   "rate_per_partition": 0,
+   "poll_limit_ms": 1800000,
+   "recovered_lag_s": 0,
+   "warmup_s": 0,
+   "observe_s": 890,
+   "disturbance": {
+    "type": "none",
+    "records": 40
+   },
+   "repeats": 1,
+   "work": {
+    "app": "lookup",
+    "times": "measured",
+    "lookup_rows": [
+     473000,
+     473000
+    ]
+   }
+  }
+ ]
+}
