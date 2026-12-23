@@ -249,7 +249,7 @@ def plan():
         pool = [(a + b * line_items(rng)) * rng.choice(left) / 1000 for _ in range(200000)]
         s = mean(pool)
         fit = lambda n: mean(sum(r2.choices(pool, k=n)) * r2.choice(speeds) <= LIMIT + longest for _ in range(4000))
-        low, high = 10, 501
+        low, high = 10, 3001
         while high - low > 1:
             mid = (low + high) // 2
             low, high = (mid, high) if fit(mid) >= 0.97 else (low, mid)
