@@ -1,0 +1,62 @@
+{
+ "sessions": [
+  {
+   "machines_started": "2026-12-22T20:02-0800",
+   "runs_started": "2026-12-22T20:04:17-0800",
+   "code": "59e9474",
+   "copies": 3,
+   "runs_at_a_time_per_client": 1,
+   "client_library_sha256": {
+    "4.3.2": "f6065b051657ad7553f5ce0c9fd72c6d8898e3e1cdf3a7987622dd66afb4cbec",
+    "4.3.2-kafka21808": "ddcf63bba94087c1ae942c30797b3c9546a79d6d9bb4a9355d6d4d86e3be9686"
+   },
+   "machines": [
+    {
+     "name": "broker-1",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "broker-2",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2b",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "broker-3",
+     "role": "broker",
+     "type": "m7g.large",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2c",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "client-1",
+     "role": "client",
+     "type": "c7g.2xlarge",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    {
+     "name": "database-1",
+     "role": "database",
+     "type": "c7g.8xlarge",
+     "image": "ami-0d89a552bc82e5bc8",
+     "zone": "us-west-2a",
+     "kernel": "6.18.65-135.196.amzn2023.aarch64",
+     "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    }
+   ]
+  }
+ ]
+}
