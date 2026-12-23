@@ -11,3 +11,5 @@ Not evidence. They came before the calibration that counts, to find faults in th
 | 3 | 2 | The whole deployment at a tenth of the real limits and batches: 126 consumers removed, against 132 to 175 in the simulation, and the lag 5% to 20% below the simulated one until the mitigation and falling after it. Nothing was changed after this trial. |
 
 The trials cost about $1.15 at list price.
+
+The result line of the deployment in trial 1 was worked out again from its raw logs on 23 December, because the way of judging the lag had changed after that trial.
