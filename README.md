@@ -76,7 +76,7 @@ The round built from public reports needs larger machines and about 9 hours. The
 | `src/BatchGuard.java` | reusable guard: ends a batch at a share of the poll limit and saves what was done |
 | `src/RealWork.java`, `apps.py` | the three real applications, and their calibration, settings and predictions |
 | `src/RunReport.java`, `reports.py`, `groupsim.py` | the round built from public reports: one run of a whole group, its calibration, settings and predictions, and the simulation of a group |
-| `reports_after.py` | why one case of that round missed its prediction; added after the runs, changes no prediction |
+| `reports_after.py` | why one case of that round missed its prediction, and why the mild deployment is weaker than its verdict; added after the runs, changes no prediction |
 | `apps_after.py` | tables of the applications, and the reason for two missed cases; added after the runs, changes no prediction |
 | `aws_tables.py`, `aws_params.py` | tables from the AWS runs alone, each round by itself and pooled; the inputs measured on AWS |
 | `raw_data.py`, `DATA.md` | from raw logs to every table, and what every field means |
