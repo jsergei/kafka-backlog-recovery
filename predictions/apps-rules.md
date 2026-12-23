@@ -4,7 +4,7 @@ Written before the calibration that counts, and pushed before it starts. The rul
 
 ## Order of work
 
-1. Calibration, `cases/apps-calibration.json`, 120 runs. Every client machine runs each application three times against a large backlog with a limit of ten minutes, each time with new connections. The first 500 records of each consumer are left out. The time to the first batch after a stop is measured at 10 lengths of stop, 3 runs each.
+1. Calibration, `cases/apps-calibration.json`, 120 runs. Every client machine runs each application three times against a large backlog with a limit of ten minutes. The two database applications open a new connection every 500 orders, or every 300 orders with line items, because the speed differs from one connection to the next. The first 500 records of each consumer are left out, and the first 20 on each connection. The time to the first batch after a stop is measured at 10 lengths of stop, 3 runs each.
 2. `apps.py plan` turns these times into settings and predictions by the rules in its code. Limits, batches, rates and lengths of the disturbance follow from each machine's own calibration. In the notification application the outside service sets the speed, so all machines share one setting.
 3. Settings and predictions are pushed.
 4. Every machine does one control run of each application. Then come 170 outcome runs, mixed in random order.
@@ -26,7 +26,7 @@ The time is counted from the end of the disturbance: when the lock is released, 
 
 ## When a machine is not used
 
-- In its control run, the time per record of an application is more than 10% off that machine's own calibration.
+- In its control run of an application, the time for the records after the first 500 is more than 5% outside the range that this machine's calibrated connections would take for the same records.
 - If three machines or more drop out this way, everything starts again from the calibration, and the results say so.
 - Settings are valid only for the machines they were measured on, and the runner refuses any others. If the machines are gone before all runs are done, the missing runs need new machines, a new calibration and new predictions, pushed first.
 
@@ -37,5 +37,5 @@ Each client has its own PostgreSQL 17 machine in its own zone, with default sett
 ## Where this differs from the plan of 22 December
 
 1. Trials on a small set of AWS machines came before these rules, to find faults in the code and the setup. They are not evidence and are not counted. All their runs are kept, and `results/apps-trials.md` lists them, what was changed after each one, why, and what they cost.
-2. The setup was changed after a trial. In that trial the database was in another zone than its client. The time per line item then differed by about a third between connections (0.38 against 0.52 ms), so a calibration did not hold for later runs. The database now sits in the client's zone, each machine is calibrated by itself, and the simulation draws the speed of a connection from the three measured ones.
+2. The setup and the calibration were changed after trials. In the second trial the database was in another zone than its client. The time per line item then differed by about a third between connections (0.38 against 0.52 ms), so a calibration did not hold for later runs. The database now sits in the client's zone, each machine is calibrated by itself, and it opens many connections during the calibration. The simulation draws the speed of each consumer from these.
 3. An order in the third application now has a median of 20 line items instead of 6, and at most 1,200 instead of 400, so that writing the rows, and not the network, makes up most of its time.
