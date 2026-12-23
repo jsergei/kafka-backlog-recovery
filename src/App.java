@@ -125,6 +125,8 @@ public class App {
     p.put("enable.auto.commit", "" + save.equals("auto"));
     p.put("auto.commit.interval.ms", cfg.get("auto_commit_interval_ms").asText());
     p.put("group.protocol", cfg.get("protocol").asText());
+    if (cfg.has("assignor")) p.put("partition.assignment.strategy", cfg.get("assignor").asText());
+    if (cfg.path("fixed_ids").asBoolean(false)) p.put("group.instance.id", "consumer-" + member); // static membership
     if (cfg.get("protocol").asText().equals("classic")) {
       p.put("heartbeat.interval.ms", cfg.get("heartbeat_ms").asText());
       p.put("session.timeout.ms", cfg.get("session_timeout_ms").asText());

@@ -3,6 +3,8 @@
 
   ./aws/run_aws.py up [--until 19:20]     start the machines and the brokers; for the applications: --clusters 1 --clients 10 --x86 0 --databases 10
   ./aws/run_aws.py run cases/NAME.json    run every case that has no result yet; can be repeated for more files
+  ./aws/run_aws.py up-reports --big 5 --small 8 --big-hours 7.5 --small-hours 5 --max-usd 78     the machines of the round built from public reports
+  ./aws/run_aws.py run cases/reports.json --release      the same, and remove each client and its database once no work is left for them
   ./aws/run_aws.py down                   remove everything this script made (safe to repeat)
   ./aws/run_aws.py test-removal           show that machines remove themselves without this computer (about 15 minutes)
 
@@ -13,12 +15,16 @@ removes itself after MAX_HOURS or at the time given with --until, and also once 
 Database machine i serves client i alone, in the same zone, and has a standby
 in the next zone that confirms every commit, the usual setup for high availability. Cases with "database" run only on clients that have one.
 
+The round from public reports uses one cluster and two kinds of pairs, each pair doing one run at a time: "big" is 8 cores for up to 40 consumers and
+32 cores for their database, "small" is 2 cores for three consumers and 4 for their database. No standbys. Runs last up to 90 minutes, so they go on by
+themselves on the client machine, and this computer only asks for the result: a lost connection does not end them.
+
 A case can name its machine type ("x86", otherwise ARM), its broker version ("kafka") and its client ("client"). Runs of all
 cases are mixed in random order, the longest ones first. After each run its raw logs are copied here and checked, and only
 then is its result line written. Failed tries go to runs/NAME.failed.jsonl. Private details of the account stay in runs/,
 which is not in git.
 """
-import argparse, base64, concurrent.futures, io, json, os, pathlib, queue, random, subprocess, sys, tarfile, threading, time, urllib.request, uuid
+import argparse, base64, concurrent.futures, io, json, math, os, pathlib, queue, random, subprocess, sys, tarfile, threading, time, urllib.request, uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -30,7 +36,8 @@ BASE, FIXED, OLD = "4.3.2", "4.3.2-kafka21808", "4.1.1"
 RELEASES = {OLD: "eb2433e5330e4915a777fcc47447780e81a5041aacf0f787e5b5d06d767da7d484afb9f2ca8651e61769f2256f36967f6481baf17429b289bc2b1e6962640deb"}  # sha512 of kafka_2.13-VERSION.tgz
 CLUSTERS, BROKERS, CLIENTS, X86 = 2, 3, 20, 10
 DRIVER = ("https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar", "b914f940d45e3a661e9faab38b0091f432b65c27")  # with the SHA-1 that Maven Central publishes
-TYPES = {"arm": ("m7g.large", 0.0816, "arm64"), "x86": ("m7i.large", 0.1008, "x86_64")}  # USD per hour
+TYPES = {"arm": ("m7g.large", 0.0816, "arm64"), "x86": ("m7i.large", 0.1008, "x86_64"),  # USD per hour
+         "arm4": ("c7g.xlarge", 0.145, "arm64"), "arm8": ("c7g.2xlarge", 0.29, "arm64"), "arm32": ("c7g.8xlarge", 1.16, "arm64")}
 EXTRA = 0.005 + 0.004                                                                  # public address and disk, per hour
 DIR = ROOT / "runs" / ("aws-machines" if NAME == "kafka-backlog-recovery" else f"{NAME}-machines")
 KEY, STATE = DIR / "key", DIR / "machines.json"
@@ -108,14 +115,14 @@ def network():
 
 
 def launch(wanted, script):
-    """wanted: [(name, role, kind, zone number)]. Returns the machines, reachable by ssh."""
+    """wanted: [(name, role, kind, zone number)]. script: the start script, or a function of the machine's name. Returns the machines, reachable by ssh."""
     group, subnets = network()
     image = {k: aws("ssm", "get-parameter", "--name", f"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-{t[2]}")["Parameter"]["Value"] for k, t in TYPES.items()}
     machines, started = [], time.time()
     for name, role, kind, zone in wanted:
         sub = subnets[zone % 3]
         got = aws("ec2", "run-instances", "--image-id", image[kind], "--instance-type", TYPES[kind][0], "--key-name", NAME, "--security-group-ids", group, "--subnet-id", sub["SubnetId"], "--associate-public-ip-address",
-                  "--instance-initiated-shutdown-behavior", "terminate", "--metadata-options", "HttpTokens=required", "--user-data", script,
+                  "--instance-initiated-shutdown-behavior", "terminate", "--metadata-options", "HttpTokens=required", "--user-data", script(name) if callable(script) else script,
                   "--block-device-mappings", '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp3","DeleteOnTermination":true}}]',
                   "--tag-specifications", f"ResourceType=instance,Tags=[{{{TAG}}},{{Key=Name,Value={NAME}-{name}}}]", f"ResourceType=volume,Tags=[{{{TAG}}}]")["Instances"][0]
         machines.append({"name": name, "role": role, "kind": kind, "type": TYPES[kind][0], "image": image[kind], "id": got["InstanceId"], "zone": sub["AvailabilityZone"], "private": got["PrivateIpAddress"]})
@@ -172,12 +179,40 @@ def up(databases, until, n_clients=CLIENTS, n_x86=X86, clusters=CLUSTERS):
     STATE.write_text(json.dumps(state, indent=1))
 
 
+def up_reports(big, small, big_hours, small_hours, max_usd):
+    """One cluster, and pairs of a client and its database. Small pairs may live shorter, because their work is done earlier."""
+    if machines_now():
+        sys.exit("Machines from an earlier run still exist. Run: ./aws/run_aws.py down")
+    pairs = [("big", "arm8", "arm32")] * big + [("small", "arm", "arm4")] * small
+    wanted, hours, slot = [(f"broker-{i + 1}", "broker", "arm", i) for i in range(BROKERS)], {}, {}
+    for i, (kind, c, d) in enumerate(pairs):
+        wanted += [(f"client-{i + 1}", "client", c, i), (f"database-{i + 1}", "database", d, i)]
+        hours[f"client-{i + 1}"] = hours[f"database-{i + 1}"] = small_hours if kind == "small" else big_hours
+        slot[f"client-{i + 1}"] = kind
+    longest = max(hours.values())
+    most = sum((TYPES[w[2]][1] + EXTRA) * hours.get(w[0], longest) for w in wanted)
+    say(f"{len(wanted)} machines, at most ${most:.2f}: big pairs {big_hours} hours, small pairs {small_hours} hours")
+    if most > max_usd:
+        sys.exit("This could cost more than --max-usd")
+    began = time.time()
+    machines = launch(wanted, lambda name: start_script(int(hours.get(name, longest) * 60), IDLE_MINUTES))
+    for m in machines:
+        m["ends"] = began + hours.get(m["name"], longest) * 3600
+        if m["name"] in slot:
+            m["slot"] = slot[m["name"]]
+    install([m for m in machines if m["role"] != "database"], [])
+    databases_up(machines)
+    state = json.loads(STATE.read_text())
+    state.update(machines=machines, ends=began + longest * 3600, bootstrap={BASE: [brokers_up([m for m in machines if m["role"] == "broker"], BASE, 0)]})
+    STATE.write_text(json.dumps(state, indent=1))
+
+
 def install(machines, old):
     """Kafka's files from this computer and from Apache's archive, sent to one machine and copied from there. The test program is compiled on each machine, for each client."""
     pack = DIR / "pack.tar"
     jar = f"kafka-clients-{FIXED}.jar"
     with tarfile.open(pack, "w") as t:
-        for f in ("run_cases.py", "pilot.py", "aws/worker.py", "src/log4j2.properties", *(f"src/{x.name}" for x in sorted((ROOT / "src").glob("*.java")))):
+        for f in ("run_cases.py", "reports.py", "pilot.py", "aws/worker.py", "src/log4j2.properties", *(f"src/{x.name}" for x in sorted((ROOT / "src").glob("*.java")))):
             t.add(ROOT / f, f)
         t.add((ROOT / f".build/libs-{BASE}").resolve(), f".build/libs-{BASE}")
         t.add((ROOT / f".build/libs-{FIXED}/{jar}").resolve(), jar)
@@ -198,19 +233,26 @@ def install(machines, old):
 def databases_up(machines):
     """PostgreSQL from Amazon Linux's own packages with its default settings, one per client. Only machines of this test can reach it."""
     named = {m["name"]: m for m in machines}
-    pairs = [(d, named[d["name"].replace("database", "client")], named[d["name"].replace("database", "standby")]) for d in machines if d["name"].startswith("database")]
+    pairs = [(d, named[d["name"].replace("database", "client")], named.get(d["name"].replace("database", "standby"))) for d in machines if d["name"].startswith("database")]
     if not pairs:
         return
 
     def one(pair):
         d, c, standby = pair
         data = "/var/lib/pgsql/data"
-        everywhere([d, standby], lambda m: on(m, "sudo dnf install -y -q postgresql17-server"))
+        everywhere([d, standby] if standby else [d], lambda m: on(m, "sudo dnf install -y -q postgresql17-server"))
         on(d, "sudo postgresql-setup --initdb && "
               "echo \"listen_addresses = '*'\" | sudo tee -a /var/lib/pgsql/data/postgresql.conf >/dev/null && "
               f"echo 'host all all {c['private']}/32 trust' | sudo tee -a /var/lib/pgsql/data/pg_hba.conf >/dev/null && "
-              f"echo 'host replication standby {standby['private']}/32 trust' | sudo tee -a {data}/pg_hba.conf >/dev/null && "
-              "sudo systemctl start postgresql && sudo -u postgres createuser app && sudo -u postgres createdb -O app app && sudo -u postgres createuser --replication standby")
+              + (f"echo 'host replication standby {standby['private']}/32 trust' | sudo tee -a {data}/pg_hba.conf >/dev/null && " if standby else
+                 # a quarter of the memory for the database's cache, as its manual advises
+                 "echo \"shared_buffers = $(($(free -m | awk '/Mem:/{print $2}') / 4))MB\" | sudo tee -a /var/lib/pgsql/data/postgresql.conf >/dev/null && ") +
+              "sudo systemctl start postgresql && sudo -u postgres createuser app && sudo -u postgres createdb -O app app" + (" && sudo -u postgres createuser --replication standby" if standby else ""))
+        if standby:
+            confirm(d, standby, data)
+        on(c, f"curl -sf -o driver.jar {DRIVER[0]} && echo '{DRIVER[1]}  driver.jar' | sha1sum -c && for l in app/.build/libs-*; do cp driver.jar $l/postgresql.jar; done")
+
+    def confirm(d, standby, data):
         on(standby, f"sudo -u postgres pg_basebackup -h {d['private']} -U standby -D {data} -R -X stream && sudo systemctl start postgresql")
         on(d, "sudo -u postgres psql -c \"alter system set synchronous_standby_names = '*'\" -c 'select pg_reload_conf()'")
         for _ in range(20):
@@ -219,9 +261,8 @@ def databases_up(machines):
             time.sleep(1)
         else:
             raise RuntimeError(f"{standby['name']} does not confirm commits")
-        on(c, f"curl -sf -o driver.jar {DRIVER[0]} && echo '{DRIVER[1]}  driver.jar' | sha1sum -c && for l in app/.build/libs-*; do cp driver.jar $l/postgresql.jar; done")
     everywhere(pairs, one)
-    say("databases are up, every commit confirmed by a standby:", on(pairs[0][0], "sudo -u postgres psql -Atc 'select version()'").strip()[:60])
+    say("databases are up," + (" every commit confirmed by a standby:" if pairs[0][2] else ""), on(pairs[0][0], "sudo -u postgres psql -Atc 'select version()'").strip()[:60])
 
 
 def brokers_up(brokers, version, shift):
@@ -245,7 +286,30 @@ def brokers_up(brokers, version, shift):
     raise RuntimeError("the brokers did not come up")
 
 
-def run(path):
+def alone(m, command, job, limit, every):
+    """Starts a run on a client machine, where it goes on without this computer, and asks for its result until it is there. Returns what it printed."""
+    on(m, "pkill -9 -f '[a]ws/worker.py'; pkill -9 java; rm -f out.txt; cat > job.json", job)
+    on(m, f"cd app; {command} nohup python3 aws/worker.py < ~/job.json > ~/out.txt 2> ~/err.txt &")
+    began = heard = time.time()
+    while True:
+        time.sleep(every)
+        try:
+            text = on(m, "cat out.txt; pgrep -f '[a]ws/worker.py' >/dev/null && echo RUNNING || echo GONE", timeout=60)
+            heard = time.time()
+        except (RuntimeError, subprocess.TimeoutExpired):
+            if time.time() - heard > 1500:
+                raise
+            continue
+        if "RESULT " in text and text.rstrip().endswith("GONE"):
+            return text.rsplit("\n", 2)[0]
+        if text.rstrip().endswith("GONE"):
+            raise RuntimeError("the run ended without a result: " + on(m, "tail -c 400 err.txt", check=False))
+        if time.time() - began > limit:
+            on(m, "pkill -9 -f '[a]ws/worker.py'; pkill -9 java", check=False)
+            raise RuntimeError(f"no result after {limit:.0f} s")
+
+
+def run(path, release=False):
     block, state = pathlib.Path(path).stem, json.loads(STATE.read_text())
     machines = state["machines"]
     clients = [m for m in machines if m["role"] == "client"]
@@ -257,10 +321,10 @@ def run(path):
     done = {(r["id"], r["repeat"]) for r in map(json.loads, results.read_text().splitlines())} if results.exists() else set()
     todo = [(c, r) for c in run_cases.load(path) for r in range(c["repeats"]) if (c["id"], r) not in done]
     random.Random(block).shuffle(todo)
-    todo.sort(key=lambda x: x[0]["observe_s"] < 1000)  # the long ones first
+    todo.sort(key=lambda x: x[0]["observe_s"] < 1000 if "partitions" not in x[0] else -x[0]["observe_s"])  # the long ones first
     session = time.strftime("%Y-%m-%dT%H:%M%z", time.localtime(state["started"]))  # one set of machines; a file can take more than one
     for c, _ in todo:  # settings from a machine's own calibration are worth nothing on another machine
-        if "by_machine" in c and {m: x["calibrated_on"] for m, x in c["by_machine"].items()} != {m["name"]: session for m in clients}:
+        if "by_machine" in c and {m: x["calibrated_on"] for m, x in c["by_machine"].items()} != {m["name"]: session for m in clients if m.get("slot") == c.get("machine") or "slot" not in m}:
             sys.exit(f"{c['id']}: its settings come from other machines. Calibrate these first")
     everywhere(machines, lambda m: on(m, "touch alive"))
     facts = everywhere(machines, lambda m: {k: m[k] for k in ("name", "role", "type", "image", "zone")} | {"kernel": on(m, "uname -r").strip(), "java": on(m, "java -version 2>&1 | head -1").strip()})
@@ -271,9 +335,9 @@ def run(path):
     env.write_text(json.dumps({"sessions": sessions}, indent=1) + "\n")
     kind = lambda case: "database" if case.get("database") else case.get("machine", "arm")
     for m in clients:
-        m["serves"] = [m["kind"]] + ["database"] * any(d["name"] == m["name"].replace("client", "database") for d in machines if d["role"] == "database")
+        m["serves"] = [m["slot"]] if "slot" in m else [m["kind"]] + ["database"] * any(d["name"] == m["name"].replace("client", "database") for d in machines if d["role"] == "database")
     controls = [x for x in todo if "-control-" in x[0]["id"]]  # repeat i runs on client i of its kind, then round again
-    jobs, lock, t0, finished, dropped, late, over = {k: queue.Queue() for k in (*TYPES, "database")}, threading.Lock(), time.time(), [0], [], [], threading.Event()
+    jobs, lock, t0, finished, dropped, late, over = {k: queue.Queue() for k in (*TYPES, "database", "big", "small")}, threading.Lock(), time.time(), [0], [], [], threading.Event()
     for x in todo:
         if x not in controls:
             jobs[kind(x[0])].put((*x, 0))
@@ -282,6 +346,7 @@ def run(path):
     def heartbeat():  # machines that hear nothing for IDLE_MINUTES remove themselves
         while not over.wait(240):
             try:
+                machines = [m for m in state["machines"] if "ended" not in m]
                 loads = everywhere(machines, lambda m: on(m, "touch alive; cat /proc/loadavg", check=False, timeout=60).split()[:2])
                 with open(raw / "machine-load.jsonl", "a") as g:
                     g.write(json.dumps({"at": round(time.time()), "load_1_and_5_minutes": {m["name"]: x for m, x in zip(machines, loads)}}) + "\n")
@@ -301,8 +366,11 @@ def run(path):
         job = json.dumps({"case": case, "repeat": repeat, "kafka": v, "code": code, "block": block})
         base = next((d["private"] for d in machines if d["name"] == m["name"].replace("client", "database")), None)
         url = f"DATABASE_URL='jdbc:postgresql://{base}/app?user=app' " if base else ""
-        text = on(m, f"cd app && {url}BOOTSTRAP={bootstrap} REPLICATION=3 PILOT_JAVA_HOME=/usr KAFKA_VERSION={v} KAFKA_CLIENT={case.get('client', v)} python3 aws/worker.py", job,
-                  timeout=case["observe_s"] + case["disturbance"].get("seconds", 0) + 400)
+        env = f"{url}BOOTSTRAP={bootstrap} REPLICATION=3 PILOT_JAVA_HOME=/usr KAFKA_VERSION={v} KAFKA_CLIENT={case.get('client', v)}"
+        if "partitions" in case:
+            text = alone(m, env, job, case["warmup_s"] + case["observe_s"] + 900, 15 if case["observe_s"] > 900 else 5)
+        else:
+            text = on(m, f"cd app && {env} python3 aws/worker.py", job, timeout=case["observe_s"] + case["disturbance"].get("seconds", 0) + 400)
         row = {**json.loads(text.split("RESULT ", 1)[1]), "machine": m["name"], "machine_type": m["type"], "zone": m["zone"], "machines_started": session}
         folder = f"{case['id']}-{repeat}"
         with tarfile.open(fileobj=io.BytesIO(on(m, f"tar czf - -C app/runs/{block} {folder}", text=False)), mode="r:gz") as t:
@@ -326,7 +394,8 @@ def run(path):
             try:
                 row = one(m, case, repeat)
                 keep(f, row)
-                problem = f"control work off by {row['work_over_plan_share']:+.1%}" if abs(row["work_over_plan_share"]) > 0.05 else None
+                off = row["record_ms_mean"] / own(case, m)["expect_mean_ms"] - 1 if "expect_mean_ms" in own(case, m) else row.get("work_over_plan_share", 0)
+                problem = f"control work off by {off:+.1%}" if abs(off) > 0.05 else None
                 if "expect_ms" in case.get("by_machine", {}).get(m["name"], {}):  # applications: time per record against the connections measured on this machine
                     want = case["by_machine"][m["name"]]["expect_ms"]
                     took, planned = apps.against(raw / f"{case['id']}-{repeat}", case["consumers"], want["fixed"], want["per_item"])
@@ -347,7 +416,7 @@ def run(path):
                     pass
             else:
                 return
-            if time.time() + own(case, m)["observe_s"] + own(case, m)["disturbance"].get("seconds", 0) + 60 > state["ends"] - 600:  # no logins in the last 5 minutes
+            if time.time() + own(case, m)["observe_s"] + own(case, m)["disturbance"].get("seconds", 0) + 60 + (own(case, m)["warmup_s"] + 240 if "partitions" in case else 0) > m.get("ends", state["ends"]) - 600:  # no logins in the last 5 minutes
                 with lock:
                     late.append((case["id"], repeat))
                 continue
@@ -362,7 +431,17 @@ def run(path):
                 time.sleep(5)
 
     with open(results, "a") as f:
-        everywhere(clients, lambda m: client(m, f))
+        def all_of(m):
+            client(m, f)
+            if release:                                              # a client that is done takes its database along
+                gone = [m, *(d for d in machines if d["name"] == m["name"].replace("client", "database"))]
+                with lock:
+                    aws("ec2", "terminate-instances", "--instance-ids", *[x["id"] for x in gone])
+                    for x in gone:
+                        x["ended"] = time.time()
+                    STATE.write_text(json.dumps(state, indent=1))
+                say(m["name"], "has no work left, removed with its database")
+        everywhere(clients, all_of)
     over.set()
     for x in dropped:
         with open(ROOT / "results/dropped_blocks.md", "a") as f:
@@ -386,7 +465,11 @@ def down():
             "groups": len(aws("ec2", "describe-security-groups", "--filters", f"Name=tag:Project,Values={NAME}")["SecurityGroups"]),
             "keys": len(aws("ec2", "describe-key-pairs", "--filters", f"Name=tag:Project,Values={NAME}")["KeyPairs"])}
     say("removed; still there:", left)
-    if ids and STATE.exists():
+    if ids and STATE.exists() and any("slot" in m for m in json.loads(STATE.read_text())["machines"]):
+        state = json.loads(STATE.read_text())
+        spent = sum((TYPES[m["kind"]][1] + EXTRA) * (min(m.get("ended", time.time()), m.get("ends", math.inf)) - state["started"]) / 3600 for m in state["machines"])
+        say(f"{len(state['machines'])} machines, ${spent:.2f} at list price, before tax and small network charges")
+    elif ids and STATE.exists():
         hours, prices = (time.time() - json.loads(STATE.read_text())["started"]) / 3600, {t[0]: t[1] for t in TYPES.values()}
         say(f"about {hours:.2f} hours x {len(ids)} machines = ${sum(prices[i['InstanceType']] + EXTRA for i in found) * hours:.2f} at list price, before tax and small network charges")
 
@@ -421,7 +504,12 @@ def main():
     u.add_argument("--clusters", type=int, default=CLUSTERS)
     u.add_argument("--x86", type=int, default=X86)
     u.add_argument("--until", help="local time, HH:MM, at which every machine removes itself")
-    s.add_parser("run").add_argument("cases")
+    v = s.add_parser("up-reports")
+    for name, kind, usual in (("--big", int, 5), ("--small", int, 8), ("--big-hours", float, 7.5), ("--small-hours", float, 5), ("--max-usd", float, 20)):
+        v.add_argument(name, type=kind, default=usual)
+    w = s.add_parser("run")
+    w.add_argument("cases")
+    w.add_argument("--release", action="store_true", help="remove each client and its database once no work is left for them")
     s.add_parser("down")
     s.add_parser("test-removal")
     a = p.parse_args()
@@ -431,8 +519,14 @@ def main():
         except BaseException:
             down()
             raise
+    elif a.cmd == "up-reports":
+        try:
+            up_reports(a.big, a.small, a.big_hours, a.small_hours, a.max_usd)
+        except BaseException:
+            down()
+            raise
     elif a.cmd == "run":
-        run(a.cases)
+        run(a.cases, a.release)
     elif a.cmd == "down":
         down()
     else:

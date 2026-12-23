@@ -37,6 +37,9 @@ DEFAULTS = {
 def load(path):
     spec = json.loads(pathlib.Path(path).read_text())
     cases = [{**DEFAULTS, **spec.get("defaults", {}), **c} for c in spec["cases"]]
+    for c in cases:
+        if "partitions" in c:  # whole groups name their partitions and rates themselves
+            c.pop("partitions_per_consumer"), c.pop("rate_per_consumer")
     if len({c["id"] for c in cases}) != len(cases):
         sys.exit("Case ids must be unique")
     return cases
@@ -58,6 +61,9 @@ def read_events(folder, member):
 
 
 def summarise(case, folder):
+    if "partitions" in case:  # the round from public reports
+        import reports
+        return reports.summarise(case, folder)
     res = json.loads((folder / "result.json").read_text())
     limit, start = case["poll_limit_ms"], res.get("observed_from", 0)
     row = {k: res.get(k) for k in ("started", "ended", "sent", "max_send_late_ms", "recovered_after_s", "stopped_after_s", "errors")}
@@ -158,7 +164,7 @@ def run_one(case, repeat, block, version, code):
     (folder / "run.json").write_text(json.dumps({"id": case["id"], "repeat": repeat, "seed": seed, "broker": version, "client": pilot.CLIENT, "code": code, "block": block}, indent=1))
     with open(folder / "runner.log", "w") as log:
         subprocess.run([str(pilot.JAVA / "java"), "-Xmx256m", f"-Dlog4j2.configurationFile={ROOT}/src/log4j2.properties", "-cp",
-                        f"{pilot.BUILD}:{pilot.LIBS}/*", "RunCase", str(folder / "case.json"), str(folder)], env=pilot.ENV, stdout=log, stderr=log)
+                        f"{pilot.BUILD}:{pilot.LIBS}/*", "RunReport" if "partitions" in case else "RunCase", str(folder / "case.json"), str(folder)], env=pilot.ENV, stdout=log, stderr=log)
     row = {"id": case["id"], "repeat": repeat, "seed": seed, "kafka": version, **({"client": pilot.CLIENT} if pilot.CLIENT != version else {}), "code": code, "load_before": round(load_before, 2)}
     try:
         row.update(summarise(full, folder))

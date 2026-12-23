@@ -25,8 +25,8 @@ public class RunCase {
   static JsonNode cfg;
   static Path out;
   static String topic;
-  static final Map<Integer, Process> apps = new TreeMap<>();
-  static final Map<Integer, Integer> starts = new HashMap<>();
+  static final Map<Integer, Process> apps = new ConcurrentSkipListMap<>();
+  static final Map<Integer, Integer> starts = new ConcurrentHashMap<>();
   static final short COPIES = Short.parseShort(System.getenv().getOrDefault("REPLICATION", "1")); // copies of each partition; 3 on the AWS cluster
   static volatile double serviceFactor = 1;
   static String service; // address of the stub service, if this case uses it
@@ -34,13 +34,15 @@ public class RunCase {
 
   static double now() { return (EPOCH_US + (System.nanoTime() - NANO) / 1000) / 1000.0; }
 
-  static void start(int member) throws IOException {
+  static void start(int member) throws IOException { start(member, out.resolve("case.json")); }
+
+  static void start(int member, Path settings) throws IOException {
     int no = starts.merge(member, 1, Integer::sum);
     var command = new ArrayList<String>(List.of(ProcessHandle.current().info().command().orElse("java"), "-Xmx256m"));
     if (service != null) command.add("-Dservice=" + service);
     command.addAll(List.of(
         "-Dlog4j2.configurationFile=" + System.getProperty("log4j2.configurationFile"), "-cp", System.getProperty("java.class.path"),
-        "App", out.resolve("case.json").toString(), topic, "" + member, "" + no, out.resolve("events-" + member + ".jsonl").toString()));
+        "App", settings.toString(), topic, "" + member, "" + no, out.resolve("events-" + member + ".jsonl").toString()));
     var b = new ProcessBuilder(command);
     File log = out.resolve("app-" + member + ".log").toFile();
     apps.put(member, b.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log)).start());
