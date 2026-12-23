@@ -11,6 +11,7 @@ from compare import interval
 ROOT = pathlib.Path(__file__).resolve().parent
 ROUNDS = [("first", "aws", "params.json"), ("last", "aws2", "params-aws.json")]
 GROUPS = {"steady": "A", "uneven": "B", "slow": "C", "size": "D", "save": "E", "five": "F", "retry": "G", "remedy": "H", "three": "J"}
+AWS_INPUTS = json.loads((ROOT / "params-aws.json").read_text())       # the start-up time measured on AWS; restart cases ran in the last round only
 NOT_SETTINGS = ("id", "repeats", "seed", "params", "corrected_model", "machine", "client", "kafka", "about")
 
 
@@ -80,7 +81,7 @@ def judge(runs):
     d, w, k = c["disturbance"], c["work"], c["slowdown"]["factor"]
     if d["type"] not in ("pause", "restart", "backlog") or c["guard_share"] or c.get("pause_poll") or c["consumers"] != 1:
         return None
-    s, lam, cv, startup = w["mean_ms"] / 1000 * k, c["rate_per_consumer"], 0 if w["times"] == "steady" else w["cv"], 0.48 if d["type"] == "restart" else 0
+    s, lam, cv, startup = w["mean_ms"] / 1000 * k, c["rate_per_consumer"], 0 if w["times"] == "steady" else w["cv"], AWS_INPUTS[c["protocol"]]["startup_s"] if d["type"] == "restart" else 0
     waiting = d["records"] if d["type"] == "backlog" else (d["seconds"] + startup) * lam
     a = checker.check(c["poll_limit_ms"] / 1000, c["max_poll_records"], s, cv, lam, c["record_bytes"], rejoin=0.015, startup=startup,
                       backlog=round(waiting) if w["times"] == "fixed" else None)
