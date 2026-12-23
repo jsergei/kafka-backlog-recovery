@@ -524,6 +524,8 @@ def main():
     s.add_parser("down")
     s.add_parser("test-removal")
     a = p.parse_args()
+    if a.cmd in ("up", "up-reports") and machines_now():  # before the lines below, which remove everything if a start fails
+        sys.exit("Machines from an earlier run still exist. Run: ./aws/run_aws.py down")
     if a.cmd == "up":
         try:
             up(a.databases, a.until, a.clients, a.x86, a.clusters)
