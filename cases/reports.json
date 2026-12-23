@@ -1,0 +1,1842 @@
+{
+ "about": "Counted runs of the round from public reports.",
+ "defaults": {
+  "protocol": "classic",
+  "save": "sync",
+  "poll_limit_ms": 300000,
+  "heartbeat_ms": 3000,
+  "session_timeout_ms": 45000,
+  "max_poll_records": 500,
+  "auto_commit_interval_ms": 5000,
+  "record_bytes": 200,
+  "warmup_s": 120,
+  "settle_s": 5,
+  "recovered_lag_s": 10,
+  "give_up": 3,
+  "database": true
+ },
+ "cases": [
+  {
+   "id": "p1-control-small",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0,
+   "poll_limit_ms": 1800000,
+   "recovered_lag_s": 0,
+   "warmup_s": 0,
+   "observe_s": 890,
+   "disturbance": {
+    "type": "none",
+    "records": 60
+   },
+   "repeats": 8,
+   "work": {},
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     },
+     "expect_mean_ms": 750.49
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     },
+     "expect_mean_ms": 750.35
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     },
+     "expect_mean_ms": 752.69
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     },
+     "expect_mean_ms": 750.06
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     },
+     "expect_mean_ms": 749.99
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     },
+     "expect_mean_ms": 750.9
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     },
+     "expect_mean_ms": 750.97
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     },
+     "expect_mean_ms": 750.54
+    }
+   }
+  },
+  {
+   "id": "slow-20-control-big",
+   "machine": "big",
+   "consumers": 20,
+   "partitions": 40,
+   "rate_per_partition": 0,
+   "poll_limit_ms": 1800000,
+   "recovered_lag_s": 0,
+   "warmup_s": 0,
+   "observe_s": 890,
+   "disturbance": {
+    "type": "none",
+    "records": 20
+   },
+   "repeats": 5,
+   "work": {},
+   "by_machine": {
+    "client-1": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472953,
+       472953,
+       1418859
+      ]
+     },
+     "expect_mean_ms": 999.17
+    },
+    "client-5": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       473734,
+       473734,
+       1421202
+      ]
+     },
+     "expect_mean_ms": 999.23
+    },
+    "client-2": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       473473,
+       473473,
+       1420419
+      ]
+     },
+     "expect_mean_ms": 1000.28
+    },
+    "client-3": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472846,
+       472846,
+       1418538
+      ]
+     },
+     "expect_mean_ms": 1002.87
+    },
+    "client-4": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       475246,
+       475246,
+       1425738
+      ]
+     },
+     "expect_mean_ms": 1001.22
+    }
+   }
+  },
+  {
+   "id": "p1-down1.5",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0.6667,
+   "start_gap_s": 10,
+   "observe_s": 5400,
+   "repeats": 10,
+   "disturbance": {
+    "type": "down",
+    "seconds": 90.0
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p1-down5",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0.6667,
+   "start_gap_s": 10,
+   "observe_s": 5400,
+   "repeats": 10,
+   "disturbance": {
+    "type": "down",
+    "seconds": 300
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p1-down5-together",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0.6667,
+   "start_gap_s": 0,
+   "observe_s": 5400,
+   "repeats": 10,
+   "disturbance": {
+    "type": "down",
+    "seconds": 300
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p1-down15",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0.6667,
+   "start_gap_s": 10,
+   "observe_s": 5400,
+   "repeats": 10,
+   "disturbance": {
+    "type": "down",
+    "seconds": 900
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p1-down15-limit8",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0.6667,
+   "start_gap_s": 10,
+   "observe_s": 5400,
+   "repeats": 10,
+   "poll_limit_ms": 480000,
+   "disturbance": {
+    "type": "down",
+    "seconds": 900
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p1-down15-records100",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0.6667,
+   "start_gap_s": 10,
+   "observe_s": 5400,
+   "repeats": 10,
+   "max_poll_records": 100,
+   "poll_limit_ms": 900000,
+   "disturbance": {
+    "type": "down",
+    "seconds": 900
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p1-down15-guard",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 3,
+   "rate_per_partition": 0.6667,
+   "start_gap_s": 10,
+   "observe_s": 5400,
+   "repeats": 10,
+   "guard_share": 0.7,
+   "disturbance": {
+    "type": "down",
+    "seconds": 900
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p2-spike300",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 6,
+   "rate_per_partition": 0.1333,
+   "observe_s": 5400,
+   "repeats": 10,
+   "disturbance": {
+    "type": "spike",
+    "records": 300
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p2-spike800",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 6,
+   "rate_per_partition": 0.1333,
+   "observe_s": 5400,
+   "repeats": 10,
+   "disturbance": {
+    "type": "spike",
+    "records": 800
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p2-spike800-guard",
+   "machine": "small",
+   "consumers": 3,
+   "partitions": 6,
+   "rate_per_partition": 0.1333,
+   "observe_s": 5400,
+   "repeats": 10,
+   "guard_share": 0.7,
+   "disturbance": {
+    "type": "spike",
+    "records": 800
+   },
+   "by_machine": {
+    "client-6": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       882963,
+       882963
+      ]
+     }
+    },
+    "client-8": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884879,
+       884879
+      ]
+     }
+    },
+    "client-12": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       867833,
+       867833
+      ]
+     }
+    },
+    "client-7": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       885127,
+       885127
+      ]
+     }
+    },
+    "client-13": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       883209,
+       883209
+      ]
+     }
+    },
+    "client-11": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884561,
+       884561
+      ]
+     }
+    },
+    "client-9": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884149,
+       884149
+      ]
+     }
+    },
+    "client-10": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       884055,
+       884055
+      ]
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p3-fast",
+   "machine": "big",
+   "consumers": 20,
+   "partitions": 40,
+   "rate_per_partition": 0.75,
+   "session_timeout_ms": 10000,
+   "recovered_lag_s": 0,
+   "give_up": 0,
+   "save": "auto",
+   "warmup_s": 60,
+   "repeats": 10,
+   "observe_s": 3300,
+   "disturbance": {
+    "type": "deploy",
+    "every_s": 20,
+    "down_s": 10,
+    "alert_s": 600,
+    "scale_at_s": 1200,
+    "scale_to": 40,
+    "version": "fast"
+   },
+   "by_machine": {
+    "client-1": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472953,
+       472953
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         472953,
+         472953,
+         591191
+        ]
+       }
+      }
+     }
+    },
+    "client-5": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       473734,
+       473734
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         473734,
+         473734,
+         592168
+        ]
+       }
+      }
+     }
+    },
+    "client-2": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       473473,
+       473473
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         473473,
+         473473,
+         591841
+        ]
+       }
+      }
+     }
+    },
+    "client-3": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472846,
+       472846
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         472846,
+         472846,
+         591058
+        ]
+       }
+      }
+     }
+    },
+    "client-4": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       475246,
+       475246
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         475246,
+         475246,
+         594058
+        ]
+       }
+      }
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p3-slow",
+   "machine": "big",
+   "consumers": 20,
+   "partitions": 40,
+   "rate_per_partition": 0.75,
+   "session_timeout_ms": 10000,
+   "recovered_lag_s": 0,
+   "give_up": 0,
+   "save": "auto",
+   "warmup_s": 60,
+   "repeats": 10,
+   "observe_s": 6000,
+   "disturbance": {
+    "type": "deploy",
+    "every_s": 20,
+    "down_s": 10,
+    "alert_s": 600,
+    "scale_at_s": 1200,
+    "scale_to": 40,
+    "fix_at_s": 3300,
+    "fix": {
+     "max_poll_records": 50,
+     "poll_limit_ms": 1800000,
+     "fixed_ids": true,
+     "assignor": "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+    },
+    "version": "slow"
+   },
+   "by_machine": {
+    "client-1": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472953,
+       472953
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "fix_at_s": 3300,
+      "fix": {
+       "max_poll_records": 50,
+       "poll_limit_ms": 1800000,
+       "fixed_ids": true,
+       "assignor": "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+      },
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         472953,
+         472953,
+         1418859
+        ]
+       }
+      }
+     }
+    },
+    "client-5": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       473734,
+       473734
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "fix_at_s": 3300,
+      "fix": {
+       "max_poll_records": 50,
+       "poll_limit_ms": 1800000,
+       "fixed_ids": true,
+       "assignor": "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+      },
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         473734,
+         473734,
+         1421202
+        ]
+       }
+      }
+     }
+    },
+    "client-2": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       473473,
+       473473
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "fix_at_s": 3300,
+      "fix": {
+       "max_poll_records": 50,
+       "poll_limit_ms": 1800000,
+       "fixed_ids": true,
+       "assignor": "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+      },
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         473473,
+         473473,
+         1420419
+        ]
+       }
+      }
+     }
+    },
+    "client-3": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472846,
+       472846
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "fix_at_s": 3300,
+      "fix": {
+       "max_poll_records": 50,
+       "poll_limit_ms": 1800000,
+       "fixed_ids": true,
+       "assignor": "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+      },
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         472846,
+         472846,
+         1418538
+        ]
+       }
+      }
+     }
+    },
+    "client-4": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       475246,
+       475246
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "fix_at_s": 3300,
+      "fix": {
+       "max_poll_records": 50,
+       "poll_limit_ms": 1800000,
+       "fixed_ids": true,
+       "assignor": "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+      },
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         475246,
+         475246,
+         1425738
+        ]
+       }
+      }
+     }
+    }
+   },
+   "work": {}
+  },
+  {
+   "id": "p3-slow-guard",
+   "machine": "big",
+   "consumers": 20,
+   "partitions": 40,
+   "rate_per_partition": 0.75,
+   "session_timeout_ms": 10000,
+   "recovered_lag_s": 0,
+   "give_up": 0,
+   "save": "sync",
+   "warmup_s": 60,
+   "repeats": 10,
+   "observe_s": 3300,
+   "guard_share": 0.7,
+   "disturbance": {
+    "type": "deploy",
+    "every_s": 20,
+    "down_s": 10,
+    "alert_s": 600,
+    "scale_at_s": 1200,
+    "scale_to": 40,
+    "version": "slow"
+   },
+   "by_machine": {
+    "client-1": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472953,
+       472953
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         472953,
+         472953,
+         1418859
+        ]
+       }
+      }
+     }
+    },
+    "client-5": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       473734,
+       473734
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         473734,
+         473734,
+         1421202
+        ]
+       }
+      }
+     }
+    },
+    "client-2": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       473473,
+       473473
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         473473,
+         473473,
+         1420419
+        ]
+       }
+      }
+     }
+    },
+    "client-3": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       472846,
+       472846
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         472846,
+         472846,
+         1418538
+        ]
+       }
+      }
+     }
+    },
+    "client-4": {
+     "calibrated_on": "2026-12-22T20:19-0800",
+     "work": {
+      "app": "lookup",
+      "times": "measured",
+      "lookup_rows": [
+       475246,
+       475246
+      ]
+     },
+     "disturbance": {
+      "type": "deploy",
+      "every_s": 20,
+      "down_s": 10,
+      "alert_s": 600,
+      "scale_at_s": 1200,
+      "scale_to": 40,
+      "version": {
+       "work": {
+        "app": "lookup",
+        "times": "measured",
+        "lookup_rows": [
+         475246,
+         475246,
+         1425738
+        ]
+       }
+      }
+     }
+    }
+   },
+   "work": {}
+  }
+ ]
+}
