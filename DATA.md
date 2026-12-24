@@ -16,6 +16,7 @@ every table into `tables/`. It needs only Python 3 and stops with an error if an
 | `apps` | application runs, with three applications | evidence |
 | `reports` | round from public reports: whole groups at Kafka's default five minutes | evidence |
 | `aws-inputs`, `apps-calibration`, `reports-sizing`, `reports-calibration` | measurements that the predictions need | inputs, not outcomes |
+| `apps-trial...`, `reports-trial...` | trials on AWS, made to find faults | not counted |
 | all others | one laptop | exploratory: the hypotheses and the model were formed on these |
 
 The rules of the second round, on run counts and pooling, are in `predictions/aws-rules.md`. Those of the application runs are in `predictions/apps-rules.md`. Those of the round from public reports are in `predictions/reports-rules.md`.
