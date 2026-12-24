@@ -12,7 +12,7 @@ import argparse, collections, gzip, hashlib, io, ipaddress, json, pathlib, re, s
 ROOT = pathlib.Path(__file__).resolve().parent
 AWS = ["aws", "aws-inputs", "aws2", "apps-calibration", "apps", "reports-sizing", "reports-calibration", "reports"]  # everything else ran on a laptop and is exploratory
 FROM_RUNNER = {"machine", "machine_type", "zone", "machines_started", "load_before", "kafka", "client", "code", "id", "repeat", "seed"}  # not worked out from the logs
-TABLES = [["aws_tables.py"], ["compare.py", "aws"], ["compare.py", "aws2"], ["compare.py", "apps"], ["apps_after.py"], ["reports.py", "table"], ["reports_after.py"]]
+TABLES = [["aws_tables.py"], ["compare.py", "aws"], ["compare.py", "aws2"], ["compare.py", "apps"], ["apps_after.py"], ["machines_after.py"], ["reports.py", "table"], ["reports_after.py"]]
 EXPLORATORY = [["paper_numbers.py"], ["checker_results.py"], ["retries.py"], ["slack.py"]] + [["compare.py", b] for b in ("steady", "uneven", "slowdown", "size", "saving", "fiveminutes", "retry", "remedies", "service", "three")]
 PREDICTED = ["aws", "aws2"]                                            # repeated from their case files; the simulation uses fixed seeds
 PRIVATE = [r"/Users/", r"/home/(?!ec2-user)", r"\barn:aws", r"\bAKIA[0-9A-Z]{16}", r"\bi-[0-9a-f]{17}\b", r"[\w.+-]+@[\w-]+\.(com|org|net)\b", r"BEGIN [A-Z ]*PRIVATE KEY"]
