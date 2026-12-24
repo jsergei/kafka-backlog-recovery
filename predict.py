@@ -41,7 +41,7 @@ def outcome(rate):
 
 
 def predict_group(case, runs=200, as_seen=False):
-    """Block J: one of several members stops polling. as_seen: with the two corrections made after the runs."""
+    """Group J: one of several members stops polling. as_seen: with the two corrections made after the runs."""
     q, d = inputs(case), case["disturbance"]
     draw, low, high, fixed_at = slack_for(case, q)
     k = dict(members=case["consumers"], n=case["max_poll_records"], s=case["work"]["mean_ms"] / 1000, lam=case["rate_per_consumer"], limit=case["poll_limit_ms"] / 1000,
@@ -59,7 +59,7 @@ def predict_group(case, runs=200, as_seen=False):
 
 
 def predict_records(case, runs=1000):
-    """Blocks G to I: times fixed per record, slowdowns that end, real calls, remedies that keep polling, workers that hang."""
+    """Groups G to I: times fixed per record, slowdowns that end, real calls, remedies that keep polling, workers that hang."""
     q, w, d = inputs(case), case["work"], case["disturbance"]
     draw, low, high, fixed_at = slack_for(case, q)
     limit, s, c, lam, n = case["poll_limit_ms"] / 1000, w["mean_ms"] / 1000, w.get("cv", 0) if w["times"] != "steady" else 0, case["rate_per_consumer"], case["max_poll_records"]
@@ -133,7 +133,7 @@ def predict(case, runs=1500):
 def main():
     from run_cases import load
     path = pathlib.Path(sys.argv[1])
-    as_seen = "--as-seen" in sys.argv  # block J only: the model as corrected after its runs
+    as_seen = "--as-seen" in sys.argv  # group J only: the model as corrected after its runs
     rows, used = {}, PARAMS
     for case in load(path):
         p = predict_group(case, 1000, True) if as_seen and case["disturbance"]["type"] == "freeze" else predict(case)

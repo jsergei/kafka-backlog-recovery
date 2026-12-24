@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The round built from public reports: whole consumer groups at Kafka's real defaults of 500 records and five minutes, with slow database lookups.
+"""The round from public reports: whole consumer groups at Kafka's real defaults of 500 records and five minutes, with slow database lookups.
 
   ./reports.py sizing BIG SMALL ROWS ROWS   case file that measures the lookups on every AWS machine with a first guess of the table sizes
   ./reports.py calibration table sizes that give the planned times on each machine, and the case file that measures them again

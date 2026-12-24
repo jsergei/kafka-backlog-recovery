@@ -4,8 +4,17 @@ Test code for a paper on one failure: a consumer group runs fine until a pause l
 too large to finish within `max.poll.interval.ms`, is removed before its progress is saved, and repeats the same
 records for ever. The code predicts which disturbances a setup survives and tests the predictions on real Kafka.
 
-**Only the AWS runs support the paper's conclusions.** They are the blocks `aws`, `aws2`, `apps` and `reports`, with their rules in
-`predictions/aws-rules.md`, `predictions/apps-rules.md` and `predictions/reports-rules.md`. The laptop runs came first and are exploratory: the hypotheses and the model were formed on them.
+**Only the AWS runs support the paper's conclusions.** The laptop runs came first and are exploratory: the hypotheses and the model were formed on them.
+
+| Name in the paper | Name in the files | Rules saved before the runs |
+|---|---|---|
+| first round | `aws` | none of its own; its predictions were saved first |
+| second round | `aws2` | `predictions/aws-rules.md` |
+| application runs | `apps` | `predictions/apps-rules.md` |
+| round from public reports | `reports` | `predictions/reports-rules.md` |
+| exploratory stage, on one laptop | all others that are not trials or measurements for the model | none |
+
+[Terms](#terms) explains other words in the files.
 
 ## Check the results
 
@@ -38,7 +47,7 @@ the released 4.3.2 broker. Kafka's source and build tools stay in `.build/`.
 ## Run it on AWS
 
 `aws/run_aws.py` starts the machines, runs a case file, copies the raw logs back after each run and removes everything.
-It costs money: the last round took about 36 machines for some hours. Every machine also removes itself, at a set time and
+It costs money: the second round took about 36 machines for some hours. Every machine also removes itself, at a set time and
 once it has heard nothing for 45 minutes. It needs the AWS command line tool, signed in, and the client with the fix (above).
 
     ./aws/run_aws.py test-removal                  # shows that machines remove themselves, about 15 minutes
@@ -49,7 +58,7 @@ once it has heard nothing for 45 minutes. It needs the AWS command line tool, si
     ./aws/run_aws.py run cases/aws2.json
     ./aws/run_aws.py down
 
-The three real applications need a PostgreSQL machine for each client:
+The application runs need a PostgreSQL machine for each client:
 
     ./aws/run_aws.py up --clusters 1 --clients 10 --x86 0 --databases 10
     ./apps.py cases && ./aws/run_aws.py run cases/apps-calibration.json
@@ -57,7 +66,7 @@ The three real applications need a PostgreSQL machine for each client:
     ./aws/run_aws.py run cases/apps.json
     ./aws/run_aws.py down
 
-The round built from public reports needs larger machines and about 9 hours. The two numbers of rows are a first guess that the first run corrects:
+The round from public reports needs larger machines and about 9 hours. The two numbers of rows are a first guess that the first run corrects:
 
     ./aws/run_aws.py up-reports --big 5 --small 8 --big-hours 8.6 --small-hours 6 --max-usd 78
     ./reports.py sizing 5 8 473000 886000 && ./aws/run_aws.py run cases/reports-sizing.json
@@ -75,14 +84,14 @@ The round built from public reports needs larger machines and about 9 hours. The
 | `src/RunCase.java` | runs one case: sends records, applies the disturbance, logs records waiting once a second |
 | `src/BatchGuard.java` | reusable guard: ends a batch at a share of the poll limit and saves what was done |
 | `src/RealWork.java`, `apps.py` | the three real applications, and their calibration, settings and predictions |
-| `src/RunReport.java`, `reports.py`, `groupsim.py` | the round built from public reports: one run of a whole group, its calibration, settings and predictions, and the simulation of a group |
+| `src/RunReport.java`, `reports.py`, `groupsim.py` | the round from public reports: one run of a whole group, its calibration, settings and predictions, and the simulation of a group |
 | `reports_after.py` | why one case of that round missed its prediction, and why the mild deployment is weaker than its verdict; added after the runs, changes no prediction |
 | `machines_after.py` | permutation test: do outcomes depend on the client machine? Added after the results were seen, changes no prediction |
 | `apps_after.py` | tables of the applications, and the reason for two missed cases; added after the runs, changes no prediction |
 | `aws_tables.py`, `aws_params.py` | tables from the AWS runs alone, each round by itself and pooled; the inputs measured on AWS |
 | `raw_data.py`, `DATA.md` | from raw logs to every table, and what every field means |
 | `run_cases.py` | runs a case file and writes one line per run to `results/` |
-| `make_cases.py` | writes the test matrix into `cases/`: blocks A to F, or G to J with `added` |
+| `make_cases.py` | writes the case files into `cases/`: groups A to F, G to J with `added`, and the two AWS rounds |
 | `aws/run_aws.py` | runs a case file on separate machines: starts them, runs, fetches the logs and removes everything |
 | `same.py` | checks that runs side by side end like runs one at a time |
 | `results/dropped_blocks.md` | blocks dropped because their control run was off |
@@ -90,9 +99,9 @@ The round built from public reports needs larger machines and about 9 hours. The
 | `compare.py` | predictions against results |
 | `checker.py` | command-line tool: what disturbance does a given setup survive? |
 | `checker_results.py` | sets the checker's answers against the saved results |
-| `retries.py` | block G: counts the batches each run really fetched and tests every batch as a separate bet |
+| `retries.py` | group G: counts the batches each run really fetched and tests every batch as a separate bet |
 | `paper_numbers.py` | the paper's totals, pooled rates, trend test, batch probabilities and table of safe batch sizes |
-| `predictions/three-after-runs.json` | block J explained with a model corrected after its runs (`predict.py cases/three.json --as-seen`); the predictions are in `three.json` |
+| `predictions/three-after-runs.json` | group J explained with a model corrected after its runs (`predict.py cases/three.json --as-seen`); the predictions are in `three.json` |
 | `slack.py` | detection slack and rejoin time from the `slack` block |
 | `test_model.py` | `python3 -m unittest` |
 | `pilot.py`, `src/Probe.java`, `configs/` | broker control and a basic check of the setup |
@@ -101,9 +110,11 @@ The round built from public reports needs larger machines and about 9 hours. The
 client libraries are copied from the broker image into `.build/`, so client and broker versions always match.
 Raw logs stay in `runs/`, which is not in git.
 
-## Blocks
+## Groups
 
-| Block | Case file | Question |
+The paper names groups of cases by letter. The table gives the case file of each group in the exploratory stage. The first and second rounds repeat cases from every group except I, and add a few. There the case names begin with `aws-` or `aws2-`, followed by the same words as in the exploratory stage.
+
+| Group | Case file | Question |
 |---|---|---|
 | A | `steady` | which pauses and restarts does a group survive when every record takes the same time? |
 | B | `uneven` | how often does it recover when times vary and are drawn again on each retry? |
@@ -121,8 +132,22 @@ Raw logs stay in `runs/`, which is not in git.
 ## The bug KAFKA-21808
 
 Kafka clients 4.2.0 to 4.4.0 can remove a consumer on the newer protocol early, because two batches can share one poll limit.
-The last AWS round therefore runs every newer-protocol case on 4.3.2 with only that fix added, and runs released 4.3.2 beside
+The second round therefore runs every newer-protocol case on 4.3.2 with only that fix added, and runs released 4.3.2 beside
 it where the bug changed the outcome on the laptop. The two are never added up.
+
+## Terms
+
+Some files were written while the work went on, and still use its working names. The rules, cases, predictions and results are kept as they were saved.
+
+- **Block**: all runs of one case file. Its name is the file name in `cases/`, `predictions/` and `results/`. "Block A" to "Block J" are the groups A to J.
+- **Case**: one setup with one disturbance. A **run** is one test of it.
+- **Control run**: a run without a disturbance, to check that the machine works at the expected speed.
+- **Last round**: the second round and the application runs, with the laptop runs that prepared them. The name is older than the round from public reports, which came later.
+- **Parts 1 to 5** of the last round: 1, the three applications; 2, earlier cases again on AWS; 3, the newer protocol with the fix for KAFKA-21808; 4, three consumers with the corrected model; 5, batches of 130 and 135 records.
+- **Step 1** and **step 3**: the first checks on Kafka 4.3.2 (`cases/checks.json`), and the measurement of when a removal takes effect (`cases/slack.json`).
+- **The plan**: a working document, not part of this repository. The rules files say what was fixed before the runs and where it differs from the plan.
+- **Pilot**: the first tests on the laptop.
+- **Trial**: a run made to find faults in the code or the setup, and not counted. `results/apps-trials.md` and `results/reports-trials.md` list the trials on AWS.
 
 ## Definitions
 

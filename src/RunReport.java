@@ -11,7 +11,7 @@ import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.*;
 
 /**
- * Runs one case of the round built from public reports. Same consumers (App), same logs and same result.json as RunCase, but whole groups at Kafka's
+ * Runs one case of the round from public reports. Same consumers (App), same logs and same result.json as RunCase, but whole groups at Kafka's
  * real five-minute limit. Args: case.json, output folder. The disturbance is one of
  *   down    every consumer is killed. Once the group has noticed, the records of the whole downtime are there, and the consumers start again, start_gap_s apart
  *   spike   a number of records lands on partition 0 at once

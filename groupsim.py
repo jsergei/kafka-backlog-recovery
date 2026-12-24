@@ -1,4 +1,4 @@
-"""Simulation of a whole consumer group on the older protocol with an eager assignor (Kafka's default range assignor), for the round built from public reports.
+"""Simulation of a whole consumer group on the older protocol with an eager assignor (Kafka's default range assignor), for the round from public reports.
 
 Any number of members and partitions, steady or drawn record times that may depend on how many members work at once, a kill of all members,
 a spike on one partition, a rolling restart, new members, and new settings on the way. Same rules as model.simulate_group:

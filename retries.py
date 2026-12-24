@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Block G: is each batch that Kafka really handed out a separate bet?   ./retries.py [retry]
+"""Group G: is each batch that Kafka really handed out a separate bet?   ./retries.py [retry]
 
 The formula p^K guesses how many full batches a backlog holds. This counts them instead. Every different batch, full or
 not, either was saved in the end or is the one the run got stuck on. Its chance of never fitting follows from its size,

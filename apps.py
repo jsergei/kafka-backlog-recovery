@@ -188,7 +188,7 @@ def plan():
         """by: settings per machine. rates: the simulated recovery rate per machine."""
         rate, n = mean(rates.values()), case["repeats"]
         low, high = model.binomial_range(rate, n)
-        if n == 10 and not 0.05 <= rate <= 0.95:                   # agreement as fixed in the plan: at least 9 of 10 as predicted
+        if n == 10 and not 0.05 <= rate <= 0.95:                   # agreement as fixed before the runs: at least 9 of 10 as predicted
             low, high = (9, 10) if rate > 0.95 else (0, 1)
         rows[case["id"]] = {"outcome": "recovered" if rate > 0.95 else "stuck" if rate < 0.05 else "mixed", "recovery_rate": round(rate, 3), "rate_by_machine": {m: round(x, 3) for m, x in rates.items()},
                             "repeats": n, "expected_count": [low, high], **more}

@@ -11,7 +11,7 @@ from compare import interval
 ROOT = pathlib.Path(__file__).resolve().parent
 ROUNDS = [("first", "aws", "params.json"), ("last", "aws2", "params-aws.json")]
 GROUPS = {"steady": "A", "uneven": "B", "slow": "C", "size": "D", "save": "E", "five": "F", "retry": "G", "remedy": "H", "three": "J"}
-AWS_INPUTS = json.loads((ROOT / "params-aws.json").read_text())       # the start-up time measured on AWS; restart cases ran in the last round only
+AWS_INPUTS = json.loads((ROOT / "params-aws.json").read_text())       # the start-up time measured on AWS; restart cases ran in the second round only
 NOT_SETTINGS = ("id", "repeats", "seed", "params", "corrected_model", "machine", "client", "kafka", "about")
 
 

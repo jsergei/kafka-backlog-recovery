@@ -3,7 +3,7 @@
 
   ./aws/run_aws.py up [--until 19:20]     start the machines and the brokers; for the applications: --clusters 1 --clients 10 --x86 0 --databases 10
   ./aws/run_aws.py run cases/NAME.json    run every case that has no result yet; can be repeated for more files
-  ./aws/run_aws.py up-reports --big 5 --small 8 --big-hours 7.5 --small-hours 5 --max-usd 78     the machines of the round built from public reports
+  ./aws/run_aws.py up-reports --big 5 --small 8 --big-hours 7.5 --small-hours 5 --max-usd 78     the machines of the round from public reports
   ./aws/run_aws.py run cases/reports.json --release      the same, and remove each client and its database once no work is left for them
   ./aws/run_aws.py down                   remove everything this script made (safe to repeat)
   ./aws/run_aws.py test-removal           show that machines remove themselves without this computer (about 15 minutes)

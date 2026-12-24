@@ -11,14 +11,16 @@ every table into `tables/`. It needs only Python 3 and stops with an error if an
 
 | Data | Runs of | Use |
 |---|---|---|
-| `aws` | first AWS round, 22 December 2026 | evidence |
-| `aws2` | last AWS round, parts 2 to 5 | evidence |
-| `apps` | last AWS round, the three applications | evidence |
-| `reports` | round built from public reports: whole groups at Kafka's default five minutes | evidence |
+| `aws` | first round, 22 December 2026 | evidence |
+| `aws2` | second round | evidence |
+| `apps` | application runs, with three applications | evidence |
+| `reports` | round from public reports: whole groups at Kafka's default five minutes | evidence |
 | `aws-inputs`, `apps-calibration`, `reports-sizing`, `reports-calibration` | measurements that the predictions need | inputs, not outcomes |
 | all others | one laptop | exploratory: the hypotheses and the model were formed on these |
 
-The rules of the last round, with its run counts, pooling and changes from the plan, are in `predictions/aws-rules.md`. Those of the round from public reports are in `predictions/reports-rules.md`.
+The rules of the second round, on run counts and pooling, are in `predictions/aws-rules.md`. Those of the application runs are in `predictions/apps-rules.md`. Those of the round from public reports are in `predictions/reports-rules.md`.
+
+`README.md` explains the names of the rounds, the groups A to J and other terms used in the files.
 
 ## Files
 

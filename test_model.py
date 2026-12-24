@@ -88,7 +88,7 @@ class Model(unittest.TestCase):
         self.assertIsNotNone(model.simulate_group(random.Random(1), lam=40, freeze=15, guard=0.7, **k))
 
     def test_group_as_seen(self):
-        """Corrected after block J: a stalled partition can go to a member that then holds only it, so some groups recover."""
+        """Corrected after the exploratory runs of group J: a stalled partition can go to a member that then holds only it, so some groups recover."""
         k = dict(members=3, n=225, s=0.02, lam=40, limit=3.0, slack=model.classic_slack(0, 0.1), r=0.015, observe=60, heartbeat=0.5, freeze=9.15)
         got = [sum(model.simulate_group(random.Random(i), as_seen=x, **k) is not None for i in range(60)) for x in (False, True)]
         self.assertEqual(got[0], 0)
@@ -120,7 +120,7 @@ class Checker(unittest.TestCase):
         self.assertEqual(checker.check(300, 500, 1, 0, 2)["verdict"], "overloaded")
 
     def test_slow_records_that_stay_slow(self):
-        """Block H: 112 records shrink a backlog on average, but can hold a batch that never fits."""
+        """Group H: 112 records shrink a backlog on average, but can hold a batch that never fits."""
         k = dict(limit=3.0, s=0.02, c=2, lam=40, rejoin=0.015, startup=0.48)
         self.assertEqual(checker.check(n=112, **k)["verdict"], "safe")
         self.assertEqual(checker.check(n=112, backlog=538, **k)["verdict"], "depends")

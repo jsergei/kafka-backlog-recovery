@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Write the case files for the test matrix, using the measured values in params.json.
 
-./make_cases.py         blocks A to F
-./make_cases.py added   blocks G to J
-./make_cases.py aws     the cases repeated on separate machines, copied from the blocks above
-./make_cases.py fixed   the last round, newer protocol on the client with the KAFKA-21808 fix (set KAFKA_CLIENT)
-./make_cases.py last    the last round, the rest that needs no new application
-./make_cases.py aws-inputs   the last round on AWS: the inputs of the model
-./make_cases.py aws-round    the last round on AWS: everything but the applications, using params-aws.json
+./make_cases.py         groups A to F, exploratory stage
+./make_cases.py added   groups G to J, exploratory stage
+./make_cases.py aws     first round: cases of the groups above, repeated on separate machines
+./make_cases.py fixed   laptop runs before the second round: newer protocol on the client with the KAFKA-21808 fix (set KAFKA_CLIENT)
+./make_cases.py last    laptop runs before the second round: three consumers with the corrected model, and more repeats of groups D and H
+./make_cases.py aws-inputs   second round: the inputs of the model
+./make_cases.py aws-round    second round: all its cases, using params-aws.json
+
+Some descriptions written into the case files use older names, such as "last round". README.md explains them under Terms.
 """
 import json, pathlib, sys
 import model, predict
@@ -33,7 +35,7 @@ def control(protocol):
 
 
 def added():
-    """Blocks G to J. They change nothing in blocks A to F."""
+    """Groups G to J. They change nothing in groups A to F."""
     q = predict.PARAMS["classic"]
 
     # G: a full batch fits 97% of the time, counting the longest slack, because a batch that is only just too slow gets
@@ -51,7 +53,7 @@ def added():
     write("retry", "Block G. Records that are slow on every retry, 80% load. Stops once nothing was saved for 80 s, about 20 attempts.", g_defaults, [control("classic")] + g)
 
     # H: the longer limit is twice the normal one, so it should hold when work takes twice as long and fail at three times.
-    # Remedies under a slowdown (block C's cases), on G's 20-batch case, and with a worker that hangs.
+    # Remedies under a slowdown (group C's cases), on G's 20-batch case, and with a worker that hangs.
     longer, h = {"poll_limit_ms": 6000}, [control(p) for p in NAMES]
     for p in NAMES:
         for k in (2, 3):
@@ -98,7 +100,7 @@ def added():
 
 
 def aws():
-    """A subset of blocks A, B, C, G and H for separate machines. New ids give every run a new seed."""
+    """First round: a subset of groups A, B, C, G and H for separate machines. New ids give every run a new seed."""
     from run_cases import load
     picks = {
         "steady": [(f"steady-{p}-load50-at{share}-pause", 5) for p in NAMES.values() for share in (95, 105)],
@@ -112,7 +114,7 @@ def aws():
 
 
 def copies(prefix, picks):
-    """Cases of earlier blocks under new ids, which give every run a new seed. picks: block -> [(id, repeats)]"""
+    """Cases of earlier case files under new ids, which give every run a new seed. picks: name of the case file -> [(id, repeats)]"""
     from run_cases import load
     out = []
     for block, wanted in picks.items():
@@ -127,7 +129,7 @@ def chance_repeats(case, other):
 
 
 def fixed():
-    """Last round, part 3. The run counts were fixed in the plan before any run."""
+    """Newer protocol with the KAFKA-21808 fix, on the laptop before the second round. The run counts were fixed before any run."""
     b = copies("fixed", {"uneven": [(f"uneven-newer-{x}", 0) for x in ("cv2-batch90-load80", "cv2-batch100-load50", "cv0.5-batch100-load80", "cv1-batch100-load50")]})
     for c in b:
         c["repeats"] = chance_repeats(c, 5)
@@ -141,7 +143,7 @@ def fixed():
 
 
 def last():
-    """Last round, parts 4 and 2, and the part of 5 that is a repeat. Released 4.3.2 unless said otherwise."""
+    """Three consumers with the corrected model, and more repeats of groups D and H, on the laptop before the second round. Released 4.3.2 unless said otherwise."""
     three = copies("again", {"three": [("three-older-load80-at150", 30), ("three-newer-load80-at150", 30)]})
     three.append({**three[0], "id": "again-three-older-load80-pause7s", "disturbance": {"type": "freeze", "seconds": 7}})
     write("again", "Last round, part 4. Three members with the corrected model: both cases missed before, and one never run.",
@@ -165,7 +167,7 @@ def aws_inputs():
 
 
 def aws_round():
-    """The last round on AWS without the applications (parts 2 to 5 of the plan). The run counts were fixed in the plan before any run."""
+    """The second round. The run counts were fixed before any run."""
     P, both, load80 = "aws2", list(NAMES.values()), "load80"
     params = json.loads((ROOT / "params-aws.json").read_text())
     grid = steady_grid({"classic": params["classic"], "consumer": params[f"consumer@{FIXED}"]})
@@ -205,7 +207,7 @@ def aws_round():
 
 
 def steady_grid(params):
-    """Block A's 48 cases. The limit is a band, from no slack to the longest one. Cases inside are placed from its lower edge, cases outside from its upper edge."""
+    """Group A's 48 cases. The limit is a band, from no slack to the longest one. Cases inside are placed from its lower edge, cases outside from its upper edge."""
     edges = {"classic": (I, I + params["classic"]["slack_s"][1]), "consumer": (I, I + DEFAULTS["heartbeat_ms"] / 1000)}
     out = []
     for p in NAMES:
