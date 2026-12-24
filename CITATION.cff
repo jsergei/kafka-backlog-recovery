@@ -5,6 +5,8 @@ title: "Kafka consumers that never recover from a backlog: code and data"
 authors:
   - family-names: Cherednichenko
     given-names: Sergei
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0004-3647-0765"
 abstract: >-
   Test code, prediction model, saved predictions and results for a study of Kafka consumers that take a batch too
   large to finish within the poll limit, are removed before their progress is saved, and repeat the same records.
