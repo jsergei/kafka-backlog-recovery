@@ -18,11 +18,11 @@ records for ever. The code predicts which disturbances a setup survives and test
 
 ## How this was made
 
-This is the statement on the use of AI from the paper (Section 4.5). "I" is the author, Sergei Cherednichenko, and "the text" is the paper.
+This is the statement on the use of AI from the paper (Section 4.5). "I" is the author, Sergei Cherednichenko, and "the text" is the paper. The words "of the paper" in the last sentence were added here.
 
-> I set the research direction and the requirements for the tests, chose the topic and made the final decisions. Under my direction, Claude (Anthropic; models Fable 5.2 and Opus 5.6, through Claude Code) helped design the model and the tests, wrote the software, ran the experiments, provided the initial analysis, searched the literature and drafted the text. I verified the results, ran my own literature searches on Google Scholar, and reviewed and edited the text. All data for experiments comes from real AWS executions on real Kafka that the harness recorded.
+> I set the research direction and the requirements for the tests, chose the topic and made the final decisions. Under my direction, Claude (Anthropic; models Fable 5.2 and Opus 5.6, through Claude Code) helped design the model and the tests, wrote the software, ran the experiments, provided the initial analysis, searched the literature and drafted the text. I verified the results, ran my own literature searches on Google Scholar, and reviewed and edited the text. All results in Section 5 of the paper come from real AWS executions on real Kafka that the harness recorded.
 
-The last sentence is about the experiments that the paper's conclusions rest on. This repository also holds results from the exploratory stage, which ran real Kafka on one laptop. No conclusion of the paper rests on them.
+This repository also holds results from the exploratory stage, which ran real Kafka on one laptop. The paper's conclusions rest on the AWS runs only.
 
 Commits with the line "Co-Authored-By: Claude" contain work that Claude did in this way.
 
