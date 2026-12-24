@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this code or its data, please cite it as below.
+type: software
+title: "Kafka consumers that never recover from a backlog: code and data"
+authors:
+  - family-names: Cherednichenko
+    given-names: Sergei
+abstract: >-
+  Test code, prediction model, saved predictions and results for a study of Kafka consumers that take a batch too
+  large to finish within the poll limit, are removed before their progress is saved, and repeat the same records.
+keywords:
+  - Apache Kafka
+  - stream processing
+  - consumer groups
+  - backlog
+  - failure recovery
+license: Apache-2.0
+repository-code: "https://github.com/jsergei/kafka-backlog-recovery"

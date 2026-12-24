@@ -165,3 +165,7 @@ Some files were written while the work went on, and still use its working names.
 - **Lost batch**: its records were delivered again later, or the save returned and the broker's saved progress had not moved.
 - **Silent**: a lost batch whose save returned without an error.
 - Every run has its own seed, derived from the case name and repeat number.
+
+## License and citation
+
+Copyright 2026 Sergei Cherednichenko. The code is under the Apache License 2.0, see `LICENSE`. `CITATION.cff` says how to cite it.

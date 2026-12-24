@@ -1,5 +1,5 @@
-# One local Kafka broker for pilots. Separate name, port and container from the
-# IEEE Access project's cluster. No volume: "down" throws all broker data away.
+# One local Kafka broker for laptop tests. It has its own name, port and container, so that it
+# doesn't touch other Kafka clusters on the same machine. No volume: "down" throws all broker data away.
 name: mdpi-pilot
 services:
   kafka:
