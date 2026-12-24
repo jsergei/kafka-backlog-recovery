@@ -168,4 +168,11 @@ Some files were written while the work went on, and still use its working names.
 
 ## License and citation
 
-Copyright 2026 Sergei Cherednichenko. The code is under the Apache License 2.0, see `LICENSE`. `CITATION.cff` says how to cite it.
+Copyright 2026 Sergei Cherednichenko.
+
+| License | Covers |
+|---|---|
+| [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0) | the data: `cases/`, `predictions/`, `results/` and `params*.json` here, and `raw/` and `tables/` in the archive |
+| Apache License 2.0, see `LICENSE` | everything else: the code and the guides |
+
+The full text of CC BY 4.0 is at https://creativecommons.org/licenses/by/4.0/legalcode. `CITATION.cff` says how to cite this work.

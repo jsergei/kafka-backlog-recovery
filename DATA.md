@@ -137,3 +137,8 @@ Result lines of the round from public reports have these fields besides the firs
 | `others_most_waiting`, `others_behind_s` | p2: the most records waiting on one of the other partitions, and seconds in which one of them had more than 60 s of arrivals waiting |
 | `lost` | batches not saved. Not meaningful with automatic saving (p3 without the guard): it saves every 5 s at most, so a small batch often counts as lost here although it is saved a moment later. The verdicts use full batches only |
 | `batch_log` | seconds at the end, consumer, records, records handled, seconds of work, saved or not, partitions; batches of 50 records or more and every lost one, the first 1,500 |
+
+## Licenses
+
+The data are under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license (CC BY 4.0). These are `raw/` and `tables/`, and in the code archive `cases/`, `predictions/`, `results/` and `params*.json`.
+Everything else, which is the code and the guides, is under the Apache License 2.0. Its text is in the file `LICENSE` of the code archive.
