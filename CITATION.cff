@@ -1,7 +1,9 @@
 cff-version: 1.2.0
 message: If you use this code or its data, please cite it as below.
 type: software
-title: "Kafka consumers that never recover from a backlog: code and data"
+title: "Code and data for: How Much Disruption Can a Kafka Consumer Survive?"
+version: 1.0.0
+doi: 10.5281/zenodo.25588780
 authors:
   - family-names: Cherednichenko
     given-names: Sergei

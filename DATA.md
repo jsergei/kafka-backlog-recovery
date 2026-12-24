@@ -1,5 +1,7 @@
 # The data
 
+Code, raw logs and tables are archived together at https://doi.org/10.5281/zenodo.25588780.
+
 Raw logs of every run, the results worked out from them, and one command that goes from the first to the second:
 
     tar xzf code.tar.gz && cd code && ./raw_data.py rebuild ..

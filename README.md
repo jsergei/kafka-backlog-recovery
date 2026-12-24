@@ -28,7 +28,7 @@ Commits with the line "Co-Authored-By: Claude" contain work that Claude did in t
 
 ## Check the results
 
-With the archived raw logs, one command rebuilds every result and every table from them. It needs only Python 3.
+The raw logs are archived with this code at https://doi.org/10.5281/zenodo.25588780. With them, one command rebuilds every result and every table. It needs only Python 3.
 `DATA.md` explains the files and every field.
 
     ./raw_data.py rebuild FOLDER_WITH_THE_RAW_LOGS
