@@ -21,7 +21,7 @@ every table into `tables/`. It needs only Python 3 and stops with an error if an
 
 The rules of the second round, on run counts and pooling, are in `predictions/aws-rules.md`. Those of the application runs are in `predictions/apps-rules.md`. Those of the round from public reports are in `predictions/reports-rules.md`.
 
-`README.md` explains the names of the rounds, the groups A to J and other terms used in the files.
+`README.md` says how the software, the runs and the analysis were made, and what part AI had in them. It also explains the names of the rounds, the groups A to J and other terms used in the files.
 
 ## Files
 
